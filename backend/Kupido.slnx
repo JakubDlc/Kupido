@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Kupido.Api/Kupido.Api.csproj" />
+  <Project Path="Kupido.Tests/Kupido.Tests.csproj" />
+</Solution>
