@@ -1,0 +1,31 @@
+<header class="header" (keydown.escape)="closeMenu(true)">
+  <div class="page-container header-content">
+    <a class="brand" routerLink="/" (click)="closeMenu(false)" aria-label="Kupido – Startseite">
+      <span class="brand-mark" aria-hidden="true">♥</span><span>Kupido</span>
+    </a>
+    <a class="action action-primary create" routerLink="/listings/create" (click)="closeMenu(false)">
+      <span aria-hidden="true">+</span> Inserat erstellen
+    </a>
+    <button #menuToggle class="menu-toggle action" type="button" aria-controls="primary-navigation"
+      [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">Menü</button>
+    <nav id="primary-navigation" aria-label="Hauptnavigation" class="navigation" [class.is-open]="menuOpen()">
+      <a routerLink="/" routerLinkActive="current" ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu(true)">Entdecken</a>
+      <a routerLink="/messages" routerLinkActive="current" ariaCurrentWhenActive="page"
+        (click)="closeMenu(true)">Nachrichten</a>
+      <a routerLink="/favorites" routerLinkActive="current" ariaCurrentWhenActive="page"
+        (click)="closeMenu(true)">Merkliste</a>
+      @if (signedIn()) {
+        <a routerLink="/my-listings" routerLinkActive="current" ariaCurrentWhenActive="page"
+          (click)="closeMenu(true)">Meine Inserate</a>
+        <a routerLink="/profile" routerLinkActive="current" ariaCurrentWhenActive="page"
+          (click)="closeMenu(true)">Profil</a>
+      } @else {
+        <a routerLink="/login" routerLinkActive="current" ariaCurrentWhenActive="page"
+          (click)="closeMenu(true)">Anmelden</a>
+        <a routerLink="/register" routerLinkActive="current" ariaCurrentWhenActive="page"
+          (click)="closeMenu(true)">Registrieren</a>
+      }
+    </nav>
+  </div>
+</header>
