@@ -12,8 +12,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();
-builder.Services.AddDbContext<KupidoDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+var configuredConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var connectionString = configuredConnectionString
+    ?? "Host=localhost;Database=kupido;Username=kupido;Password=kupido-local-only";
+
+builder.Services.AddDbContext<KupidoDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 
 var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
@@ -39,14 +43,19 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
+builder.Services.AddScoped<IListingRepository, ListingRepository>();
+builder.Services.AddScoped<IListingService, ListingService>();
 
 var app = builder.Build();
-if (!app.Environment.IsEnvironment("Testing") &&
-    !string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString("DefaultConnection")))
+
+if (!app.Environment.IsEnvironment("Testing") && configuredConnectionString is not null)
 {
     await using var scope = app.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<KupidoDbContext>();
-    await db.Database.MigrateAsync();
+    if (db.Database.IsRelational())
+    {
+        await db.Database.MigrateAsync();
+    }
 }
 
 app.UseExceptionHandler();
