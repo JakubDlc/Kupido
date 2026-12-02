@@ -1,0 +1,551 @@
+{
+  "version": 1,
+  "purpose": "development-demo",
+  "currency": "EUR",
+  "accounts": [
+    {
+      "key": "demo-account-01",
+      "displayName": "Demo Konto 01",
+      "email": "kupido-demo-01@example.invalid"
+    },
+    {
+      "key": "demo-account-02",
+      "displayName": "Demo Konto 02",
+      "email": "kupido-demo-02@example.invalid"
+    },
+    {
+      "key": "demo-account-03",
+      "displayName": "Demo Konto 03",
+      "email": "kupido-demo-03@example.invalid"
+    },
+    {
+      "key": "demo-account-04",
+      "displayName": "Demo Konto 04",
+      "email": "kupido-demo-04@example.invalid"
+    },
+    {
+      "key": "demo-account-05",
+      "displayName": "Demo Konto 05",
+      "email": "kupido-demo-05@example.invalid"
+    },
+    {
+      "key": "demo-account-06",
+      "displayName": "Demo Konto 06",
+      "email": "kupido-demo-06@example.invalid"
+    },
+    {
+      "key": "demo-account-07",
+      "displayName": "Demo Konto 07",
+      "email": "kupido-demo-07@example.invalid"
+    },
+    {
+      "key": "demo-account-08",
+      "displayName": "Demo Konto 08",
+      "email": "kupido-demo-08@example.invalid"
+    },
+    {
+      "key": "demo-account-09",
+      "displayName": "Demo Konto 09",
+      "email": "kupido-demo-09@example.invalid"
+    },
+    {
+      "key": "demo-account-10",
+      "displayName": "Demo Konto 10",
+      "email": "kupido-demo-10@example.invalid"
+    }
+  ],
+  "categories": [
+    {
+      "key": "demo-category-elektronik",
+      "name": "Elektronik"
+    },
+    {
+      "key": "demo-category-computer",
+      "name": "Computer & Zubehör"
+    },
+    {
+      "key": "demo-category-moebel",
+      "name": "Möbel"
+    },
+    {
+      "key": "demo-category-fahrraeder",
+      "name": "Fahrräder"
+    },
+    {
+      "key": "demo-category-kleidung",
+      "name": "Kleidung"
+    },
+    {
+      "key": "demo-category-sport",
+      "name": "Sport"
+    },
+    {
+      "key": "demo-category-haushalt",
+      "name": "Haushalt"
+    }
+  ],
+  "listings": [
+    {
+      "key": "demo-listing-bluetooth-lautsprecher",
+      "sellerKey": "demo-account-01",
+      "categoryKey": "demo-category-elektronik",
+      "title": "Bluetooth-Lautsprecher in Blau",
+      "description": "USB-C-Ladekabel dabei. Der Akku hält bei Zimmerlautstärke rund acht Stunden.",
+      "priceCents": 3200,
+      "location": "Salzburg",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-plattenspieler",
+      "sellerKey": "demo-account-02",
+      "categoryKey": "demo-category-elektronik",
+      "title": "Plattenspieler mit Vorverstärker",
+      "description": "Staubhaube mit feinen Kratzern. Kann vor der Abholung getestet werden.",
+      "priceCents": 7500,
+      "location": "Wien",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-kamera-stativ",
+      "sellerKey": "demo-account-03",
+      "categoryKey": "demo-category-elektronik",
+      "title": "Aluminiumstativ für Kameras",
+      "description": "Dreibein bis 150 cm ausziehbar, mit Tasche und Schnellwechselplatte.",
+      "priceCents": 2400,
+      "location": "Graz",
+      "condition": "very-good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-taschenradio",
+      "sellerKey": "demo-account-04",
+      "categoryKey": "demo-category-elektronik",
+      "title": "UKW-Taschenradio mit Kopfhöreranschluss",
+      "description": "Gehäuse an den Ecken abgerieben, Empfang und Lautstärkeregler funktionieren.",
+      "priceCents": 900,
+      "location": "Linz",
+      "condition": "fair",
+      "image": null
+    },
+    {
+      "key": "demo-listing-streaming-box",
+      "sellerKey": "demo-account-05",
+      "categoryKey": "demo-category-elektronik",
+      "title": "Streaming-Box mit Fernbedienung",
+      "description": "Auf Werkseinstellungen zurückgesetzt. HDMI-Kabel und Netzteil sind dabei.",
+      "priceCents": 2900,
+      "location": "Innsbruck",
+      "condition": "very-good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-kopfhoerer",
+      "sellerKey": "demo-account-06",
+      "categoryKey": "demo-category-elektronik",
+      "title": "Kabelgebundene Studiokopfhörer",
+      "description": "Geschlossene Bauweise, wechselbare Ohrpolster und Adapter auf 6,3 mm.",
+      "priceCents": 4400,
+      "location": "St. Johann im Pongau",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-monitor",
+      "sellerKey": "demo-account-07",
+      "categoryKey": "demo-category-computer",
+      "title": "24-Zoll-Monitor für das Homeoffice",
+      "description": "Full HD mit HDMI und DisplayPort. Standfuß höhenverstellbar.",
+      "priceCents": 6500,
+      "location": "Schladming",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-tastatur",
+      "sellerKey": "demo-account-08",
+      "categoryKey": "demo-category-computer",
+      "title": "Mechanische ISO-DE-Tastatur",
+      "description": "Taktiles Tippgefühl. Zweites Set grauer Tastenkappen liegt bei.",
+      "priceCents": 5400,
+      "location": "Salzburg",
+      "condition": "very-good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-dockingstation",
+      "sellerKey": "demo-account-09",
+      "categoryKey": "demo-category-computer",
+      "title": "USB-C-Dockingstation",
+      "description": "HDMI, Ethernet und USB-A. Lief bei mir mit zwei verschiedenen Notebooks.",
+      "priceCents": 4100,
+      "location": "Wien",
+      "condition": "very-good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-maus",
+      "sellerKey": "demo-account-10",
+      "categoryKey": "demo-category-computer",
+      "title": "Kabellose ergonomische Maus",
+      "description": "Mit USB-Empfänger und einem neuen Satz Batterien.",
+      "priceCents": 1500,
+      "location": "Graz",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-notebook-staender",
+      "sellerKey": "demo-account-01",
+      "categoryKey": "demo-category-computer",
+      "title": "Klappbarer Laptopständer aus Aluminium",
+      "description": "Sechs Höhenstufen und eine Filzhülle für den Transport.",
+      "priceCents": 1200,
+      "location": "Linz",
+      "condition": "like-new",
+      "image": null
+    },
+    {
+      "key": "demo-listing-webcam",
+      "sellerKey": "demo-account-02",
+      "categoryKey": "demo-category-computer",
+      "title": "1080p-Webcam mit Sichtblende",
+      "description": "Für Videoanrufe, mit Monitorhalterung und festem USB-Kabel.",
+      "priceCents": 1800,
+      "location": "Innsbruck",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-esstisch",
+      "sellerKey": "demo-account-03",
+      "categoryKey": "demo-category-moebel",
+      "title": "Ausziehbarer Esstisch aus Buche",
+      "description": "140 × 80 cm, mit Einlegeplatte 180 cm lang. Beine abschraubbar.",
+      "priceCents": 11500,
+      "location": "St. Johann im Pongau",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-buecherregal",
+      "sellerKey": "demo-account-04",
+      "categoryKey": "demo-category-moebel",
+      "title": "Schmales weißes Bücherregal",
+      "description": "Ein Boden hat kleine Gebrauchsspuren. Regal ist bereits zerlegt.",
+      "priceCents": 2000,
+      "location": "Schladming",
+      "condition": "fair",
+      "image": null
+    },
+    {
+      "key": "demo-listing-sessel",
+      "sellerKey": "demo-account-05",
+      "categoryKey": "demo-category-moebel",
+      "title": "Lesesessel mit dunkelgrünem Bezug",
+      "description": "Feste Sitzfläche, sauberer Bezug. Passt gut in eine kleine Leseecke.",
+      "priceCents": 8200,
+      "location": "Salzburg",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-kommode",
+      "sellerKey": "demo-account-06",
+      "categoryKey": "demo-category-moebel",
+      "title": "Kommode mit vier Schubladen",
+      "description": "80 cm breit. Die Griffe wurden vor einem Jahr erneuert.",
+      "priceCents": 4600,
+      "location": "Wien",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-balkontisch",
+      "sellerKey": "demo-account-07",
+      "categoryKey": "demo-category-moebel",
+      "title": "Klappbarer Balkontisch",
+      "description": "Platte aus geöltem Holz. Am Rand sind Verfärbungen vom Regen sichtbar.",
+      "priceCents": 1900,
+      "location": "Graz",
+      "condition": "fair",
+      "image": null
+    },
+    {
+      "key": "demo-listing-nachtkaestchen",
+      "sellerKey": "demo-account-08",
+      "categoryKey": "demo-category-moebel",
+      "title": "Zwei Nachttische aus Kiefer",
+      "description": "Jeweils mit einer Schublade. Preis gilt für beide Kästchen.",
+      "priceCents": 3800,
+      "location": "Linz",
+      "condition": "very-good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-cityrad",
+      "sellerKey": "demo-account-09",
+      "categoryKey": "demo-category-fahrraeder",
+      "title": "Cityrad mit Nabenschaltung",
+      "description": "Rahmenhöhe 49 cm, mit Gepäckträger und neuem Rücklicht.",
+      "priceCents": 15800,
+      "location": "Innsbruck",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-kinderfahrrad",
+      "sellerKey": "demo-account-10",
+      "categoryKey": "demo-category-fahrraeder",
+      "title": "20-Zoll-Kinderrad in Rot",
+      "description": "Kleine Lackkratzer am Rahmen. Beide Bremsen funktionieren.",
+      "priceCents": 6000,
+      "location": "St. Johann im Pongau",
+      "condition": "fair",
+      "image": null
+    },
+    {
+      "key": "demo-listing-fahrradkorb",
+      "sellerKey": "demo-account-01",
+      "categoryKey": "demo-category-fahrraeder",
+      "title": "Abnehmbarer Fahrradkorb",
+      "description": "Inklusive Lenkerhalterung, Innenmaß ungefähr 34 × 24 cm.",
+      "priceCents": 1600,
+      "location": "Schladming",
+      "condition": "very-good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-standpumpe",
+      "sellerKey": "demo-account-02",
+      "categoryKey": "demo-category-fahrraeder",
+      "title": "Standpumpe mit Manometer",
+      "description": "Pumpenkopf passt auf Auto- und Sclaverandventile.",
+      "priceCents": 1350,
+      "location": "Salzburg",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-seitentaschen",
+      "sellerKey": "demo-account-03",
+      "categoryKey": "demo-category-fahrraeder",
+      "title": "Zwei wasserdichte Gepäckträgertaschen",
+      "description": "Je 18 Liter mit Rollverschluss und verstellbaren Haken.",
+      "priceCents": 4800,
+      "location": "Wien",
+      "condition": "very-good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-klappfahrrad",
+      "sellerKey": "demo-account-04",
+      "categoryKey": "demo-category-fahrraeder",
+      "title": "Klappfahrrad mit 16-Zoll-Rädern",
+      "description": "Klappmechanismus frisch geschmiert. Probefahrt nach Vereinbarung.",
+      "priceCents": 19500,
+      "location": "Graz",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-regenjacke",
+      "sellerKey": "demo-account-05",
+      "categoryKey": "demo-category-kleidung",
+      "title": "Regenjacke in Größe M",
+      "description": "Kapuze verstellbar, Nähte verklebt. Lässt sich in die Seitentasche falten.",
+      "priceCents": 3600,
+      "location": "Linz",
+      "condition": "very-good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-wintermantel",
+      "sellerKey": "demo-account-06",
+      "categoryKey": "demo-category-kleidung",
+      "title": "Dunkelblauer Wollmantel, Größe 40",
+      "description": "Knielanger Schnitt, Innenfutter und Knöpfe sind intakt.",
+      "priceCents": 5600,
+      "location": "Innsbruck",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-jeans",
+      "sellerKey": "demo-account-07",
+      "categoryKey": "demo-category-kleidung",
+      "title": "Gerade dunkelblaue Jeans, W30/L32",
+      "description": "Bundweite flach gemessen 39 cm. Zweimal getragen.",
+      "priceCents": 1700,
+      "location": "St. Johann im Pongau",
+      "condition": "very-good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-wanderschuhe",
+      "sellerKey": "demo-account-08",
+      "categoryKey": "demo-category-kleidung",
+      "title": "Wanderschuhe, Größe 42",
+      "description": "Für leichte Bergtouren, Profil gut erhalten. Anprobe bei Abholung möglich.",
+      "priceCents": 6200,
+      "location": "Schladming",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-strickpullover",
+      "sellerKey": "demo-account-09",
+      "categoryKey": "demo-category-kleidung",
+      "title": "Cremefarbener Strickpullover, Größe S",
+      "description": "Wollmischung, frisch gewaschen. Länge ab Schulter 58 cm.",
+      "priceCents": 1300,
+      "location": "Salzburg",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-leinenhemd",
+      "sellerKey": "demo-account-10",
+      "categoryKey": "demo-category-kleidung",
+      "title": "Olivgrünes Leinenhemd, Größe L",
+      "description": "Gerader Schnitt, Brustweite flach gemessen 56 cm.",
+      "priceCents": 2200,
+      "location": "Wien",
+      "condition": "like-new",
+      "image": null
+    },
+    {
+      "key": "demo-listing-tourenrucksack",
+      "sellerKey": "demo-account-01",
+      "categoryKey": "demo-category-sport",
+      "title": "Tourenrucksack mit 28 Litern",
+      "description": "Mit Hüftgurt, Regenhülle und getrenntem Fach für eine Trinkblase.",
+      "priceCents": 4200,
+      "location": "Graz",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-yogamatte",
+      "sellerKey": "demo-account-02",
+      "categoryKey": "demo-category-sport",
+      "title": "Rutschfeste Yogamatte mit Tragegurt",
+      "description": "183 cm lang und 6 mm dick. In der Wohnung verwendet.",
+      "priceCents": 1800,
+      "location": "Linz",
+      "condition": "very-good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-tennisschlaeger",
+      "sellerKey": "demo-account-03",
+      "categoryKey": "demo-category-sport",
+      "title": "Tennisschläger für Einsteiger",
+      "description": "Griffstärke L2. Bespannung und gepolsterte Hülle sind dabei.",
+      "priceCents": 2650,
+      "location": "Innsbruck",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-schneeschuhe",
+      "sellerKey": "demo-account-04",
+      "categoryKey": "demo-category-sport",
+      "title": "Schneeschuhe mit verstellbarer Bindung",
+      "description": "Für leichte Winterwanderungen. Passend für Schuhgrößen 37 bis 45.",
+      "priceCents": 8400,
+      "location": "St. Johann im Pongau",
+      "condition": "very-good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-skistoecke",
+      "sellerKey": "demo-account-05",
+      "categoryKey": "demo-category-sport",
+      "title": "Zwei verstellbare Skistöcke",
+      "description": "Teleskoplänge 105 bis 135 cm, große und kleine Teller inklusive.",
+      "priceCents": 3100,
+      "location": "Schladming",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-hanteln",
+      "sellerKey": "demo-account-06",
+      "categoryKey": "demo-category-sport",
+      "title": "Kurzhantelpaar mit je 5 kg",
+      "description": "Gummierte Sechskantform. Abholung wegen des Gewichts bevorzugt.",
+      "priceCents": 2500,
+      "location": "Salzburg",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-waffeleisen",
+      "sellerKey": "demo-account-07",
+      "categoryKey": "demo-category-haushalt",
+      "title": "Waffeleisen für belgische Waffeln",
+      "description": "Zwei Backflächen, einstellbare Bräunung. Gereinigt und funktionsfähig.",
+      "priceCents": 2000,
+      "location": "Wien",
+      "condition": "very-good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-wasserkaraffe",
+      "sellerKey": "demo-account-08",
+      "categoryKey": "demo-category-haushalt",
+      "title": "Glaskaraffe mit Edelstahlverschluss",
+      "description": "Fasst einen Liter und passt in die Kühlschranktür.",
+      "priceCents": 1000,
+      "location": "Graz",
+      "condition": "like-new",
+      "image": null
+    },
+    {
+      "key": "demo-listing-kaffeemuehle",
+      "sellerKey": "demo-account-09",
+      "categoryKey": "demo-category-haushalt",
+      "title": "Manuelle Kaffeemühle mit Keramikmahlwerk",
+      "description": "Mahlgrad verstellbar. Der Auffangbecher fasst rund 25 g.",
+      "priceCents": 2300,
+      "location": "Linz",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-kochtopf",
+      "sellerKey": "demo-account-10",
+      "categoryKey": "demo-category-haushalt",
+      "title": "Edelstahltopf mit Glasdeckel, 4 Liter",
+      "description": "Für Induktion geeignet. Am Boden sind Kochspuren sichtbar.",
+      "priceCents": 1600,
+      "location": "Innsbruck",
+      "condition": "fair",
+      "image": null
+    },
+    {
+      "key": "demo-listing-handmixer",
+      "sellerKey": "demo-account-01",
+      "categoryKey": "demo-category-haushalt",
+      "title": "Handmixer mit Rührstäben und Knethaken",
+      "description": "Fünf Stufen und Turbotaste. Beide Zubehörpaare sind vollständig.",
+      "priceCents": 1400,
+      "location": "St. Johann im Pongau",
+      "condition": "good",
+      "image": null
+    },
+    {
+      "key": "demo-listing-aufbewahrungsglaeser",
+      "sellerKey": "demo-account-02",
+      "categoryKey": "demo-category-haushalt",
+      "title": "Sechs Vorratsgläser mit Bügelverschluss",
+      "description": "Verschiedene Größen von 250 ml bis 1 Liter. Gemeinsam abzuholen.",
+      "priceCents": 0,
+      "location": "Schladming",
+      "condition": "good",
+      "image": null
+    }
+  ]
+}
