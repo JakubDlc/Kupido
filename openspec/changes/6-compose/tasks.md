@@ -7,4 +7,4 @@
 - [x] 2.1 Technische ASP.NET-Core-API und Health-Endpunkt erstellen.
 - [x] 2.2 Container-Builds, Startabhängigkeiten, Entwicklungsvariablen und Reverse Proxy konfigurieren.
 - [x] 2.3 Startanleitung, Architekturdiagramm und Integrationspunkte dokumentieren.
-- [ ] 2.4 OpenSpec validieren, verfügbare Builds und Tests ausführen sowie den Compose-Start und Smoke-Test prüfen.
+- [x] 2.4 OpenSpec validieren, verfügbare Builds und Tests ausführen sowie den Compose-Start und Smoke-Test prüfen.

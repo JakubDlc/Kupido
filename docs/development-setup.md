@@ -53,3 +53,11 @@ dotnet run --project backend/Kupido.Api -- --urls http://127.0.0.1:5080
 ```
 
 Die technische API ist dabei unter **http://127.0.0.1:5080/api/health** erreichbar.
+
+## Lokaler Prüfnachweis
+
+Am 2. Dezember 2026 wurden die Compose-Konfiguration, beide Image-Builds und der gemeinsame Start ausgeführt. Beim Test mit einem neuen Compose-Projektnamen wurden das PostgreSQL-Volume und die drei Dienste frisch erstellt. Alle drei Meldungen aus `scripts/smoke-compose.sh` waren erfolgreich und alle Container waren gesund bei jeweils null Neustarts. Ein Chromium-Test auf 375 px hat `/login` geladen und aus dem Browser `/api/health` erfolgreich als Same-Origin-Anfrage abgerufen.
+
+Der lokale System-Daemon war für das Benutzerkonto nicht zugänglich. Der Test lief deshalb in einem isolierten Rootless-Docker-Daemon mit Docker 29.9.3 und Compose 5.7.1. Die erste Rootless-Konfiguration mit VFS erschöpfte den Platz im temporären Dateisystem. Der erneute Test mit Overlay2 auf dem Benutzerdateisystem lief erfolgreich. Die Testdienste des frisch angelegten Projekts wurden gestoppt und das Volume blieb erhalten.
+
+Mit dem separat installierten .NET SDK 10.0.401 liefen der Release-Build und beide xUnit-Integrationstests erfolgreich. Coverlet erzeugte einen Cobertura-Bericht. Eine fachliche Service-Schicht ist im technischen Grundgerüst noch nicht vorhanden.
