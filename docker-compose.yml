@@ -18,6 +18,10 @@ services:
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: "${KUPIDO_ENVIRONMENT:-Development}"
+      Jwt__Key: "${JWT_KEY:-}"
+      Jwt__Issuer: "${JWT_ISSUER:-Kupido.Api}"
+      Jwt__Audience: "${JWT_AUDIENCE:-Kupido.Frontend}"
+      Jwt__ExpiryMinutes: "${JWT_EXPIRY_MINUTES:-60}"
       ConnectionStrings__DefaultConnection: "Host=db;Database=${POSTGRES_DB:-kupido};Username=${POSTGRES_USER:-kupido};Password=${POSTGRES_PASSWORD:-kupido-local-only}"
     depends_on:
       db:

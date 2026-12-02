@@ -2,7 +2,7 @@
 
 ## Context
 
-Das Repository enthält derzeit nur das Projekt- und OpenSpec-Grundgerüst; Backend, Frontend, Docker- und Datenmodell-Dateien sind noch nicht vorhanden. Die Umsetzung muss deshalb die in AP 2.2 und AP 2.4 festgelegten Schnittstellen aufnehmen, sobald diese verfügbar sind. Die Verhaltensverträge stehen in `specs/user-auth/spec.md`; dieses Dokument beschreibt die technische Richtung.
+Der Projektstand enthält das Angular-Frontend aus AP 2.2 sowie ASP.NET-Core-, PostgreSQL- und Compose-Grundgerüst aus AP 2.2/AP 2.4. Die Angular-Shell verwendet Standalone Components, lazy geladene Feature-Routen und relative `/api/`-Pfade. Das Backend nutzt `backend/Kupido.Api`, `KupidoDbContext` als EF-Core-Kontext und `docker-compose.yml` mit dem Dienstnamen `db`. Die Verhaltensverträge stehen in `specs/user-auth/spec.md`; dieses Dokument beschreibt die technische Richtung.
 
 ## Goals / Non-Goals
 
@@ -94,8 +94,14 @@ Alternative: E-Mail-Eindeutigkeit nur im Service zu prüfen wäre nicht ausreich
 
 Es werden keine neuen Services oder Ports benötigt. Die bestehende Backend-Konfiguration muss eine Laufzeitvariable beziehungsweise Secret-Quelle für den JWT-Schlüssel sowie die vereinbarten JWT-Parameter erhalten. Der Schlüssel darf nicht als Klartext in `docker-compose.yml`, im Repository oder in API-Antworten stehen.
 
+## Abgestimmter Projektstand aus AP 2.2 und AP 2.4
+
+- Backend-Projekt: `backend/Kupido.Api`, Testprojekt: `backend/Kupido.Tests`, Solution: `backend/Kupido.slnx`.
+- Datenbank: PostgreSQL über `ConnectionStrings__DefaultConnection`; der Auth-Change verwendet `KupidoDbContext` und die Migration `InitialCreate`.
+- Frontend: Auth-Komponenten liegen unter `frontend/src/app/features/auth/`; API-Aufrufe verwenden relative `/api/auth/...`-Routen.
+- Tokenablage: Browser-`localStorage` unter dem gekapselten Schlüssel `kupido.auth.token`; ein späterer Wechsel kann über `AuthService` erfolgen.
+- Docker: keine neuen Services oder Ports; `JWT_KEY` wird ausschließlich als Laufzeitvariable an das Backend weitergereicht.
+
 ## Open Questions
 
-- Welche konkrete User-Entity und welche Namespace-/Repository-Schnittstelle liefert AP 2.4, und enthält sie bereits einen eindeutigen E-Mail-Index?
-- Welche Backend-URL, Tokenablage und UI-Komponenten sind durch AP 2.2 beziehungsweise die bestehende Angular-Basis vorgegeben?
 - Welche konkrete Issue-Nummer gehört zu AP 3.1 und muss in Branch/PR ergänzt werden?
