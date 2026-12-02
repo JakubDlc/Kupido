@@ -90,6 +90,8 @@ Tests für eine Anforderung gezielt ausführen:
 dotnet test --filter "Req=REQ-AUTH-001"
 ```
 
+Testdatenbank, Test-User-Helper und Beispiele für Integrationstests: [docs/testing.md](docs/testing.md). Die Backend-Tests brauchen Docker.
+
 Frontend (Angular): die ID steht im Testtitel, z. B. `it('REQ-SEARCH-002: filtert nach Kategorie', ...)`.
 
 ## Konventionen
