@@ -27,7 +27,7 @@ docker compose up
 
 Damit starten Frontend, Backend und PostgreSQL gemeinsam. Jede Änderung muss so lauffähig bleiben.
 
-> Die Anwendung ist noch im Aufbau. Ports und Umgebungsvariablen werden hier ergänzt, sobald `docker-compose.yml` existiert.
+Frontend und API teilen sich die Adresse **http://127.0.0.1:8080**. Die API liefert unter **http://127.0.0.1:8080/api/health** den technischen Status. Die [Entwicklungsanleitung](docs/development-setup.md) erklärt Konfiguration, Smoke-Test und PostgreSQL-Volume.
 
 ## Module
 
