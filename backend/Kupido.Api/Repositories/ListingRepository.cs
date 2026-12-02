@@ -6,6 +6,34 @@ namespace Kupido.Api.Repositories;
 
 public sealed class ListingRepository(KupidoDbContext context) : IListingRepository
 {
+    public async Task<(IReadOnlyList<Listing> Items, int TotalCount)> SearchAsync(
+        string? searchTerm,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        IQueryable<Listing> listings = context.Listings.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var pattern = $"%{EscapeLikePattern(searchTerm.Trim())}%";
+            listings = listings.Where(listing =>
+                EF.Functions.ILike(listing.Title, pattern, "\\")
+                || EF.Functions.ILike(listing.Description, pattern, "\\"));
+        }
+
+        var totalCount = await listings.CountAsync(cancellationToken);
+        var skip = (int)Math.Min(((long)page - 1) * pageSize, int.MaxValue);
+        var items = await listings
+            .OrderByDescending(listing => listing.CreatedAt)
+            .ThenBy(listing => listing.Id)
+            .Skip(skip)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
+    }
+
     public Task AddAsync(Listing listing, CancellationToken cancellationToken = default)
     {
         context.Listings.Add(listing);
@@ -19,4 +47,7 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default)
         => context.SaveChangesAsync(cancellationToken);
+
+    private static string EscapeLikePattern(string value) =>
+        value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 }

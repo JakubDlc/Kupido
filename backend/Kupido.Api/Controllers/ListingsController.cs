@@ -10,6 +10,18 @@ namespace Kupido.Api.Controllers;
 [Route("api/listings")]
 public sealed class ListingsController(IListingService listingService) : ControllerBase
 {
+    [HttpGet]
+    [ProducesResponseType<ListingSearchResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ListingSearchResponse>> SearchListings(
+        [FromQuery] SearchListingsRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await listingService.SearchAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+
     /// <summary>Legt ein Inserat für den eingeloggten Benutzer als Verkäufer an (REQ-INS-01).</summary>
     [HttpPost]
     [Authorize]
