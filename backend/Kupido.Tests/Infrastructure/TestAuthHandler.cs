@@ -21,21 +21,16 @@ public sealed class TestAuthHandler(
 {
     public const string SchemeName = "Test";
     public const string UserIdHeader = "X-Test-User-Id";
-    public const string UserNameHeader = "X-Test-User-Name";
     public const string EmailHeader = "X-Test-User-Email";
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        var id = Request.Headers[UserIdHeader].ToString();
-        if (string.IsNullOrWhiteSpace(id))
+        if (!Guid.TryParse(Request.Headers[UserIdHeader].ToString(), out var id))
         {
             return Task.FromResult(AuthenticateResult.NoResult());
         }
 
-        var userName = Request.Headers[UserNameHeader].ToString();
-        var email = Request.Headers[EmailHeader].ToString();
-        var user = new TestUser(id, string.IsNullOrEmpty(userName) ? id : userName, email);
-
+        var user = new TestUser(id, Request.Headers[EmailHeader].ToString());
         var principal = new ClaimsPrincipal(new ClaimsIdentity(user.ToClaims(), SchemeName));
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(principal, SchemeName)));
     }
@@ -44,8 +39,8 @@ public sealed class TestAuthHandler(
 public static class TestAuthenticationServiceCollectionExtensions
 {
     /// <summary>
-    /// Registriert das Test-Schema und macht es zum Standard – auch wenn die App
-    /// später selbst JWT registriert (PostConfigure läuft nach der App-Konfiguration).
+    /// Registriert das Test-Schema und macht es zum Standard, obwohl die App JWT registriert
+    /// (PostConfigure läuft nach der App-Konfiguration). Das JWT-Schema "Bearer" bleibt verfügbar.
     /// </summary>
     public static IServiceCollection AddTestAuthentication(this IServiceCollection services)
     {
