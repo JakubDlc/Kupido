@@ -56,7 +56,18 @@ Mit installiertem System-Chromium lässt sich der Download durch `PLAYWRIGHT_CHR
 | REQ-UI-01 | Authentifizierter Navigationszustand | `frontend/src/app/layout/header/header.spec.ts` · `updates guest navigation when Auth reports a signed-in user` |
 | REQ-UI-01 | Vorbereitete und unbekannte URLs | `frontend/e2e/shell.spec.ts` · `feature routes and fallback resolve on direct navigation` |
 
-Lokale Verifikation erfolgte mit Angular CLI 21.2.31, Node 26.13.1, npm 12.2.2 und System-Chromium. Der Build und ein Angular-Test waren erfolgreich. Chromium bestand acht Browser-Tests bei 375, 390, 768, 1024, 1440 und 1920 px sowie für Tastatur und Routen. Compose wird in Issue #6 ergänzt.
+Lokale Verifikation erfolgte mit Angular CLI 21.2.31, Node 26.13.1, npm 12.2.2 und System-Chromium. Der Build und ein Angular-Test waren erfolgreich. Chromium bestand acht Browser-Tests bei 375, 390, 768, 1024, 1440 und 1920 px sowie für Tastatur und Routen. Die gemeinsame Verifikation steht im folgenden Abschnitt.
+
+## Gemeinsamer Compose-Test
+
+Am 2. Dezember 2026 wurde die Shell aus `a630b3f` mit der Compose-Umgebung aus `41349d1` in einem temporären Verzeichnis zusammen geprüft. Die Compose-Dateien gehören zu Issue #6. Das isolierte Projekt verwendete Rootless Docker, Port 18080 und ein frisches PostgreSQL-Volume.
+
+- `docker compose config --quiet`, `docker compose build` und `docker compose up -d --wait --wait-timeout 120` waren erfolgreich.
+- `docker compose ps` zeigte drei gesunde Dienste. Alle hatten null Neustarts.
+- `scripts/smoke-compose.sh` bestätigte Frontend, API, PostgreSQL, Volume, Angular-Deep-Link und API-404.
+- Der .NET-Release-Build und beide xUnit-Tests aus Issue #6 waren erfolgreich.
+
+Nach der Prüfung wurden die Testdienste gestoppt. Das Volume blieb erhalten. Diese Nachweise stammen aus der lokalen Verifikation.
 
 ## Präsentation der Shell
 
