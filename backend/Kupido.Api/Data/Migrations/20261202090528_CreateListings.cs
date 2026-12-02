@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Kupido.Api.Migrations
+namespace Kupido.Api.Data.Migrations
 {
     /// <inheritdoc />
     public partial class CreateListings : Migration

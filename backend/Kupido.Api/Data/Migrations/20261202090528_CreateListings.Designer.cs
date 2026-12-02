@@ -9,10 +9,10 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Kupido.Api.Migrations
+namespace Kupido.Api.Data.Migrations
 {
     [DbContext(typeof(KupidoDbContext))]
-    [Migration("20261202083615_CreateListings")]
+    [Migration("20261202090528_CreateListings")]
     partial class CreateListings
     {
         /// <inheritdoc />
@@ -70,6 +70,38 @@ namespace Kupido.Api.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Listings", (string)null);
+                });
+
+            modelBuilder.Entity("Kupido.Api.Entities.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)");
+
+                    b.Property<string>("NormalizedEmail")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedEmail")
+                        .IsUnique();
+
+                    b.ToTable("Users");
                 });
 #pragma warning restore 612, 618
         }
