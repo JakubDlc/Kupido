@@ -1,0 +1,42 @@
+## Purpose
+
+Gemeinsame Infrastruktur, mit der alle Teams Backend-Anforderungen über automatisierte Integrationstests nachweisen können.
+
+## ADDED Requirements
+
+### Requirement: REQ-NF-03 Integrationstests gegen eine isolierte Testdatenbank
+Backend-Integrationstests SHALL die API über HTTP ansprechen und dabei eine eigene, nur für den Testlauf erzeugte PostgreSQL-Datenbank mit dem aktuellen Schema verwenden. Die Entwicklungs- und Demo-Datenbank MUST durch Tests unverändert bleiben.
+
+#### Scenario: Testlauf nutzt eigene Datenbank
+- **GIVEN** Docker ist verfügbar
+- **WHEN** `dotnet test backend` ausgeführt wird
+- **THEN** laufen die Integrationstests gegen eine eigens gestartete PostgreSQL-Datenbank mit allen EF-Core-Migrations
+- **AND** die Datenbank aus `docker compose` enthält danach keine Testdaten
+
+#### Scenario: Tests sind voneinander unabhängig
+- **GIVEN** ein Test hat Daten in der Testdatenbank angelegt
+- **WHEN** der nächste Test startet
+- **THEN** sieht dieser Test die Daten des vorherigen Tests nicht
+
+### Requirement: REQ-NF-03 Test-User-Helper
+Das Testprojekt SHALL einen Helper bereitstellen, mit dem ein Test einen HTTP-Client erhält, der als ein bestimmter Test-Benutzer angemeldet ist, sowie einen anonymen Client. Verschiedene Test-Benutzer MUST für die API unterscheidbar sein.
+
+#### Scenario: Angemeldeter Test-Benutzer
+- **WHEN** ein Test einen Client für einen Test-Benutzer anfordert und damit einen geschützten Endpunkt aufruft
+- **THEN** behandelt die API die Anfrage als Anfrage dieses Benutzers und antwortet nicht mit 401
+
+#### Scenario: Anonymer Client
+- **WHEN** ein Test einen anonymen Client anfordert und damit einen geschützten Endpunkt aufruft
+- **THEN** antwortet die API mit 401
+
+#### Scenario: Zwei Benutzer sind unterscheidbar
+- **GIVEN** ein Test hat Clients für die Test-Benutzer A und B
+- **WHEN** beide denselben geschützten Endpunkt aufrufen, der die Identität des Aufrufers zurückgibt
+- **THEN** erhält A die Identität von A und B die Identität von B
+
+### Requirement: REQ-NF-03 Tests nach REQ-ID filterbar
+Jeder Backend-Test SHALL über den Trait `Req` seiner REQ-ID zugeordnet sein, sodass Tests einer Anforderung gezielt ausgeführt werden können.
+
+#### Scenario: Tests einer Anforderung ausführen
+- **WHEN** `dotnet test backend --filter "Req=REQ-NF-03"` ausgeführt wird
+- **THEN** laufen genau die Tests mit dem Trait `Req` = `REQ-NF-03`
