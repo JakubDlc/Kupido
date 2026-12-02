@@ -61,3 +61,9 @@ Am 2. Dezember 2026 wurden die Compose-Konfiguration, beide Image-Builds und der
 Der lokale System-Daemon war für das Benutzerkonto nicht zugänglich. Der Test lief deshalb in einem isolierten Rootless-Docker-Daemon mit Docker 29.9.3 und Compose 5.7.1. Die erste Rootless-Konfiguration mit VFS erschöpfte den Platz im temporären Dateisystem. Der erneute Test mit Overlay2 auf dem Benutzerdateisystem lief erfolgreich. Die Testdienste des frisch angelegten Projekts wurden gestoppt und das Volume blieb erhalten.
 
 Mit dem separat installierten .NET SDK 10.0.401 liefen der Release-Build und beide xUnit-Integrationstests erfolgreich. Coverlet erzeugte einen Cobertura-Bericht. Eine fachliche Service-Schicht ist im technischen Grundgerüst noch nicht vorhanden.
+
+## Integration auf main
+
+Der ursprüngliche Draft [#11](https://github.com/JakubDlc/Kupido/pull/11) wurde in den Angular-Branch gemergt, nachdem dessen PR [#10](https://github.com/JakubDlc/Kupido/pull/10) bereits in main lag. Der Integrations-Diff zu main umfasst die Compose-Dateien und das technische Backend aus Issue #6. Das Angular-Projekt stammt aus dem bereits gemergten Issue #3.
+
+Auf dem gemeinsamen Stand mit main `b3dbe66` wurden Angular-Build, ein Angular-Test und acht Chromium-Tests erfolgreich wiederholt. .NET Release-Build und beide xUnit-Tests waren erfolgreich. Beide Container-Images wurden gebaut. Das isolierte Projekt auf Port 18081 verwendete ein frisches Volume. Drei Dienste waren gesund und hatten null Neustarts. Alle drei Compose-Smoke-Szenarien bestanden. Die Testdienste wurden anschließend gestoppt und das Volume blieb erhalten.
