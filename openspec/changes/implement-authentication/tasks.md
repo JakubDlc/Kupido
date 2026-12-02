@@ -5,7 +5,7 @@
 - [ ] 1.1 Schnittstellen aus AP 2.2 und AP 2.4 (User-Entity, Repository-/DbContext-Konvention, API-Basis-URL, Tokenablage, Docker-Konfiguration) mit Person E und Person B abgleichen und als konkrete Projektentscheidungen dokumentieren; verifizieren durch aktualisierte Design-Notizen ohne Änderung fremder Architekturentscheidungen.
 - [ ] 1.2 BCrypt- und JWT-Abhängigkeiten sowie sichere Konfigurationsschlüssel im bestehenden Backend-/Docker-Setup festlegen; verifizieren durch erfolgreichen Dependency-Installations-/Build-Schritt und einen Test, der bei fehlendem JWT-Schlüssel kontrolliert fehlschlägt.
 - [ ] 1.3 Backend-Testgerüst für den Authentifizierungsservice und API-Tests mit xUnit aufsetzen; verifizieren durch einen ausführbaren Testlauf mit mindestens einem `[Trait("Req", "REQ-AUTH-001")]`-Test.
-- [ ] 1.4 Angular-Auth-Testgerüst für Standalone Components, AuthService, Guard und Interceptor einrichten; verifizieren durch einen erfolgreichen fokussierten Angular-Testlauf.
+- [x] 1.4 Angular-Auth-Testgerüst für Standalone Components, AuthService, Guard und Interceptor einrichten; verifizieren durch einen erfolgreichen fokussierten Angular-Testlauf.
 
 ## 2. Registrierung (REQ-AUTH-001)
 
@@ -20,8 +20,8 @@
 - [ ] 3.2 BCrypt-Verifikation, JWT-Erzeugung und sichere JWT-Bearer-Konfiguration einschließlich Ablaufprüfung implementieren; verifizieren durch grüne Login-, Token- und Middleware-Tests sowie den Nachweis, dass geheime Konfiguration und Passwortdaten nicht in Responses/Logs erscheinen.
 - [ ] 3.3 `POST /api/auth/login` mit einheitlichem HTTP-401-Verhalten für unbekannte E-Mail und falsches Passwort implementieren; verifizieren durch grüne Controller-/Integrations-Tests und DTO-Serialisierungstests ohne Passwortfelder.
 - [ ] 3.4 Einen vorhandenen oder für die Integration definierten geschützten API-Endpunkt mit `[Authorize]` beziehungsweise der vereinbarten Policy absichern; verifizieren durch HTTP-Tests mit gültigem, fehlendem, ungültigem und abgelaufenem JWT.
-- [ ] 3.5 Angular-Tests zuerst: REQ-AUTH-002-Tests für Login/Logout und REQ-NF-002-Tests für Interceptor und Guard anlegen; verifizieren durch Testtitel mit den REQ-IDs, die den Token-Header, Weiterleitung und Tokenlöschung prüfen.
-- [ ] 3.6 AuthService, Loginseite, Logout-Funktion, HTTP-Interceptor und Auth-Guard als Standalone-Angular-Feature implementieren; verifizieren durch grüne Angular-Tests, verständliche Darstellung der API-`ProblemDetails` und einen Nachweis, dass nach Logout kein Bearer-Header mehr angehängt wird.
+- [x] 3.5 Angular-Tests zuerst: REQ-AUTH-002-Tests für Login/Logout und REQ-NF-002-Tests für Interceptor und Guard anlegen; verifizieren durch Testtitel mit den REQ-IDs, die den Token-Header, Weiterleitung und Tokenlöschung prüfen.
+- [x] 3.6 AuthService, Loginseite, Logout-Funktion, HTTP-Interceptor und Auth-Guard als Standalone-Angular-Feature implementieren; verifizieren durch grüne Angular-Tests, verständliche Darstellung der API-`ProblemDetails` und einen Nachweis, dass nach Logout kein Bearer-Header mehr angehängt wird.
 - [ ] 3.7 Backend- und Frontend-Coverage auswerten, fehlende Szenarien ergänzen und mindestens 70 % Service-Schicht-Abdeckung sicherstellen; verifizieren durch reproduzierbaren Coverage-Befehl und dokumentierten Report.
 
 ## 4. Integration und Übergabe

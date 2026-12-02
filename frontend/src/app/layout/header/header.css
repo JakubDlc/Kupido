@@ -68,7 +68,21 @@
   text-decoration: none;
 }
 
+.navigation .nav-action {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: var(--font-sm);
+  font-weight: var(--weight-medium);
+  min-height: 2.75rem;
+  padding-inline: var(--space-2);
+  text-align: start;
+}
+
 .navigation a:hover,
+.navigation .nav-action:hover,
 .navigation .current {
   background: var(--color-secondary);
   color: var(--color-primary);

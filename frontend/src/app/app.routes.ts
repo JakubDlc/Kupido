@@ -1,4 +1,5 @@
 import { Route, Routes } from '@angular/router';
+import { authGuard } from './features/auth/auth.guard';
 
 function placeholder(path: string, heading: string): Route {
   return {
@@ -16,16 +17,24 @@ export const routes: Routes = [
     title: 'Kupido',
     loadComponent: () => import('./features/home/home').then(m => m.Home),
   },
-  placeholder('login', 'Anmelden'),
-  placeholder('register', 'Registrieren'),
-  placeholder('profile', 'Profil'),
-  placeholder('my-listings', 'Meine Inserate'),
-  placeholder('listings/create', 'Inserat erstellen'),
-  placeholder('listings/:id/edit', 'Inserat bearbeiten'),
-  placeholder('listings/:id', 'Inserat'),
-  placeholder('messages/:id', 'Konversation'),
-  placeholder('messages', 'Nachrichten'),
-  placeholder('favorites', 'Merkliste'),
+  {
+    path: 'login',
+    title: 'Anmelden | Kupido',
+    loadComponent: () => import('./features/auth/login').then(m => m.Login),
+  },
+  {
+    path: 'register',
+    title: 'Registrieren | Kupido',
+    loadComponent: () => import('./features/auth/register').then(m => m.Register),
+  },
+  { ...placeholder('profile', 'Profil'), canActivate: [authGuard] },
+  { ...placeholder('my-listings', 'Meine Inserate'), canActivate: [authGuard] },
+  { ...placeholder('listings/create', 'Inserat erstellen'), canActivate: [authGuard] },
+  { ...placeholder('listings/:id/edit', 'Inserat bearbeiten'), canActivate: [authGuard] },
+  { ...placeholder('listings/:id', 'Inserat'), canActivate: [authGuard] },
+  { ...placeholder('messages/:id', 'Konversation'), canActivate: [authGuard] },
+  { ...placeholder('messages', 'Nachrichten'), canActivate: [authGuard] },
+  { ...placeholder('favorites', 'Merkliste'), canActivate: [authGuard] },
   {
     path: '**',
     title: 'Seite nicht gefunden | Kupido',

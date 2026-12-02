@@ -4,3 +4,8 @@ export const NAVIGATION_SIGNED_IN = new InjectionToken<Signal<boolean>>('NAVIGAT
   providedIn: 'root',
   factory: () => signal(false).asReadonly(),
 });
+
+export const NAVIGATION_LOGOUT = new InjectionToken<() => void>('NAVIGATION_LOGOUT', {
+  providedIn: 'root',
+  factory: () => () => undefined,
+});

@@ -20,6 +20,7 @@
           (click)="closeMenu(true)">Meine Inserate</a>
         <a routerLink="/profile" routerLinkActive="current" ariaCurrentWhenActive="page"
           (click)="closeMenu(true)">Profil</a>
+        <button class="nav-action" type="button" (click)="logout()">Abmelden</button>
       } @else {
         <a routerLink="/login" routerLinkActive="current" ariaCurrentWhenActive="page"
           (click)="closeMenu(true)">Anmelden</a>

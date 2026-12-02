@@ -1,6 +1,6 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { NAVIGATION_SIGNED_IN } from './navigation-state';
+import { NAVIGATION_LOGOUT, NAVIGATION_SIGNED_IN } from './navigation-state';
 
 @Component({
   selector: 'app-header',
@@ -10,6 +10,7 @@ import { NAVIGATION_SIGNED_IN } from './navigation-state';
 })
 export class Header {
   protected readonly signedIn = inject(NAVIGATION_SIGNED_IN);
+  private readonly logoutAction = inject(NAVIGATION_LOGOUT);
   protected readonly menuOpen = signal(false);
   private readonly menuToggle = viewChild.required<ElementRef<HTMLButtonElement>>('menuToggle');
 
@@ -21,5 +22,10 @@ export class Header {
     if (restoreFocus && this.menuToggle().nativeElement.offsetWidth > 0) {
       this.menuToggle().nativeElement.focus();
     }
+  }
+
+  protected logout(): void {
+    this.logoutAction();
+    this.closeMenu(false);
   }
 }
