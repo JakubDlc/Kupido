@@ -5,7 +5,7 @@
 ## 2. Implementierung
 
 - [x] 2.1 Angular-Standalone-Projekt, gemeinsamen App-Rahmen und Router implementieren.
-- [ ] 2.2 Integrationspunkte und Präsentationsablauf dokumentieren und Screenshots erzeugen.
+- [x] 2.2 Integrationspunkte und Präsentationsablauf dokumentieren und Screenshots erzeugen.
 
 ## 3. Verifikation
 
