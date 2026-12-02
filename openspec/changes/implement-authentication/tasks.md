@@ -27,7 +27,7 @@
 ## 4. Integration und Übergabe
 
 - [x] 4.1 API-Verträge, JWT-Umgebungsvariablen, Migration und lokale Startvoraussetzungen dokumentieren; keine Secrets eintragen.
-- [ ] 4.2 `docker compose up` mit EF-Core-Migration und vollständigem Testlauf prüfen; aktuell blockiert, weil die lokale Docker-Engine nicht erreichbar ist.
+- [x] 4.2 `docker compose up -d --build --wait --wait-timeout 120` mit EF-Core-Migration und vollständigem Stacklauf geprüft; Datenbank, Backend und Frontend wurden erfolgreich als `Healthy` bestätigt.
 
 ## Workflow follow-up
 
