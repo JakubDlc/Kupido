@@ -7,6 +7,7 @@ public sealed class KupidoDbContext(DbContextOptions<KupidoDbContext> options) :
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<Listing> Listings => Set<Listing>();
+    public DbSet<Favorite> Favorites => Set<Favorite>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -30,5 +31,22 @@ public sealed class KupidoDbContext(DbContextOptions<KupidoDbContext> options) :
         listing.Property(entity => entity.Condition).IsRequired().HasMaxLength(50);
         listing.Property(entity => entity.ImageUrls).HasColumnType("jsonb");
         listing.Property(entity => entity.CreatedAt).IsRequired();
+
+        modelBuilder.Entity<Favorite>(favorite =>
+        {
+            favorite.ToTable("Favorites");
+            // Ein Favorit pro Benutzer und Inserat (REQ-FAV-01).
+            favorite.HasKey(entity => new { entity.UserId, entity.ListingId });
+            favorite.Property(entity => entity.CreatedAt).IsRequired();
+            favorite.HasOne(entity => entity.User)
+                .WithMany()
+                .HasForeignKey(entity => entity.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            favorite.HasOne(entity => entity.Listing)
+                .WithMany()
+                .HasForeignKey(entity => entity.ListingId)
+                .OnDelete(DeleteBehavior.Cascade);
+            favorite.HasIndex(entity => new { entity.UserId, entity.CreatedAt });
+        });
     }
 }
