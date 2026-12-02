@@ -42,11 +42,11 @@ public sealed class FavoritesTests(KupidoApiFactory factory) : IntegrationTest(f
 
 Für 403-Tests einfach zwei Benutzer anlegen (`CreateTestUserAsync` zweimal) und mit dem Client des einen auf die Ressource des anderen zugreifen.
 
-Direkter Datenbankzugriff im Test (z. B. zum Anlegen von Testdaten):
+Direkter Datenbankzugriff im Test (z. B. zum Anlegen von Testdaten, Beispiel in `Favorites/FavoritesApiTests.cs`):
 
 ```csharp
 using var scope = Factory.Services.CreateScope();
-var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+var db = scope.ServiceProvider.GetRequiredService<KupidoDbContext>();
 ```
 
 ## Regeln
@@ -57,31 +57,20 @@ var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
 ## So funktioniert der Test-User
 
-- `CreateClientAsUser(user)` setzt die Header `X-Test-User-Id`, `X-Test-User-Name`, `X-Test-User-Email`.
+- `CreateTestUserAsync("anna")` legt über `UserTableTestUserSeeder` einen echten Eintrag in `Users` an: `Guid`-Id, eindeutige E-Mail `anna-xxxxxxxx@test.kupido.local`, Passwort `TestUser.Password`. Damit funktionieren Fremdschlüssel auf `Users`, `/api/auth/me` und auch ein echter Login über `POST /api/auth/login`.
+- `CreateClientAsUser(user)` setzt die Header `X-Test-User-Id` und `X-Test-User-Email`.
 - `TestAuthHandler` (Schema `Test`) macht daraus einen angemeldeten Benutzer und ist in Tests das Standard-Schema. Ohne Header → 401.
-- Der Benutzer hat die Claims aus `TestUser.ToClaims()`: `ClaimTypes.NameIdentifier` = User-Id, `ClaimTypes.Name`, `ClaimTypes.Email`.
-- Fachlicher Code liest die User-Id **nur** aus `ClaimTypes.NameIdentifier`. Dann funktioniert er mit Test-User und echtem Login gleich.
-- Der Test-Endpunkt `GET /api/test/whoami` existiert nur in Tests.
+- Der Benutzer hat die Claims aus `TestUser.ToClaims()`: `ClaimTypes.NameIdentifier` = User-Id und `ClaimTypes.Email`. Genau das sieht die App auch beim echten JWT aus #12, weil JwtBearer `sub`/`email` auf diese Typen abbildet. `TestUserHelperTests.TestUserClaims_MatchClaimsOfRealJwt` prüft das bei jedem Testlauf.
+- Fachlicher Code liest die User-Id mit `User.TryGetUserId(out var id)` (`Kupido.Api.Extensions`). Dann funktioniert er mit Test-User und echtem Login gleich.
+- Die Test-Endpunkte unter `/api/test/whoami` existieren nur in Tests.
 
-## Anbindung an den echten Login (für Issue #12)
+## Anbindung an den echten Login
 
-Sobald es die User-Entität gibt:
+Erledigt mit Issue #17:
 
-1. Im Testprojekt einen `ITestUserSeeder` schreiben, der den Benutzer in der User-Tabelle anlegt und ihn mit der echten Id zurückgibt:
-   ```csharp
-   public sealed class UserTableSeeder(AppDbContext db) : ITestUserSeeder
-   {
-       public async Task<TestUser> SeedAsync(TestUser requested, CancellationToken ct)
-       {
-           var user = new User { UserName = requested.UserName, Email = requested.Email /* , PasswordHash = ... */ };
-           db.Users.Add(user);
-           await db.SaveChangesAsync(ct);
-           return requested with { Id = user.Id.ToString() };
-       }
-   }
-   ```
-2. In `KupidoApiFactory.ConfigureWebHost` registrieren: `services.AddScoped<ITestUserSeeder, UserTableSeeder>();`
-3. Liefert das JWT andere Claim-Typen als `NameIdentifier`/`Name`/`Email`, nur `TestUser.ToClaims()` anpassen.
-4. Die App kann ihr JWT-Schema normal registrieren. `AddTestAuthentication()` setzt das Test-Schema per `PostConfigure` trotzdem als Standard. Endpunkte, die ein Schema explizit erzwingen (`[Authorize(AuthenticationSchemes = "Bearer")]`), umgehen den Test-User. Dafür besser Policies ohne festes Schema verwenden.
+- `UserTableTestUserSeeder` ist in `KupidoApiFactory` als Standard-`ITestUserSeeder` registriert. Ein Test kann ihn mit `WithWebHostBuilder` durch einen eigenen Seeder ersetzen.
+- `KupidoApiFactory` setzt einen festen Test-Schlüssel `Jwt:Key`, damit `POST /api/auth/login` im Test Tokens ausstellt.
+- Ändert sich der Inhalt des JWT in `JwtTokenService`, schlägt `TestUserClaims_MatchClaimsOfRealJwt` fehl. Dann `TestUser.ToClaims()` anpassen.
+- Die App registriert ihr JWT-Schema normal. `AddTestAuthentication()` setzt das Test-Schema per `PostConfigure` als Standard. Endpunkte, die ein Schema explizit erzwingen (`[Authorize(AuthenticationSchemes = "Bearer")]`), umgehen den Test-User. Dafür besser Policies ohne festes Schema verwenden.
 
-Echte Login-Tests (Registrierung, Passwort, Token) schreibt das Auth-Team gegen den echten Flow mit einem anonymen Client.
+Echte Login-Tests (Registrierung, Passwort, Token) laufen gegen den echten Flow mit einem anonymen Client.
