@@ -39,9 +39,16 @@ test('REQ-UI-01: mobile menu supports keyboard navigation and Escape', async ({ 
 });
 
 test('REQ-UI-01: feature routes and fallback resolve on direct navigation', async ({ page }) => {
+  for (const [path, title] of Object.entries({ '/login': 'Anmelden', '/register': 'Registrieren' })) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  }
+
+  await page.goto('/profile');
+  await expect(page).toHaveURL('/login?returnUrl=%2Fprofile');
+  await page.addInitScript(() => localStorage.setItem('kupido.auth.token', 'shell-test-token'));
+
   const routes = {
-    '/login': 'Anmelden',
-    '/register': 'Registrieren',
     '/profile': 'Profil',
     '/my-listings': 'Meine Inserate',
     '/listings/create': 'Inserat erstellen',
