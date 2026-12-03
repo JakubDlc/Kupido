@@ -59,3 +59,11 @@ Die Changes enthalten ihre Delta-Specs unter `openspec/changes/`. `openspec vali
 | `docker compose down --volumes --remove-orphans` | Container, Netzwerk und Volume des Testprojekts `kupido-issue7-local` entfernt. |
 
 Der System-Docker-Socket verweigerte Zugriff. Beim ersten Rootless-Versuch war der Ryuk-Socket falsch gemountet. Ein weiterer Versuch mit VFS erschöpfte den Platz auf `/tmp`. Die abschließenden Backend- und Compose-Prüfungen liefen mit korrigiertem Socket und Overlay-Speicher in einem neuen, isolierten Docker-Datenverzeichnis erfolgreich.
+
+### Pull Request und Abnahme
+
+- Implementierung: [`6e311f5`](https://github.com/JakubDlc/Kupido/commit/6e311f5a5baf6e785a19543294069569d6b8ca00). Der bestehende Branch wurde ohne Force-Push aktualisiert.
+- [PR #51](https://github.com/JakubDlc/Kupido/pull/51) zielt auf `main`. GitHub führt #7 als verknüpftes Issue. Der Projektstatus **In review** wurde nach dem Öffnen des PRs gesetzt und über `gh issue view 7 --json projectItems` überprüft.
+- Offen bleiben Owner-Freigabe, Einrichtung und Verifikation des Rulesets, unabhängiges menschliches Review, Merge und anschließende OpenSpec-Archivierung.
+- [GitHub-Actions-Lauf 47123384620](https://github.com/JakubDlc/Kupido/actions/runs/47123384620) für `6e311f5`: **Frontend build and tests**, **Backend build and tests** und **Compose smoke test** erfolgreich. `gh run download 47123384620 --name backend-test-results` bestätigte das TRX- und Cobertura-Artefakt. Die erneute Auswertung des Artefakts ergab 79 von 81 Zeilen, 97,53 Prozent.
+- Beim ersten Lauf warnte GitHub vor dem Node-20-Runtime-Ziel der verwendeten Actions. Der Folgecommit stellte die fünf Actions des neuen Workflows auf Major-Versionen mit Node-24-Runtime um.

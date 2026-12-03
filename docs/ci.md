@@ -14,7 +14,7 @@ Der Backend-Job veröffentlicht TRX und Cobertura als Artefakt `backend-test-res
 
 ## Integration von Issue #7
 
-[PR #10](https://github.com/JakubDlc/Kupido/pull/10) und [PR #11](https://github.com/JakubDlc/Kupido/pull/11) sind gemergt. #10 ging nach `main`, #11 zunächst nach `feature/3-frontend-shell`. [PR #42](https://github.com/JakubDlc/Kupido/pull/42) lieferte die weitere Integration der Compose-Umgebung in `main`. Der PR für [Issue #7](https://github.com/JakubDlc/Kupido/issues/7) zielt direkt auf `main`. Sobald seine drei Checks erfolgreich sind, konfiguriert der Owner das Ruleset. Ein unabhängiges Teammitglied prüft den PR und löst offene Review-Konversationen mit der Autorin oder dem Autor. Danach mergt ein Mensch. Nach dem Merge folgen der Push-Lauf auf `main` und die OpenSpec-Archivierung nach Repository-Workflow.
+[PR #10](https://github.com/JakubDlc/Kupido/pull/10) und [PR #11](https://github.com/JakubDlc/Kupido/pull/11) sind gemergt. #10 ging nach `main`, #11 zunächst nach `feature/3-frontend-shell`. [PR #42](https://github.com/JakubDlc/Kupido/pull/42) lieferte die weitere Integration der Compose-Umgebung in `main`. [PR #51](https://github.com/JakubDlc/Kupido/pull/51) für [Issue #7](https://github.com/JakubDlc/Kupido/issues/7) zielt direkt auf `main`. Sobald seine drei Checks erfolgreich sind, konfiguriert der Owner das Ruleset. Ein unabhängiges Teammitglied prüft den PR und löst offene Review-Konversationen mit der Autorin oder dem Autor. Danach mergt ein Mensch. Nach dem Merge folgen der Push-Lauf auf `main` und die OpenSpec-Archivierung nach Repository-Workflow.
 
 ## Ruleset für `main` durch JakubDlc
 
@@ -30,7 +30,7 @@ Die Bestandsaufnahme vom 3. Dezember 2026 ergab `protected: false`, keine effekt
    gh api repos/JakubDlc/Kupido/branches/main --jq .protected
    gh api repos/JakubDlc/Kupido/rulesets
    gh api repos/JakubDlc/Kupido/rules/branches/main
-   gh pr checks <PR-Nummer> --repo JakubDlc/Kupido --required
+   gh pr checks 51 --repo JakubDlc/Kupido --required
    ```
 
 6. Erwartet sind `protected: true`, ein aktives Ruleset und effektive Regeln `pull_request`, `required_status_checks`, `deletion` und `non_fast_forward`. Unter `pull_request` insbesondere die Mindestzahl der Approvals, die Freigabe des letzten relevanten Pushes und die Review-Thread-Auflösung prüfen. Unter `required_status_checks` die drei Namen samt Quelle abgleichen. Im Merge-Bereich des Issue-PRs die Sperre vor der ersten Approval und bei offenen Review-Threads kontrollieren. Fehlende oder fehlgeschlagene Checks lassen sich bei einem regulären PR mit entsprechendem Check-Status prüfen. Den Branch-Schutz anhand der effektiven Regeln verifizieren, ohne Push, Force-Push oder Löschung auf `main` auszuführen. Die Prüfung im Issue dokumentieren.
