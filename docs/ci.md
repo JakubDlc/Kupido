@@ -10,7 +10,7 @@
 | `Backend build and tests` | .NET 10, NuGet-Cache, Restore, Release-Build, xUnit inklusive PostgreSQL-Testcontainers, Coverage-Selbsttests und 70-Prozent-Grenze |
 | `Compose smoke test` | Compose-Konfiguration, Image-Builds, Start mit Healthchecks, bestehendes Smoke-Skript für Frontend, API und PostgreSQL, Aufräumen des Testprojekts |
 
-Der Backend-Job veröffentlicht TRX und Cobertura als Artefakt `backend-test-results`, soweit der Testlauf Dateien erzeugt hat. Die Job-Zusammenfassung zeigt die Anzahl abgedeckter und ausführbarer Zeilen sowie den Prozentsatz. Gemessen werden die fachlichen Implementierungen unter `backend/Kupido.Api/Services/`. Die Interfaces und die technische JWT-Erzeugung (`JwtTokenService.cs`) liegen außerhalb der Messung. Fehlende Berichte oder fehlende ausführbare Zeilen eines vorhandenen fachlichen Service lassen den Check fehlschlagen. Bei einer leeren fachlichen Schicht und einem vorhandenen Bericht meldet die Auswertung die Anforderung als noch nicht abnehmbar.
+Der Backend-Job veröffentlicht TRX, Cobertura und einen HTML-Coverage-Bericht (`coverage-report/index.html`, ReportGenerator) als Artefakt `backend-test-results`, soweit der Testlauf Dateien erzeugt hat. Die Job-Zusammenfassung zeigt die Anzahl abgedeckter und ausführbarer Zeilen sowie den Prozentsatz. Gemessen werden die fachlichen Implementierungen unter `backend/Kupido.Api/Services/`. Die Interfaces und die technische JWT-Erzeugung (`JwtTokenService.cs`) liegen außerhalb der Messung. Fehlende Berichte oder fehlende ausführbare Zeilen eines vorhandenen fachlichen Service lassen den Check fehlschlagen. Bei einer leeren fachlichen Schicht und einem vorhandenen Bericht meldet die Auswertung die Anforderung als noch nicht abnehmbar.
 
 ## Integration von Issue #7
 
