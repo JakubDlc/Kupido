@@ -1,0 +1,83 @@
+name: Kupido CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kupido-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm install --global npm@12.2.2
+      - run: npm ci
+      - run: npm run build
+      - run: npm test -- --watch=false
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Test shared browser behavior
+        run: npm run test:e2e
+  backend:
+    name: Backend build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('backend/**/*.csproj') }}
+          restore-keys: ${{ runner.os }}-nuget-
+      - run: python3 -B -m unittest discover -s scripts -p 'test_service_coverage.py'
+      - run: dotnet restore backend
+      - run: dotnet build backend --no-restore --configuration Release
+      - run: dotnet test backend --no-build --configuration Release --collect "XPlat Code Coverage" --results-directory "$RUNNER_TEMP/kupido-test-results" --logger trx
+      - name: Evaluate service coverage (REQ-NF-03)
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          python3 -B scripts/service_coverage.py "$RUNNER_TEMP/kupido-test-results" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-results
+          path: ${{ runner.temp }}/kupido-test-results
+  compose:
+    name: Compose smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: kupido-ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose build
+      - run: docker compose up -d --wait --wait-timeout 120
+      - name: Verify the running Compose stack (REQ-NF-05)
+        run: bash scripts/smoke-compose.sh
+      - run: docker compose logs --no-color
+        if: failure()
+      - run: docker compose down --volumes --remove-orphans
+        if: always()
