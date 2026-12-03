@@ -12,6 +12,22 @@ dotnet test backend                              # alle Tests
 dotnet test backend --filter "Req=REQ-FAV-01"   # nur Tests einer Anforderung
 ```
 
+## Coverage in CI
+
+Bei jedem Pull Request gegen `main` misst der Job `Backend build and tests` im Workflow `Kupido CI` die Testabdeckung (REQ-NF-03, Issue #15). Details zum ganzen Workflow stehen in [docs/ci.md](ci.md).
+
+- **Schwelle:** Mindestens 70 % der Zeilen in den fachlichen Services unter `backend/Kupido.Api/Services/` müssen von Tests ausgeführt werden. Interfaces und `JwtTokenService.cs` zählen nicht. Liegt der Wert darunter, wird der Check rot. Geprüft wird mit `scripts/service_coverage.py`.
+- **Zusammenfassung:** Im PR unter **Checks → Kupido CI → Backend build and tests** steht in der Job-Übersicht z. B. `REQ-NF-03: 79/81 service lines (97.53%), required 70%.`
+- **Bericht:** Auf der Seite des Workflow-Laufs unter **Artifacts** das Artefakt `backend-test-results` herunterladen. `coverage-report/index.html` ist der HTML-Bericht für alle Schichten (ohne Migrations); daneben liegen TRX- und Cobertura-Dateien.
+- **Fehlschlagende Tests:** Der Check wird rot, Artefakt und HTML-Bericht werden trotzdem hochgeladen.
+
+Lokal das Gleiche prüfen:
+
+```bash
+dotnet test backend --collect "XPlat Code Coverage" --results-directory /tmp/kupido-coverage
+python3 -B scripts/service_coverage.py /tmp/kupido-coverage
+```
+
 ## Einen Integrationstest schreiben
 
 Testklasse von `IntegrationTest` ableiten. Damit bekommt sie die gemeinsame `KupidoApiFactory`, und vor jedem Test wird die Datenbank geleert (Migrations-Historie bleibt).

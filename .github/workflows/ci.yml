@@ -59,6 +59,16 @@ jobs:
         run: |
           set -o pipefail
           python3 -B scripts/service_coverage.py "$RUNNER_TEMP/kupido-test-results" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build HTML coverage report (REQ-NF-03)
+        if: ${{ !cancelled() }}
+        run: |
+          results="$RUNNER_TEMP/kupido-test-results"
+          if ! find "$results" -name coverage.cobertura.xml 2>/dev/null | grep -q .; then
+            echo 'No Cobertura report, skipping HTML report.'
+            exit 0
+          fi
+          dotnet tool install --tool-path "$RUNNER_TEMP/tools" dotnet-reportgenerator-globaltool --version 5.6.1
+          "$RUNNER_TEMP/tools/reportgenerator" "-reports:$results/**/coverage.cobertura.xml" "-targetdir:$results/coverage-report" -reporttypes:HtmlInline "-filefilters:-**/Migrations/*"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

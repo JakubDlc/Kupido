@@ -2,30 +2,32 @@
 
 ## Context
 
-Auf `main` gibt es noch kein Backend und keine CI außer `copilot-setup-steps.yml`. Das Testprojekt kommt aus #6/#13 und nutzt bereits `coverlet.collector`. Integrationstests brauchen Docker (Testcontainers), das auf `ubuntu-latest`-Runnern vorhanden ist.
+PR #51 (Issue #7) hat `.github/workflows/ci.yml` eingeführt. Der Job `Backend build and tests` führt die Tests mit `--collect "XPlat Code Coverage"` aus, prüft mit `scripts/service_coverage.py` die 70-%-Grenze für die fachlichen Services, schreibt das Ergebnis in die Job-Zusammenfassung und lädt TRX und Cobertura als Artefakt `backend-test-results` hoch (`if: always()`). Die Doku dazu steht in `docs/ci.md`.
+
+Ursprünglich war ein eigener Workflow `backend-coverage.yml` geplant. Er entfällt, weil #7 zuerst fertig war.
 
 ## Goals / Non-Goals
 
 **Goals:**
 - Coverage pro PR sichtbar, ohne lokale Werkzeuge.
 - Schwelle nur für die Service-Schicht, wie in AP 8.1b vorgegeben.
+- Nur ergänzen, was #7 nicht liefert: HTML-Bericht, Nachweis für fehlschlagende Tests, Doku in `docs/testing.md`.
 
 **Non-Goals:**
-- Kein externer Dienst (Codecov o. Ä.), keine Badges.
-- Keine Bot-Kommentare im PR (würden Schreibrechte für Workflows aus Forks brauchen).
+- Kein zweiter Workflow, keine zweite Schwellen-Prüfung.
+- Kein externer Dienst (Codecov o. Ä.), keine Badges, keine Bot-Kommentare im PR.
 
 ## Decisions
 
-### Eigener Workflow `backend-coverage.yml`
-Trigger `pull_request` auf `main` und `workflow_dispatch`. Schritte: Checkout → `actions/setup-dotnet` (10.0.x) → `dotnet test backend --collect:"XPlat Code Coverage" --results-directory coverage` → ReportGenerator (`HtmlInline;MarkdownSummaryGithub;Cobertura`) → Markdown an `$GITHUB_STEP_SUMMARY` → `actions/upload-artifact` mit Namen `coverage-report` (`if: always()`) → Schwellen-Prüfung.
-- Alternative: Job in die CI aus #7 einbauen. Verworfen, damit sich die Changes nicht gegenseitig blockieren. Nach dem Merge von #7 kann man zusammenführen.
+### Bestehenden Job erweitern
+Der HTML-Bericht entsteht als zusätzlicher Schritt im Job `Backend build and tests`, zwischen Schwellen-Prüfung und Upload. Er landet in `coverage-report/` im Ergebnisordner und damit im bestehenden Artefakt `backend-test-results`.
+- Alternative: eigenes Artefakt `coverage-report`. Verworfen, damit es nur ein Artefakt pro Lauf gibt.
 
-### Schwelle nur für `Kupido.Api.Services`
-ReportGenerator erzeugt mit `-classfilters:+Kupido.Api.Services.*` einen zweiten Cobertura-Bericht nur für die Services. Ein kurzer Shell-Schritt liest `line-rate` und bricht unter 0,70 mit Exit-Code 1 ab. Gibt es noch keine Service-Klassen, meldet der Schritt „keine Service-Klassen“ und ist erfolgreich, damit frühe PRs nicht blockiert werden.
-- Alternative: `coverlet.msbuild` mit `/p:Threshold`. Verworfen, weil das die Gesamtabdeckung aller Assemblies misst und nicht nur die Service-Schicht.
+### ReportGenerator als lokal installiertes Tool
+`dotnet-reportgenerator-globaltool` in fester Version (5.6.1) per `--tool-path` nach `$RUNNER_TEMP/tools`, Berichtstyp `HtmlInline`, Migrations per `-filefilters` ausgeblendet. Der Schritt läuft mit `if: ${{ !cancelled() }}`, also auch nach fehlgeschlagenen Tests. Ohne Cobertura-Datei überspringt er sich; dann schlägt ohnehin schon die Schwellen-Prüfung fehl.
 
-### Gesamtabdeckung nur informativ
-Der HTML-Bericht zeigt alle Schichten, die Schwelle gilt nur für Services.
+### Schwelle bleibt bei `scripts/service_coverage.py`
+Gemessen werden die Implementierungen unter `backend/Kupido.Api/Services/` ohne Interfaces und ohne `JwtTokenService.cs` (siehe `docs/ci.md`). Der HTML-Bericht zeigt alle Schichten und ist nur informativ.
 
 ## API / Datenbank / Compose
 
@@ -33,6 +35,5 @@ Keine Endpunkte, keine Entitäten, keine Migrations, keine Änderung an `docker-
 
 ## Risks / Trade-offs
 
-- [Service-Namespace weicht ab] → Konvention aus AGENTS.md (Controller → Service → Repository); Filter steht zentral im Workflow und ist leicht anpassbar.
-- [Integrationstests in CI langsam] → Akzeptiert; NuGet-Cache über `actions/setup-dotnet`.
-- [Check ist ohne Branch-Protection nicht verpflichtend] → Eintrag als Pflicht-Check über #7.
+- [Tool-Installation verlängert den Job um einige Sekunden] → Akzeptiert.
+- [Nachweis „fehlschlagender Test“ braucht einen roten Lauf] → Ein absichtlich fehlschlagender Test wird im PR gepusht und per Revert-Commit wieder entfernt; beide Lauf-Links stehen im PR.
