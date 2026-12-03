@@ -1,0 +1,8 @@
+schema: spec-driven
+
+change: implement-user-profile
+status: proposed
+owner: Person A
+requirements:
+  - REQ-USR-01
+  - REQ-USR-02
