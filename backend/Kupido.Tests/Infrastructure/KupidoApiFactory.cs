@@ -26,6 +26,9 @@ public sealed class KupidoApiFactory : WebApplicationFactory<Program>, IAsyncLif
     /// <summary>Name des Connection-Strings, den auch docker-compose.yml setzt.</summary>
     public const string ConnectionStringName = "DefaultConnection";
 
+    /// <summary>Nur für Tests; kein echtes Secret.</summary>
+    public const string JwtTestKey = "kupido-integration-tests-signing-key-0123456789";
+
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder(PostgresImage).Build();
     private readonly List<Type> _dbContextTypes = [];
     private Respawner? _respawner;
@@ -41,11 +44,14 @@ public sealed class KupidoApiFactory : WebApplicationFactory<Program>, IAsyncLif
         // UseSetting wirkt schon auf builder.Configuration in Program.cs,
         // also auch auf AddDbContext(... GetConnectionString("DefaultConnection")).
         builder.UseSetting($"ConnectionStrings:{ConnectionStringName}", ConnectionString);
+        // Fester Schlüssel, damit echte Logins (POST /api/auth/login) im Test Tokens ausstellen können.
+        builder.UseSetting("Jwt:Key", JwtTestKey);
 
         builder.ConfigureTestServices(services =>
         {
             services.AddDbContext<TestProbeDbContext>(options => TestProbeDbContext.Configure(options, ConnectionString));
             services.AddTestAuthentication();
+            services.AddScoped<ITestUserSeeder, UserTableTestUserSeeder>();
             services.AddControllers().AddApplicationPart(typeof(KupidoApiFactory).Assembly);
 
             var contextTypes = services
