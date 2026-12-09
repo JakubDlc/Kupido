@@ -71,8 +71,8 @@ Der erhaltene Git-Index des fehlenden Worktrees `/tmp/kupido-ui-components` ents
 | `npm run test:e2e` | 12 Chromium-Tests bestanden. Die vier neuen Fälle prüfen Tastaturbedienung bei 375 px und Darstellung bei 375, 768 und 1440 px. |
 | `dotnet restore backend`, Release-Build und `dotnet test backend --no-build -c Release` | Build ohne Warnungen und Fehler, 58 Tests bestanden. |
 | `openspec validate 4-ui-components --strict` | Change gültig. |
-
-Das [Design-System](design-system.md) zeigt den Einsatz der Bausteine und ordnet die Prüfungen den OpenSpec-Szenarien zu. Die Branch-Verknüpfung steht in [Issue #4](https://github.com/JakubDlc/Kupido/issues/4).
 | `docker compose config --quiet`, `docker compose build`, `docker compose up -d --wait --wait-timeout 120` und `bash scripts/smoke-compose.sh` | Beide Images gebaut, drei Dienste gesund. Frontend, API, PostgreSQL, Direktaufruf und API-404 geprüft. |
 | Chromium-Aufruf von `http://127.0.0.1:18704/dev/ui` im Compose-Produktionsbuild | Die Überschrift „Seite nicht gefunden“ war sichtbar. Die Entwicklungsübersicht war nicht im DOM. |
 | `docker compose down --volumes --remove-orphans` | Container, Netzwerk und Volume des isolierten Projekts `kupido-issue4-local` entfernt. |
+
+Das [Design-System](design-system.md) beschreibt den Einsatz der Bausteine. [PR #54](https://github.com/JakubDlc/Kupido/pull/54) enthält den Implementierungscommit `085a3d9` und verlinkt den zugehörigen GitHub-Actions-Lauf nach der Prüfung.
