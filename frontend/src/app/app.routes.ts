@@ -1,5 +1,6 @@
 import { Route, Routes } from '@angular/router';
 import { authGuard } from './features/auth/auth.guard';
+import { developmentRoutes } from './dev.routes';
 
 function placeholder(path: string, heading: string): Route {
   return {
@@ -35,6 +36,7 @@ export const routes: Routes = [
   { ...placeholder('messages/:id', 'Konversation'), canActivate: [authGuard] },
   { ...placeholder('messages', 'Nachrichten'), canActivate: [authGuard] },
   { ...placeholder('favorites', 'Merkliste'), canActivate: [authGuard] },
+  ...developmentRoutes,
   {
     path: '**',
     title: 'Seite nicht gefunden | Kupido',

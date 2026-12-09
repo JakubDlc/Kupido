@@ -1,7 +1,7 @@
 # Traceability-Matrix
 
 Anforderung → Issue → Spec-Szenario → Test → PR für Kupido (AP 8.2, Issue #28).
-Die Matrix wird bis Projektende gepflegt. Stand: 3. Dezember 2026, `main` nach PR #49.
+Die Matrix wird bis Projektende gepflegt. Stand: 9. Dezember 2026, `main` nach PR #52.
 
 ## So ergänzt du deine Zeile nach einem Merge
 
@@ -51,7 +51,7 @@ Abkürzung: `changes/…` steht für `openspec/changes/…`.
 | REQ-UI-02 | Verständliche Fehlermeldungen der API | #5 | – | – | – | offen |
 | **Nichtfunktional** | | | | | | |
 | REQ-NF-01 | Frontend greift nur über die REST-API zu | #5 | – | – | – | offen |
-| REQ-NF-03 | Automatisierte Tests: Testinfrastruktur (AP 8.1a), Coverage in CI (AP 8.1b) | #13, #15, #7 | `openspec/specs/test-infrastructure/spec.md`: 3 Requirements, 6 Szenarien ([Details](#req-nf-03)); CI: `changes/15-ci-coverage/specs/test-infrastructure/spec.md` | 13 (`Infrastructure/*Tests`) | Spec: #14, Code: #43, #49; CI-Spec: #16 | teilweise: AP 8.1a archiviert, AP 8.1b Spec, #7 offen |
+| REQ-NF-03 | Automatisierte Tests: Testinfrastruktur (AP 8.1a), Coverage in CI (AP 8.1b) | #13, #7, #15 | `openspec/specs/test-infrastructure/spec.md`: 5 Requirements, 11 Szenarien (3 Testinfrastruktur, 2 Coverage in CI); CI aus #7: `changes/7-ci-and-rules/specs/devops/spec.md` (1 Requirement für REQ-NF-03, 3 Szenarien) ([Details](#req-nf-03)) | 13 (`Infrastructure/*Tests`); 5 Python-Selbsttests (`scripts/test_service_coverage.py`); CI-Läufe aus PR #52 | Spec: #14, Code: #43, #49; CI: #51; CI-Spec: #16, Code: #52 | AP 8.1a und AP 8.1b (#15) archiviert; #7 umgesetzt (Change nicht archiviert) |
 | REQ-NF-04 | Start mit Docker Compose; Demo-Datenvorlage | #6, #8 | `changes/6-compose/specs/devops/spec.md`, `changes/8-demo-data/specs/demo-fixtures/spec.md` | `HealthTests` (2), `demo/kupido-demo.test.mjs` (2), `scripts/smoke-compose.sh` | #11, #42, #9 | umgesetzt (Changes nicht archiviert) |
 | REQ-NF-05 | CI und Repository-Regeln | #7 | – | – | – | offen |
 | **Doku** | | | | | | |
@@ -73,7 +73,26 @@ Tests: `backend/Kupido.Tests/Infrastructure/`. `dotnet test backend --filter "Re
 | | Zwei Benutzer sind unterscheidbar | `TestUserHelperTests.TwoUsers_AreDistinguishable` |
 | Tests nach REQ-ID filterbar | Tests einer Anforderung ausführen | `TraceabilityTests.EveryTest_HasReqTraitWithValidId` (jeder Test hat einen gültigen `Req`-Trait); Filter manuell geprüft |
 
-Noch offen für REQ-NF-03: Coverage in CI (#15, Spec in `changes/15-ci-coverage/`) und CI aus #7.
+#### Coverage in CI (AP 8.1b)
+
+CI aus Issue #7 · PR #51: Job `Backend build and tests` in `.github/workflows/ci.yml` führt `dotnet test` mit Coverlet (`XPlat Code Coverage`) aus; `scripts/service_coverage.py` wertet die Cobertura-Berichte aus und lässt den Check unter **70 %** Zeilenabdeckung der fachlichen Services (`backend/Kupido.Api/Services/`, ohne Interfaces und `JwtTokenService.cs`) fehlschlagen. Das Ergebnis steht in der Job-Zusammenfassung, TRX und Cobertura im Artefakt `backend-test-results`. Spec: `changes/7-ci-and-rules/specs/devops/spec.md` (noch nicht archiviert).
+
+HTML-Bericht aus Issue #15 · PR #52 (Code), #16 (Spec): zusätzlicher Schritt *Build HTML coverage report (REQ-NF-03)* mit ReportGenerator 5.6.1, `coverage-report/index.html` im selben Artefakt, läuft auch nach fehlgeschlagenen Tests. Spec: `openspec/specs/test-infrastructure/spec.md` (archiviert aus `changes/archive/2026-12-03-15-ci-coverage/`).
+
+Tests: `scripts/test_service_coverage.py`, läuft in jedem CI-Lauf. `python3 -B -m unittest discover -s scripts -p 'test_service_coverage.py'` → **5 bestanden**. Die übrigen Szenarien sind über CI-Läufe nachgewiesen.
+
+| Spec | Requirement | Szenario | Nachweis |
+|---|---|---|---|
+| #15 | Coverage-Bericht im Pull Request | Bericht als Artefakt | Lauf [47127098292](https://github.com/JakubDlc/Kupido/actions/runs/47127098292): `backend-test-results` enthält `coverage-report/index.html`, TRX und Cobertura |
+| | | Zusammenfassung sichtbar | Job-Übersicht derselben Läufe: `REQ-NF-03: 79/81 service lines (97.53%), required 70%.` |
+| #15 | Mindestabdeckung der Service-Schicht | Ziel erreicht | Lauf [47127942081](https://github.com/JakubDlc/Kupido/actions/runs/47127942081) (finaler Stand von PR #52): alle drei Checks grün; `test_REQ_NF_03_service_threshold` (70 % → bestanden) |
+| | | Ziel verfehlt | `test_REQ_NF_03_service_threshold` (60 % → Exit 1, Wert wird genannt) |
+| | | Fehlschlagende Tests | Lauf [47127497598](https://github.com/JakubDlc/Kupido/actions/runs/47127497598) mit absichtlich rotem Test (Commit 4ccbc5d, per 7ac3691 zurückgenommen): `Backend build and tests` schlägt fehl, Coverage-Auswertung, HTML-Bericht und Artefakt-Upload laufen trotzdem |
+| #7 | Mindestabdeckung der fachlichen Services | Schwelle auswerten | `test_REQ_NF_03_service_threshold`, `test_REQ_NF_03_merge_lines_across_reports` |
+| | | Messdaten fehlen | `test_REQ_NF_03_reject_missing_or_invalid_reports`, `test_REQ_NF_03_reject_missing_service` |
+| | | Fachliche Service-Schicht fehlt | `test_REQ_NF_03_service_layer_pending_with_valid_report` |
+
+Noch offen für REQ-NF-03: Archivierung des Changes `7-ci-and-rules` (wartet laut PR #51 auf die Abnahme des Branch-Schutzes durch den Owner).
 
 ### REQ-INS-01
 
@@ -114,4 +133,5 @@ Noch offen für REQ-FAV-01: Merken-Button und Seite „Merkliste“ (#19, Spec i
 
 - **Uneinheitliche REQ-ID-Formate:** AGENTS.md verwendet zweistellige Nummern (`REQ-INS-01`), `openspec/config.yaml` dagegen dreistellige Nummern mit anderen Modulkürzeln (`REQ-LISTING-001`). Die Matrix folgt AGENTS.md und den Issue-Titeln (`REQ-SRCH-01` bis `REQ-SRCH-10`).
 - **Issue #12 (Auth) hat keine REQ-ID**, und für das Modul `AUTH` gibt es noch keine. Eine ID sollte vergeben werden, bevor PR #44 gemerged wird.
-- Für die umgesetzten Changes `38-inserat-erstellen`, `3-frontend-shell`, `6-compose` und `8-demo-data` steht die Archivierung noch aus.
+- Für die umgesetzten Changes `38-inserat-erstellen`, `3-frontend-shell`, `6-compose`, `7-ci-and-rules` und `8-demo-data` steht die Archivierung noch aus.
+- **Testanzahl abgeglichen** (9. Dezember 2026): `dotnet test backend` → 58 bestanden. Davon stehen 48 in der Matrix (REQ-NF-03 13, REQ-INS-01 11, REQ-FAV-01 22, REQ-NF-04 2). Die übrigen 10 (`AuthTests`, `JwtTokenServiceTests`) tragen die IDs `REQ-AUTH-001`, `REQ-AUTH-002` und `REQ-NF-002` im dreistelligen Format und sind noch keiner Zeile zugeordnet; die Auth-Zeile (PR #44, inzwischen gemerged) und die Zeile REQ-NF-05 (#7, PR #51) sind noch nicht nachgezogen.

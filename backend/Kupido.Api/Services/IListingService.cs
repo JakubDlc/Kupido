@@ -4,5 +4,21 @@ namespace Kupido.Api.Services;
 
 public interface IListingService
 {
-    Task<ListingDto> CreateAsync(CreateListingRequest request, CancellationToken cancellationToken = default);
+    Task<ListingDto> CreateAsync(Guid sellerId, CreateListingRequest request, CancellationToken cancellationToken = default);
+
+    Task<ListingUpdateResult> UpdateAsync(
+        Guid sellerId,
+        Guid listingId,
+        UpdateListingRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<ListingDeleteResult> DeleteAsync(
+        Guid sellerId,
+        Guid listingId,
+        CancellationToken cancellationToken = default);
+
+    Task<ListingUpdateResult> MarkAsSoldAsync(
+        Guid sellerId,
+        Guid listingId,
+        CancellationToken cancellationToken = default);
 }

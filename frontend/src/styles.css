@@ -1,3 +1,5 @@
+@import "./app/shared/ui.css";
+
 :root {
   color-scheme: light;
   --color-primary: #12684e;

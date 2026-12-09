@@ -1,16 +1,18 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { apiBasePath } from '../../core/api';
 import { AuthService } from './auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  const token = inject(AuthService).token();
-  const isAuthRequest = request.url.includes('/api/auth/');
-
-  if (!token || isAuthRequest) {
+  const base = apiBasePath();
+  const url = request.url.split('?')[0];
+  const isPublicAuth = url === `${base}/auth/login` || url === `${base}/auth/register`;
+  if (!url.startsWith(`${base}/`) || isPublicAuth) {
     return next(request);
   }
 
-  return next(request.clone({
-    setHeaders: { Authorization: `Bearer ${token}` },
-  }));
+  const token = inject(AuthService).token();
+  return token
+    ? next(request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }))
+    : next(request);
 };
