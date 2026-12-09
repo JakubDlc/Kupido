@@ -20,6 +20,8 @@ public sealed class Listing
 
     public DateTimeOffset CreatedAt { get; set; }
 
-    /// <summary>Besitzer des Inserats; nur er darf es bearbeiten (REQ-INS-02).</summary>
-    public Guid? SellerId { get; set; }
+    /// <summary>Benutzer, der das Inserat angelegt hat (REQ-INS-01).</summary>
+    public Guid SellerId { get; set; }
+
+    public User? Seller { get; set; }
 }

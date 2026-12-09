@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Kupido.Api.Data.Migrations
 {
     [DbContext(typeof(KupidoDbContext))]
-    [Migration("20261209070104_AddListingSeller")]
+    [Migration("20261209070134_AddListingSeller")]
     partial class AddListingSeller
     {
         /// <inheritdoc />
@@ -82,7 +82,7 @@ namespace Kupido.Api.Data.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
 
-                    b.Property<Guid?>("SellerId")
+                    b.Property<Guid>("SellerId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Title")
@@ -150,10 +150,13 @@ namespace Kupido.Api.Data.Migrations
 
             modelBuilder.Entity("Kupido.Api.Entities.Listing", b =>
                 {
-                    b.HasOne("Kupido.Api.Entities.User", null)
+                    b.HasOne("Kupido.Api.Entities.User", "Seller")
                         .WithMany()
                         .HasForeignKey("SellerId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Seller");
                 });
 #pragma warning restore 612, 618
         }

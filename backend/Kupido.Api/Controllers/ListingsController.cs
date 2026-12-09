@@ -10,15 +10,21 @@ namespace Kupido.Api.Controllers;
 [Route("api/listings")]
 public sealed class ListingsController(IListingService listingService) : ControllerBase
 {
+    /// <summary>Legt ein Inserat für den eingeloggten Benutzer als Verkäufer an (REQ-INS-01).</summary>
     [HttpPost]
+    [Authorize]
     [ProducesResponseType<ListingDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ListingDto>> CreateListing(
         [FromBody] CreateListingRequest request,
         CancellationToken cancellationToken)
     {
-        // Beim Anlegen über einen angemeldeten Benutzer wird dieser als Besitzer gespeichert (REQ-INS-02).
-        Guid? sellerId = User.TryGetUserId(out var userId) ? userId : null;
+        if (!User.TryGetUserId(out var sellerId))
+        {
+            return Unauthorized();
+        }
+
         var listing = await listingService.CreateAsync(sellerId, request, cancellationToken);
 
         return Created($"/api/listings/{listing.Id}", listing);

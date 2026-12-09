@@ -6,9 +6,9 @@
 
 ## 2. Implementierung
 
-- [x] 2.1 `Listing.SellerId` mit EF-Konfiguration (Fremdschlüssel, Index) und Migration `AddListingSeller` ergänzen
+- [x] 2.1 Besitzer über `Listing.SellerId` aus #55 (ursprünglich eigene Spalte und Migration, beim Abgleich mit `main` durch die Version aus #55 ersetzt)
 - [x] 2.2 `UpdateListingRequest` mit denselben Validierungsregeln wie beim Anlegen erstellen
-- [x] 2.3 `UpdateAsync` in Service und Repository umsetzen (404/403/Erfolg, Felder aktualisieren) und beim Anlegen den Besitzer setzen
+- [x] 2.3 `UpdateAsync` in Service und Repository umsetzen (404/403/Erfolg, Felder aktualisieren)
 - [x] 2.4 `ListingsController` um `PUT /api/listings/{id}` ergänzen; Tests aus 1.1 sind grün
 
 ## 3. Abschluss

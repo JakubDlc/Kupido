@@ -5,7 +5,12 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Kupido.Api.Data.Migrations
 {
-    /// <inheritdoc />
+    /// <summary>
+    /// Verkäufer am Inserat (REQ-INS-01, #55). Setzt eine leere Tabelle "Listings" voraus:
+    /// Bestehende Zeilen bekämen SellerId = 00000000-…, das auf keinen Benutzer zeigt,
+    /// daher schlägt AddForeignKey bei vorhandenen Inseraten bewusst fehl.
+    /// Abhilfe lokal: Inserate (und Favoriten) löschen oder `docker compose down -v`.
+    /// </summary>
     public partial class AddListingSeller : Migration
     {
         /// <inheritdoc />
@@ -15,7 +20,8 @@ namespace Kupido.Api.Data.Migrations
                 name: "SellerId",
                 table: "Listings",
                 type: "uuid",
-                nullable: true);
+                nullable: false,
+                defaultValue: new Guid("00000000-0000-0000-0000-000000000000"));
 
             migrationBuilder.CreateIndex(
                 name: "IX_Listings_SellerId",
@@ -28,7 +34,7 @@ namespace Kupido.Api.Data.Migrations
                 column: "SellerId",
                 principalTable: "Users",
                 principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
+                onDelete: ReferentialAction.Restrict);
         }
 
         /// <inheritdoc />

@@ -7,7 +7,7 @@ namespace Kupido.Api.Services;
 public sealed class ListingService(IListingRepository repository) : IListingService
 {
     public async Task<ListingDto> CreateAsync(
-        Guid? sellerId,
+        Guid sellerId,
         CreateListingRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -22,6 +22,7 @@ public sealed class ListingService(IListingRepository repository) : IListingServ
             Condition = request.Condition!.Trim(),
             ImageUrls = request.ImageUrls?.ToList() ?? [],
             CreatedAt = DateTimeOffset.UtcNow,
+            // Verkäufer kommt immer aus der Anmeldung, nie aus dem Request (REQ-INS-01).
             SellerId = sellerId
         };
 
@@ -71,5 +72,6 @@ public sealed class ListingService(IListingRepository repository) : IListingServ
             listing.Location,
             listing.Condition,
             listing.ImageUrls,
-            listing.CreatedAt);
+            listing.CreatedAt,
+            listing.SellerId);
 }
