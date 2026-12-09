@@ -31,6 +31,11 @@ public sealed class KupidoDbContext(DbContextOptions<KupidoDbContext> options) :
         listing.Property(entity => entity.Condition).IsRequired().HasMaxLength(50);
         listing.Property(entity => entity.ImageUrls).HasColumnType("jsonb");
         listing.Property(entity => entity.CreatedAt).IsRequired();
+        listing.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(entity => entity.SellerId)
+            .OnDelete(DeleteBehavior.SetNull);
+        listing.HasIndex(entity => entity.SellerId);
 
         modelBuilder.Entity<Favorite>(favorite =>
         {

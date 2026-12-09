@@ -7,6 +7,7 @@ namespace Kupido.Api.Services;
 public sealed class ListingService(IListingRepository repository) : IListingService
 {
     public async Task<ListingDto> CreateAsync(
+        Guid? sellerId,
         CreateListingRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -20,13 +21,48 @@ public sealed class ListingService(IListingRepository repository) : IListingServ
             Location = request.Location!.Trim(),
             Condition = request.Condition!.Trim(),
             ImageUrls = request.ImageUrls?.ToList() ?? [],
-            CreatedAt = DateTimeOffset.UtcNow
+            CreatedAt = DateTimeOffset.UtcNow,
+            SellerId = sellerId
         };
 
         await repository.AddAsync(listing, cancellationToken);
         await repository.SaveChangesAsync(cancellationToken);
 
-        return new ListingDto(
+        return ToDto(listing);
+    }
+
+    public async Task<ListingUpdateResult> UpdateAsync(
+        Guid sellerId,
+        Guid listingId,
+        UpdateListingRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await repository.GetByIdAsync(listingId, cancellationToken);
+        if (listing is null)
+        {
+            return new ListingUpdateResult(ListingUpdateStatus.NotFound, null);
+        }
+
+        if (listing.SellerId != sellerId)
+        {
+            return new ListingUpdateResult(ListingUpdateStatus.Forbidden, null);
+        }
+
+        listing.Title = request.Title!.Trim();
+        listing.Description = request.Description!.Trim();
+        listing.Price = request.Price!.Value;
+        listing.Category = request.Category!.Trim();
+        listing.Location = request.Location!.Trim();
+        listing.Condition = request.Condition!.Trim();
+        listing.ImageUrls = request.ImageUrls?.ToList() ?? [];
+
+        await repository.SaveChangesAsync(cancellationToken);
+
+        return new ListingUpdateResult(ListingUpdateStatus.Success, ToDto(listing));
+    }
+
+    private static ListingDto ToDto(Listing listing) =>
+        new(
             listing.Id,
             listing.Title,
             listing.Description,
@@ -36,5 +72,4 @@ public sealed class ListingService(IListingRepository repository) : IListingServ
             listing.Condition,
             listing.ImageUrls,
             listing.CreatedAt);
-    }
 }

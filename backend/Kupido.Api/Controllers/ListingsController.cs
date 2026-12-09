@@ -1,5 +1,7 @@
 using Kupido.Api.Dtos;
+using Kupido.Api.Extensions;
 using Kupido.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kupido.Api.Controllers;
@@ -15,8 +17,43 @@ public sealed class ListingsController(IListingService listingService) : Control
         [FromBody] CreateListingRequest request,
         CancellationToken cancellationToken)
     {
-        var listing = await listingService.CreateAsync(request, cancellationToken);
+        // Beim Anlegen über einen angemeldeten Benutzer wird dieser als Besitzer gespeichert (REQ-INS-02).
+        Guid? sellerId = User.TryGetUserId(out var userId) ? userId : null;
+        var listing = await listingService.CreateAsync(sellerId, request, cancellationToken);
 
         return Created($"/api/listings/{listing.Id}", listing);
+    }
+
+    [HttpPut("{id:guid}")]
+    [Authorize]
+    [ProducesResponseType<ListingDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ListingDto>> UpdateListing(
+        Guid id,
+        [FromBody] UpdateListingRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await listingService.UpdateAsync(userId, id, request, cancellationToken);
+
+        return result.Status switch
+        {
+            ListingUpdateStatus.Success => Ok(result.Listing),
+            ListingUpdateStatus.Forbidden => Problem(
+                statusCode: StatusCodes.Status403Forbidden,
+                title: "Inserat gehört einem anderen Benutzer.",
+                detail: $"Das Inserat {id} kann nur von seinem Besitzer bearbeitet werden."),
+            _ => Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Inserat nicht gefunden.",
+                detail: $"Das Inserat {id} existiert nicht.")
+        };
     }
 }
