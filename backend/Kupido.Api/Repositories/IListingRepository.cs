@@ -11,6 +11,8 @@ public interface IListingRepository
     Task<(IReadOnlyList<Listing> Items, int TotalCount)> GetBySellerIdAsync(
         Guid sellerId, int page, int pageSize, CancellationToken cancellationToken = default);
 
+    Task<bool> HasConversationsAsync(Guid listingId, CancellationToken cancellationToken = default);
+
     void Remove(Listing listing);
 
     Task SaveChangesAsync(CancellationToken cancellationToken = default);

@@ -78,6 +78,13 @@ public sealed class ListingService(IListingRepository repository, IUserRepositor
             return new ListingDeleteResult(ListingDeleteStatus.Forbidden);
         }
 
+        // Konversationen verweisen mit ON DELETE RESTRICT auf das Inserat (REQ-MSG-01);
+        // ohne diese Prüfung würde das Löschen am Fremdschlüssel scheitern (REQ-INS-03, #69).
+        if (await repository.HasConversationsAsync(listingId, cancellationToken))
+        {
+            return new ListingDeleteResult(ListingDeleteStatus.HasConversations);
+        }
+
         repository.Remove(listing);
         await repository.SaveChangesAsync(cancellationToken);
 
