@@ -10,4 +10,5 @@ public sealed record ListingDto(
     string Condition,
     IReadOnlyList<string> ImageUrls,
     DateTimeOffset CreatedAt,
-    Guid SellerId);
+    Guid SellerId,
+    bool IsSold);

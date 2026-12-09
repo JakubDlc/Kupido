@@ -11,4 +11,14 @@ public interface IListingService
         Guid listingId,
         UpdateListingRequest request,
         CancellationToken cancellationToken = default);
+
+    Task<ListingDeleteResult> DeleteAsync(
+        Guid sellerId,
+        Guid listingId,
+        CancellationToken cancellationToken = default);
+
+    Task<ListingUpdateResult> MarkAsSoldAsync(
+        Guid sellerId,
+        Guid listingId,
+        CancellationToken cancellationToken = default);
 }

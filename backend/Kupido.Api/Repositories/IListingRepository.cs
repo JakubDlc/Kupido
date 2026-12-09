@@ -8,5 +8,7 @@ public interface IListingRepository
 
     Task<Listing?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
+    void Remove(Listing listing);
+
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }

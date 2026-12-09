@@ -30,6 +30,7 @@ public sealed class ListingsController(IListingService listingService) : Control
         return Created($"/api/listings/{listing.Id}", listing);
     }
 
+    /// <summary>Ersetzt ein eigenes Inserat vollständig (REQ-INS-02).</summary>
     [HttpPut("{id:guid}")]
     [Authorize]
     [ProducesResponseType<ListingDto>(StatusCodes.Status200OK)]
@@ -52,14 +53,68 @@ public sealed class ListingsController(IListingService listingService) : Control
         return result.Status switch
         {
             ListingUpdateStatus.Success => Ok(result.Listing),
-            ListingUpdateStatus.Forbidden => Problem(
-                statusCode: StatusCodes.Status403Forbidden,
-                title: "Inserat gehört einem anderen Benutzer.",
-                detail: $"Das Inserat {id} kann nur von seinem Besitzer bearbeitet werden."),
-            _ => Problem(
-                statusCode: StatusCodes.Status404NotFound,
-                title: "Inserat nicht gefunden.",
-                detail: $"Das Inserat {id} existiert nicht.")
+            ListingUpdateStatus.Forbidden => ForbiddenProblem(id),
+            _ => NotFoundProblem(id)
         };
     }
+
+    /// <summary>Löscht ein eigenes Inserat; es ist danach über keine Abfrage mehr auffindbar (REQ-INS-03).</summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteListing(Guid id, CancellationToken cancellationToken)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await listingService.DeleteAsync(userId, id, cancellationToken);
+
+        return result.Status switch
+        {
+            ListingDeleteStatus.Success => NoContent(),
+            ListingDeleteStatus.Forbidden => ForbiddenProblem(id),
+            _ => NotFoundProblem(id)
+        };
+    }
+
+    /// <summary>Markiert ein eigenes Inserat als verkauft (REQ-INS-03).</summary>
+    [HttpPost("{id:guid}/sold")]
+    [Authorize]
+    [ProducesResponseType<ListingDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ListingDto>> MarkListingAsSold(Guid id, CancellationToken cancellationToken)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await listingService.MarkAsSoldAsync(userId, id, cancellationToken);
+
+        return result.Status switch
+        {
+            ListingUpdateStatus.Success => Ok(result.Listing),
+            ListingUpdateStatus.Forbidden => ForbiddenProblem(id),
+            _ => NotFoundProblem(id)
+        };
+    }
+
+    private ObjectResult ForbiddenProblem(Guid listingId) =>
+        Problem(
+            statusCode: StatusCodes.Status403Forbidden,
+            title: "Inserat gehört einem anderen Benutzer.",
+            detail: $"Das Inserat {listingId} kann nur von seinem Besitzer bearbeitet werden.");
+
+    private ObjectResult NotFoundProblem(Guid listingId) =>
+        Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "Inserat nicht gefunden.",
+            detail: $"Das Inserat {listingId} existiert nicht.");
 }

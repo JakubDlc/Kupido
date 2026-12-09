@@ -62,6 +62,53 @@ public sealed class ListingService(IListingRepository repository) : IListingServ
         return new ListingUpdateResult(ListingUpdateStatus.Success, ToDto(listing));
     }
 
+    public async Task<ListingDeleteResult> DeleteAsync(
+        Guid sellerId,
+        Guid listingId,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await repository.GetByIdAsync(listingId, cancellationToken);
+        if (listing is null)
+        {
+            return new ListingDeleteResult(ListingDeleteStatus.NotFound);
+        }
+
+        if (listing.SellerId != sellerId)
+        {
+            return new ListingDeleteResult(ListingDeleteStatus.Forbidden);
+        }
+
+        repository.Remove(listing);
+        await repository.SaveChangesAsync(cancellationToken);
+
+        return new ListingDeleteResult(ListingDeleteStatus.Success);
+    }
+
+    public async Task<ListingUpdateResult> MarkAsSoldAsync(
+        Guid sellerId,
+        Guid listingId,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await repository.GetByIdAsync(listingId, cancellationToken);
+        if (listing is null)
+        {
+            return new ListingUpdateResult(ListingUpdateStatus.NotFound, null);
+        }
+
+        if (listing.SellerId != sellerId)
+        {
+            return new ListingUpdateResult(ListingUpdateStatus.Forbidden, null);
+        }
+
+        if (!listing.IsSold)
+        {
+            listing.IsSold = true;
+            await repository.SaveChangesAsync(cancellationToken);
+        }
+
+        return new ListingUpdateResult(ListingUpdateStatus.Success, ToDto(listing));
+    }
+
     private static ListingDto ToDto(Listing listing) =>
         new(
             listing.Id,
@@ -73,5 +120,6 @@ public sealed class ListingService(IListingRepository repository) : IListingServ
             listing.Condition,
             listing.ImageUrls,
             listing.CreatedAt,
-            listing.SellerId);
+            listing.SellerId,
+            listing.IsSold);
 }
