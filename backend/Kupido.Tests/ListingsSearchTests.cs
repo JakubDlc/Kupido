@@ -15,18 +15,22 @@ public sealed class ListingsSearchTests(KupidoApiFactory factory) : IntegrationT
     [Fact, Trait("Req", "REQ-SEARCH-001")]
     public async Task SearchListings_MatchesTitleAndDescriptionIgnoringCase()
     {
+        var seller = await Factory.CreateTestUserAsync("seller");
         var titleMatch = CreateListing(
             1,
+            seller.Id,
             "Red Bicycle",
             "Ready for the city",
             new DateTimeOffset(2025, 1, 1, 12, 0, 0, TimeSpan.Zero));
         var descriptionMatch = CreateListing(
             2,
+            seller.Id,
             "Desk Lamp",
             "Bright AMBER light",
             new DateTimeOffset(2025, 1, 1, 11, 0, 0, TimeSpan.Zero));
         var unrelated = CreateListing(
             3,
+            seller.Id,
             "Coffee Table",
             "Solid oak",
             new DateTimeOffset(2025, 1, 1, 10, 0, 0, TimeSpan.Zero));
@@ -50,10 +54,12 @@ public sealed class ListingsSearchTests(KupidoApiFactory factory) : IntegrationT
     [Fact, Trait("Req", "REQ-SEARCH-001")]
     public async Task SearchListings_UsesDefaultPagingAndNewestFirstOrdering()
     {
+        var seller = await Factory.CreateTestUserAsync("seller");
         var createdAt = new DateTimeOffset(2025, 1, 1, 12, 0, 0, TimeSpan.Zero);
         var listings = Enumerable.Range(1, 23)
             .Select(index => CreateListing(
                 index,
+                seller.Id,
                 $"Paging item {index}",
                 "Searchable",
                 createdAt.AddMinutes(index)))
@@ -78,10 +84,12 @@ public sealed class ListingsSearchTests(KupidoApiFactory factory) : IntegrationT
     [Fact, Trait("Req", "REQ-SEARCH-001")]
     public async Task SearchListings_UsesRequestedPageAndMaximumPageSize()
     {
+        var seller = await Factory.CreateTestUserAsync("seller");
         var createdAt = new DateTimeOffset(2025, 1, 1, 12, 0, 0, TimeSpan.Zero);
         var listings = Enumerable.Range(1, 53)
             .Select(index => CreateListing(
                 index,
+                seller.Id,
                 $"Bulk item {index}",
                 "Searchable",
                 createdAt))
@@ -143,6 +151,7 @@ public sealed class ListingsSearchTests(KupidoApiFactory factory) : IntegrationT
 
     private static Listing CreateListing(
         int id,
+        Guid sellerId,
         string title,
         string description,
         DateTimeOffset createdAt) =>
@@ -155,7 +164,8 @@ public sealed class ListingsSearchTests(KupidoApiFactory factory) : IntegrationT
             Category = "Test",
             Location = "Wien",
             Condition = "Gebraucht",
-            CreatedAt = createdAt
+            CreatedAt = createdAt,
+            SellerId = sellerId
         };
 }
 
