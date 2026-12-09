@@ -1,7 +1,3 @@
-## Purpose
-
-Käufer und Verkäufer stimmen sich über Nachrichten zu einem Inserat direkt ab, ohne Kontaktdaten außerhalb von Kupido austauschen zu müssen.
-
 ## ADDED Requirements
 
 ### Requirement: REQ-MSG-02 Posteingang abrufen

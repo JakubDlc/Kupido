@@ -16,6 +16,9 @@ public sealed class Message
 
     public DateTimeOffset SentAt { get; set; }
 
+    /// <summary>Zeitpunkt, zu dem der Empfänger die Konversation geöffnet hat; <c>null</c> = ungelesen (REQ-MSG-02).</summary>
+    public DateTimeOffset? ReadAt { get; set; }
+
     public Conversation Conversation { get; set; } = null!;
 
     public User Sender { get; set; } = null!;

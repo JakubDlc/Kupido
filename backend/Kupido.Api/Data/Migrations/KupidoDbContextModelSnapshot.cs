@@ -143,6 +143,9 @@ namespace Kupido.Api.Data.Migrations
                     b.Property<Guid>("ConversationId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("SenderId")
                         .HasColumnType("uuid");
 
@@ -154,6 +157,8 @@ namespace Kupido.Api.Data.Migrations
                     b.HasIndex("SenderId");
 
                     b.HasIndex("ConversationId", "SentAt");
+
+                    b.HasIndex("ConversationId", "SenderId", "ReadAt");
 
                     b.ToTable("Messages", (string)null);
                 });

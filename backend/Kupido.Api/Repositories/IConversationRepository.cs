@@ -18,4 +18,14 @@ public interface IConversationRepository
     Task<Conversation> AddOrGetExistingAsync(Conversation conversation, CancellationToken cancellationToken);
 
     Task AddMessageAsync(Message message, CancellationToken cancellationToken);
+
+    /// <summary>Konversationen, an denen der Benutzer beteiligt ist, neueste letzte Nachricht zuerst (REQ-MSG-02).</summary>
+    Task<(IReadOnlyList<InboxEntry> Items, int TotalCount)> GetInboxPageAsync(
+        Guid userId, int page, int pageSize, CancellationToken cancellationToken);
+
+    /// <summary>Konversation mit Inserat, beiden Beteiligten und allen Nachrichten (nur lesend).</summary>
+    Task<Conversation?> GetWithMessagesAsync(Guid conversationId, CancellationToken cancellationToken);
+
+    /// <summary>Markiert alle ungelesenen Nachrichten des Gegenübers von <paramref name="readerId"/> als gelesen.</summary>
+    Task MarkAsReadAsync(Guid conversationId, Guid readerId, DateTimeOffset readAt, CancellationToken cancellationToken);
 }
