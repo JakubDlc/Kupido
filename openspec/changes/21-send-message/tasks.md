@@ -2,7 +2,7 @@
 
 ## 1. Datenmodell
 
-- [ ] 1.1 Entitäten `Conversation` (Unique `(ListingId, BuyerId)`) und `Message` anlegen, Migration `AddMessaging` erzeugen; `dotnet build backend` ist grün und die Migration läuft in der Testdatenbank
+- [x] 1.1 Entitäten `Conversation` (Unique `(ListingId, BuyerId)`) und `Message` anlegen, Migration `AddMessaging` erzeugen; `dotnet build backend` ist grün und die Migration läuft in der Testdatenbank
 
 ## 2. Verkäufer kontaktieren
 
