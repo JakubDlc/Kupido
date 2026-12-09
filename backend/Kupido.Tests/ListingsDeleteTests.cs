@@ -85,6 +85,28 @@ public sealed class ListingsDeleteTests(KupidoApiFactory factory) : IntegrationT
     }
 
     [Fact, Trait("Req", "REQ-INS-03")]
+    public async Task DeleteListing_WithConversation_Returns409AndKeepsListingAndMessages()
+    {
+        using var ownerClient = await ClientForNewUserAsync("owner");
+        var created = await CreateListingAsync(ownerClient);
+        using var buyerClient = await ClientForNewUserAsync("buyer");
+        using var message = await buyerClient.PostAsJsonAsync(
+            $"{Route}/{created.Id}/messages", new { content = "Ist das Fahrrad noch zu haben?" });
+        Assert.Equal(HttpStatusCode.Created, message.StatusCode);
+
+        using var response = await ownerClient.DeleteAsync($"{Route}/{created.Id}");
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Equal((int)HttpStatusCode.Conflict, problem!.Status);
+        Assert.Contains("Konversation", problem.Detail, StringComparison.OrdinalIgnoreCase);
+        Assert.True(await ListingExistsAsync(created.Id));
+        Assert.Equal(1, await CountConversationsAsync(created.Id));
+        Assert.Equal(1, await CountMessagesAsync());
+    }
+
+    [Fact, Trait("Req", "REQ-INS-03")]
     public async Task DeleteListing_SecondTime_Returns404()
     {
         using var client = await ClientForNewUserAsync("owner");
@@ -197,6 +219,20 @@ public sealed class ListingsDeleteTests(KupidoApiFactory factory) : IntegrationT
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<KupidoDbContext>();
         return await db.Listings.AsNoTracking().ToListAsync();
+    }
+
+    private async Task<int> CountConversationsAsync(Guid listingId)
+    {
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<KupidoDbContext>();
+        return await db.Conversations.AsNoTracking().CountAsync(conversation => conversation.ListingId == listingId);
+    }
+
+    private async Task<int> CountMessagesAsync()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<KupidoDbContext>();
+        return await db.Messages.AsNoTracking().CountAsync();
     }
 
     private async Task<IReadOnlyList<Favorite>> GetFavoritesAsync()

@@ -26,6 +26,10 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
         return (items, total);
     }
 
+    public Task<bool> HasConversationsAsync(Guid listingId, CancellationToken cancellationToken = default) =>
+        context.Conversations.AsNoTracking()
+            .AnyAsync(conversation => conversation.ListingId == listingId, cancellationToken);
+
     public void Remove(Listing listing) => context.Listings.Remove(listing);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default)
