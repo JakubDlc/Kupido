@@ -69,10 +69,29 @@ Der erhaltene Git-Index des fehlenden Worktrees `/tmp/kupido-ui-components` ents
 | `npm ci`, `npm run build` in `frontend/` | Abhängigkeiten installiert und Produktions-Build erstellt, Node 24.16.0 und npm 12.2.2. |
 | `npm test -- --watch=false` | 10 Unit-Tests bestanden. |
 | `npm run test:e2e` | 12 Chromium-Tests bestanden. Die vier neuen Fälle prüfen Tastaturbedienung bei 375 px und Darstellung bei 375, 768 und 1440 px. |
-| `dotnet restore backend`, Release-Build und `dotnet test backend --no-build -c Release` | Build ohne Warnungen und Fehler, 58 Tests bestanden. |
+| `dotnet restore backend`, Release-Build und `dotnet test backend --no-build -c Release` | Build ohne Warnungen und Fehler, 61 Tests bestanden auf der abschließenden Basis. |
 | `openspec validate 4-ui-components --strict` | Change gültig. |
 | `docker compose config --quiet`, `docker compose build`, `docker compose up -d --wait --wait-timeout 120` und `bash scripts/smoke-compose.sh` | Beide Images gebaut, drei Dienste gesund. Frontend, API, PostgreSQL, Direktaufruf und API-404 geprüft. |
 | Chromium-Aufruf von `http://127.0.0.1:18704/dev/ui` im Compose-Produktionsbuild | Die Überschrift „Seite nicht gefunden“ war sichtbar. Die Entwicklungsübersicht war nicht im DOM. |
 | `docker compose down --volumes --remove-orphans` | Container, Netzwerk und Volume des isolierten Projekts `kupido-issue4-local` entfernt. |
 
 Das [Design-System](design-system.md) beschreibt den Einsatz der Bausteine. [PR #54](https://github.com/JakubDlc/Kupido/pull/54) enthält den Implementierungscommit `085a3d9` und verlinkt den zugehörigen GitHub-Actions-Lauf nach der Prüfung.
+
+## Issue #5 am 9. Dezember 2026
+
+Der fehlende Dateibaum des bestehenden Worktrees `/tmp/kupido-api-client` wurde wiederhergestellt. Der Diff aus dem lokalen Sicherungscommit `2c306ed` wurde auf dem bestehenden Feature-Branch auf die Basis von #54 übertragen. Nach dem Merge von #54 wurde der Branch per Fast-forward auf `origin/main` bei `c788a9d` aktualisiert. Der anschließende Merge von #57 brachte die Verkäuferzuordnung nach `main`. Der bestehende Branch wurde erneut per Fast-forward auf `a764a4f` aktualisiert und Backend sowie Compose erneut geprüft.
+
+Der Client verwendet den bestehenden JWT-Interceptor und die gemeinsame Toast-Komponente. Login und Registrierung übernehmen ihre Fehlermeldungen inline. Der erste Browsertest deckte auf, dass die asynchrone Fehlermeldung im zonenlosen Angular nicht aktualisiert wurde. Die Umstellung auf Signals wurde im anschließenden Lauf geprüft.
+
+| Prüfung | Lokaler Befund |
+| --- | --- |
+| `npm ci`, `npm run build` | Abhängigkeiten installiert und Produktions-Build erstellt, Node 24.16.0 und npm 12.2.2. |
+| `npm test -- --watch=false` | 24 Tests bestanden. |
+| `npm run test:e2e` | 13 Chromium-Tests bestanden. |
+| `dotnet restore backend`, Release-Build und `dotnet test backend --no-build -c Release` | Build ohne Warnungen und Fehler, 61 Tests bestanden auf der abschließenden Basis. |
+| Angular-Dev-Proxy | `GET /api/health` lieferte `Healthy`. `POST /api/auth/login` mit leerem JSON lieferte HTTP 400 mit Validierungsdaten vom lokalen .NET-Backend. |
+| `openspec validate 5-api-client --strict` | Change gültig. |
+| `docker compose config -q`, `docker compose build`, `docker compose up -d --wait --wait-timeout 120`, `bash scripts/smoke-compose.sh` | Auf der abschließenden Basis sind beide Images gebaut und alle drei Dienste gesund. Der bestehende Smoke-Test und der zusätzliche Same-Origin-POST gegen `/api/auth/login` waren erfolgreich. |
+| `docker compose down --volumes --remove-orphans` | Die beiden isolierten Compose-Testprojekte samt Netzwerken und Volumes aufgeräumt. |
+
+Die Zuordnung für die Präsentation steht im [REST-Client-Leitfaden](api-client.md). [PR #58](https://github.com/JakubDlc/Kupido/pull/58) geht direkt gegen `main` und enthält den Implementierungscommit `f404dfe`. Die PR-Beschreibung hält den verifizierten CI-Lauf fest.

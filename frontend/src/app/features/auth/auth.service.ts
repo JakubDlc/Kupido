@@ -1,15 +1,14 @@
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { ApiClient } from '../../core/api';
 import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { map, Observable, tap } from 'rxjs';
 import { AuthCredentials, AuthResponse } from './auth.models';
 
 const TOKEN_KEY = 'kupido.auth.token';
-const API_BASE = '/api/auth';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(ApiClient);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly tokenState = signal(this.readToken());
 
@@ -17,11 +16,11 @@ export class AuthService {
   readonly signedIn = computed(() => Boolean(this.tokenState()));
 
   register(credentials: AuthCredentials): Observable<void> {
-    return this.http.post<void>(`${API_BASE}/register`, credentials);
+    return this.api.post<void>('auth/register', credentials, { notifyOnError: false });
   }
 
   login(credentials: AuthCredentials): Observable<void> {
-    return this.http.post<AuthResponse>(`${API_BASE}/login`, credentials).pipe(
+    return this.api.post<AuthResponse>('auth/login', credentials, { notifyOnError: false }).pipe(
       tap(({ token }) => this.setToken(token)),
       map(() => undefined),
     );

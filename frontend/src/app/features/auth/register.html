@@ -4,8 +4,8 @@
     <p>Erstelle dein kostenloses Kupido-Konto.</p>
   </div>
 
-  @if (errorMessage) {
-    <p class="error" role="alert">{{ errorMessage }}</p>
+  @if (errorMessage(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
   }
 
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>

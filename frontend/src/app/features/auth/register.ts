@@ -1,5 +1,5 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { ApiError } from '../../core/api';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from './auth.service';
@@ -19,12 +19,12 @@ export class Register {
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
-  protected errorMessage = '';
+  protected readonly errorMessage = signal('');
   protected submitted = false;
 
   protected submit(): void {
     this.submitted = true;
-    this.errorMessage = '';
+    this.errorMessage.set('');
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -32,15 +32,11 @@ export class Register {
 
     this.auth.register(this.form.getRawValue()).subscribe({
       next: () => void this.router.navigateByUrl('/login'),
-      error: (error: HttpErrorResponse) => {
-        this.errorMessage = errorMessage(error, 'Registrierung nicht möglich. Bitte prüfe deine Eingaben.');
+      error: (error: unknown) => {
+        this.errorMessage.set(error instanceof ApiError
+          ? (error.status === 400 ? 'Prüfe deine Eingaben und ob die E-Mail-Adresse bereits verwendet wird.' : error.message)
+          : 'Die Anfrage konnte nicht abgeschlossen werden.');
       },
     });
   }
-}
-
-function errorMessage(error: HttpErrorResponse, fallback: string): string {
-  const detail = error.error?.detail as string | undefined;
-  const validation = Object.values(error.error?.errors ?? {}).flat()[0] as string | undefined;
-  return detail ?? validation ?? fallback;
 }

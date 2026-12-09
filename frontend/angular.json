@@ -65,7 +65,8 @@
               "buildTarget": "kupido:build:production"
             },
             "development": {
-              "buildTarget": "kupido:build:development"
+              "buildTarget": "kupido:build:development",
+            "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
