@@ -44,4 +44,48 @@ public sealed class ConversationRepository(KupidoDbContext context) : IConversat
         context.Messages.Add(message);
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<(IReadOnlyList<InboxEntry> Items, int TotalCount)> GetInboxPageAsync(
+        Guid userId, int page, int pageSize, CancellationToken cancellationToken)
+    {
+        var mine = context.Conversations
+            .AsNoTracking()
+            .Where(conversation => conversation.BuyerId == userId || conversation.SellerId == userId);
+
+        var totalCount = await mine.CountAsync(cancellationToken);
+
+        // Eine Abfrage pro Seite: letzte Nachricht und Ungelesen-Status per Unterabfrage, kein N+1.
+        var items = await mine
+            .Select(conversation => new
+            {
+                conversation.Id,
+                conversation.ListingId,
+                ListingTitle = conversation.Listing.Title,
+                OtherParticipantId = conversation.BuyerId == userId ? conversation.SellerId : conversation.BuyerId,
+                OtherParticipantName = conversation.BuyerId == userId ? conversation.Seller.Name : conversation.Buyer.Name,
+                Last = conversation.Messages
+                    .OrderByDescending(message => message.SentAt)
+                    .ThenByDescending(message => message.Id)
+                    .Select(message => new { message.Content, message.SentAt })
+                    .First(),
+                HasUnread = conversation.Messages.Any(message => message.SenderId != userId && message.ReadAt == null),
+            })
+            .OrderByDescending(row => row.Last.SentAt)
+            .ThenBy(row => row.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (items
+            .Select(row => new InboxEntry(
+                row.Id,
+                row.ListingId,
+                row.ListingTitle,
+                row.OtherParticipantId,
+                row.OtherParticipantName,
+                row.Last.Content,
+                row.Last.SentAt,
+                row.HasUnread))
+            .ToList(), totalCount);
+    }
 }

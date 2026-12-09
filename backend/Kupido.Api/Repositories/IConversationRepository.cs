@@ -18,4 +18,8 @@ public interface IConversationRepository
     Task<Conversation> AddOrGetExistingAsync(Conversation conversation, CancellationToken cancellationToken);
 
     Task AddMessageAsync(Message message, CancellationToken cancellationToken);
+
+    /// <summary>Konversationen, an denen der Benutzer beteiligt ist, neueste letzte Nachricht zuerst (REQ-MSG-02).</summary>
+    Task<(IReadOnlyList<InboxEntry> Items, int TotalCount)> GetInboxPageAsync(
+        Guid userId, int page, int pageSize, CancellationToken cancellationToken);
 }

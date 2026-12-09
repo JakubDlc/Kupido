@@ -6,8 +6,8 @@
 
 ## 2. Posteingang
 
-- [ ] 2.1 Integrationstests mit `[Trait("Req", "REQ-MSG-02")]`: Konversationen als Käufer und Verkäufer enthalten, fremde nicht enthalten, Sortierung nach letzter Nachricht, ohne Login 401; Tests schlagen zunächst fehl
-- [ ] 2.2 `GET /api/conversations` mit `ConversationSummaryDto` und Paging umsetzen; Tests aus 2.1 sind grün
+- [x] 2.1 Integrationstests mit `[Trait("Req", "REQ-MSG-02")]`: Konversationen als Käufer und Verkäufer enthalten, fremde nicht enthalten, Sortierung nach letzter Nachricht, ohne Login 401; Tests schlagen zunächst fehl
+- [x] 2.2 `GET /api/conversations` mit `ConversationSummaryDto` und Paging umsetzen; Tests aus 2.1 sind grün
 
 ## 3. Ungelesen markieren und Öffnen
 

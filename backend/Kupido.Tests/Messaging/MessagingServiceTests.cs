@@ -161,5 +161,12 @@ public sealed class MessagingServiceTests
             Messages.Add(message);
             return Task.CompletedTask;
         }
+
+        /// <summary>Vorgegebene Posteingangszeilen; die Abfrage selbst testen die Integrationstests.</summary>
+        public List<InboxEntry> InboxEntries { get; } = [];
+
+        public Task<(IReadOnlyList<InboxEntry> Items, int TotalCount)> GetInboxPageAsync(
+            Guid userId, int page, int pageSize, CancellationToken cancellationToken) =>
+            Task.FromResult<(IReadOnlyList<InboxEntry>, int)>((InboxEntries, InboxEntries.Count));
     }
 }
