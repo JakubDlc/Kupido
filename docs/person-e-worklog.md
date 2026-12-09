@@ -59,3 +59,20 @@ Die Changes enthalten ihre Delta-Specs unter `openspec/changes/`. `openspec vali
 | `docker compose down --volumes --remove-orphans` | Container, Netzwerk und Volume des Testprojekts `kupido-issue7-local` entfernt. |
 
 Der System-Docker-Socket verweigerte Zugriff. Beim ersten Rootless-Versuch war der Ryuk-Socket falsch gemountet. Ein weiterer Versuch mit VFS erschöpfte den Platz auf `/tmp`. Die abschließenden Backend- und Compose-Prüfungen liefen mit korrigiertem Socket und Overlay-Speicher in einem neuen, isolierten Docker-Datenverzeichnis erfolgreich.
+
+## Issue #4 am 9. Dezember 2026
+
+Der erhaltene Git-Index des fehlenden Worktrees `/tmp/kupido-ui-components` entsprach dem Sicherungscommit `67115c2`. Der bestehende Branch wurde per Fast-forward auf `origin/main` bei `7ea6fff` aktualisiert und der gesicherte Diff erneut angewendet. Die Routenauflösung übernimmt Login, Registrierung und die Auth-Guards von `main` und ergänzt die Entwicklungsroute vor dem Fallback. Farb- und Layout-Tokens der vorhandenen Shell bilden die Basis für die Komponenten. Vor dem Commit wurde der Branch auf `bfd4096` aktualisiert. Der zwischenzeitliche Merge #53 betraf nur die zentrale Traceability.
+
+| Prüfung | Lokaler Befund |
+| --- | --- |
+| `npm ci`, `npm run build` in `frontend/` | Abhängigkeiten installiert und Produktions-Build erstellt, Node 24.16.0 und npm 12.2.2. |
+| `npm test -- --watch=false` | 10 Unit-Tests bestanden. |
+| `npm run test:e2e` | 12 Chromium-Tests bestanden. Die vier neuen Fälle prüfen Tastaturbedienung bei 375 px und Darstellung bei 375, 768 und 1440 px. |
+| `dotnet restore backend`, Release-Build und `dotnet test backend --no-build -c Release` | Build ohne Warnungen und Fehler, 58 Tests bestanden. |
+| `openspec validate 4-ui-components --strict` | Change gültig. |
+
+Das [Design-System](design-system.md) zeigt den Einsatz der Bausteine und ordnet die Prüfungen den OpenSpec-Szenarien zu. Die Branch-Verknüpfung steht in [Issue #4](https://github.com/JakubDlc/Kupido/issues/4).
+| `docker compose config --quiet`, `docker compose build`, `docker compose up -d --wait --wait-timeout 120` und `bash scripts/smoke-compose.sh` | Beide Images gebaut, drei Dienste gesund. Frontend, API, PostgreSQL, Direktaufruf und API-404 geprüft. |
+| Chromium-Aufruf von `http://127.0.0.1:18704/dev/ui` im Compose-Produktionsbuild | Die Überschrift „Seite nicht gefunden“ war sichtbar. Die Entwicklungsübersicht war nicht im DOM. |
+| `docker compose down --volumes --remove-orphans` | Container, Netzwerk und Volume des isolierten Projekts `kupido-issue4-local` entfernt. |
