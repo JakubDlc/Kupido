@@ -19,4 +19,9 @@ public sealed class Listing
     public List<string> ImageUrls { get; set; } = [];
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>Benutzer, der das Inserat angelegt hat (REQ-INS-01).</summary>
+    public Guid SellerId { get; set; }
+
+    public User? Seller { get; set; }
 }
