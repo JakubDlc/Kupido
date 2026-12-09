@@ -86,7 +86,7 @@ public sealed class KupidoDbContext(DbContextOptions<KupidoDbContext> options) :
         {
             message.ToTable("Messages");
             message.HasKey(entity => entity.Id);
-            message.Property(entity => entity.Content).IsRequired();
+            message.Property(entity => entity.Content).IsRequired().HasMaxLength(Message.MaxContentLength);
             message.Property(entity => entity.SentAt).IsRequired();
             message.HasIndex(entity => new { entity.ConversationId, entity.SentAt });
             message.HasOne(entity => entity.Conversation)

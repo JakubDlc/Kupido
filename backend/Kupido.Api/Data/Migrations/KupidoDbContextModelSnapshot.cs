@@ -137,7 +137,8 @@ namespace Kupido.Api.Data.Migrations
 
                     b.Property<string>("Content")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
 
                     b.Property<Guid>("ConversationId")
                         .HasColumnType("uuid");

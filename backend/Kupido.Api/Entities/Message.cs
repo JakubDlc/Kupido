@@ -3,6 +3,9 @@ namespace Kupido.Api.Entities;
 /// <summary>Eine Textnachricht in einer <see cref="Conversation"/> (REQ-MSG-01).</summary>
 public sealed class Message
 {
+    /// <summary>Höchstlänge einer Nachricht in Zeichen (REQ-MSG-01).</summary>
+    public const int MaxContentLength = 2000;
+
     public Guid Id { get; set; }
 
     public Guid ConversationId { get; set; }

@@ -13,6 +13,8 @@ namespace Kupido.Tests.Messaging;
 /// <summary>REQ-MSG-01: Verkäufer kontaktieren und in einer Konversation antworten.</summary>
 public sealed class SendMessageTests(KupidoApiFactory factory) : IntegrationTest(factory)
 {
+    private const int MaxLength = 2000;
+
     // --- Verkäufer kontaktieren ---
 
     [Fact, Trait("Req", "REQ-MSG-01")]
@@ -187,6 +189,47 @@ public sealed class SendMessageTests(KupidoApiFactory factory) : IntegrationTest
 
         await AssertProblemAsync(response, HttpStatusCode.BadRequest);
         Assert.Single(Assert.Single(await GetConversationsAsync()).Messages);
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-01")]
+    public async Task SendToListing_TooLongContent_Returns400AndStoresNothing()
+    {
+        var listing = await CreateListingAsync(await Factory.CreateTestUserAsync("seller"));
+        using var client = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("buyer"));
+
+        using var response = await client.PostAsJsonAsync(ListingMessagesUrl(listing.Id), Body(new string('a', MaxLength + 1)));
+
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest);
+        Assert.Empty(await GetConversationsAsync());
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-01")]
+    public async Task SendToConversation_TooLongContent_Returns400AndStoresNothing()
+    {
+        var listing = await CreateListingAsync(await Factory.CreateTestUserAsync("seller"));
+        using var client = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("buyer"));
+        var first = await SendAsync(client, ListingMessagesUrl(listing.Id), "Hallo");
+
+        using var response = await client.PostAsJsonAsync(
+            ConversationMessagesUrl(first.ConversationId), Body(new string('a', MaxLength + 1)));
+
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest);
+        Assert.Single(Assert.Single(await GetConversationsAsync()).Messages);
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-01")]
+    public async Task SendMessage_ExactlyMaxLength_IsStoredOnBothEndpoints()
+    {
+        var listing = await CreateListingAsync(await Factory.CreateTestUserAsync("seller"));
+        using var client = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("buyer"));
+        var longest = new string('a', MaxLength);
+
+        var first = await SendAsync(client, ListingMessagesUrl(listing.Id), longest);
+        await SendAsync(client, ConversationMessagesUrl(first.ConversationId), longest);
+
+        var messages = Assert.Single(await GetConversationsAsync()).Messages;
+        Assert.Equal(2, messages.Count);
+        Assert.All(messages, message => Assert.Equal(MaxLength, message.Content.Length));
     }
 
     [Fact, Trait("Req", "REQ-MSG-01")]
