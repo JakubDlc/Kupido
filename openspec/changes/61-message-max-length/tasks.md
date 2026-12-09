@@ -2,8 +2,8 @@
 
 ## 1. Maximallänge (REQ-MSG-01)
 
-- [ ] 1.1 Integrationstests mit `[Trait("Req", "REQ-MSG-01")]` in `Messaging/SendMessageTests.cs`: 2001 Zeichen → 400 ohne Speicherung auf beiden Endpunkten, genau 2000 Zeichen → auf beiden Endpunkten gespeichert. Prüfen: die 400-Tests laufen zuerst rot.
-- [ ] 1.2 `Message.MaxContentLength = 2000`, `[MaxLength]` an `SendMessageRequest.Content`, `HasMaxLength` in `KupidoDbContext`, Migration `AddMessageMaxLength` (`dotnet ef migrations add`). Prüfen: `dotnet test backend --filter "Req=REQ-MSG-01"` grün, `dotnet ef migrations has-pending-model-changes` meldet keine Änderungen.
+- [x] 1.1 Integrationstests mit `[Trait("Req", "REQ-MSG-01")]` in `Messaging/SendMessageTests.cs`: 2001 Zeichen → 400 ohne Speicherung auf beiden Endpunkten, genau 2000 Zeichen → auf beiden Endpunkten gespeichert. Prüfen: die 400-Tests laufen zuerst rot.
+- [x] 1.2 `Message.MaxContentLength = 2000`, `[MaxLength]` an `SendMessageRequest.Content`, `HasMaxLength` in `KupidoDbContext`, Migration `AddMessageMaxLength` (`dotnet ef migrations add`). Prüfen: `dotnet test backend --filter "Req=REQ-MSG-01"` grün, `dotnet ef migrations has-pending-model-changes` meldet keine Änderungen.
 
 ## 2. Abschluss
 
