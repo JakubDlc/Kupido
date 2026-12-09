@@ -6,6 +6,8 @@ public sealed class SearchListingsRequest
 {
     public string? Q { get; init; }
 
+    public string? Category { get; init; }
+
     [Range(1, int.MaxValue)]
     public int Page { get; init; } = 1;
 
