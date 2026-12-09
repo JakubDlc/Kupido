@@ -8,6 +8,9 @@ public interface IListingRepository
 
     Task<Listing?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
+    Task<(IReadOnlyList<Listing> Items, int TotalCount)> GetBySellerIdAsync(
+        Guid sellerId, int page, int pageSize, CancellationToken cancellationToken = default);
+
     void Remove(Listing listing);
 
     Task SaveChangesAsync(CancellationToken cancellationToken = default);

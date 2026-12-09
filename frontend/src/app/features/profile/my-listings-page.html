@@ -1,0 +1,21 @@
+<main class="page-container">
+  <section class="surface" aria-labelledby="listings-heading">
+    <h1 id="listings-heading">Meine Inserate</h1>
+    @if (loading) { <p>Lade Inserate ...</p> }
+    @if (error) { <p role="alert">{{ error }}</p> }
+    @if (!loading && !error && listings.length === 0) {
+      <div class="empty-state">
+        <h2>Noch keine Inserate</h2>
+        <p>Stelle jetzt deinen ersten Artikel ein.</p>
+        <a class="action action-primary" routerLink="/listings/create">Inserat erstellen</a>
+      </div>
+    }
+    @if (!loading && listings.length > 0) {
+      <ul>
+        @for (listing of listings; track listing.id) {
+          <li><strong>{{ listing.title }}</strong> · {{ listing.price | currency:'EUR' }} · <span>{{ status(listing) }}</span></li>
+        }
+      </ul>
+    }
+  </section>
+</main>

@@ -1,0 +1,22 @@
+<main class="page-container">
+  <section class="surface" aria-labelledby="profile-heading">
+    <h1 id="profile-heading">Profil</h1>
+    @if (loading) { <p>Lade Profil ...</p> }
+    @if (error) { <p role="alert">{{ error }}</p> }
+    @if (!loading) {
+      <p>E-Mail: <strong>{{ email }}</strong></p>
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <label for="name">Name</label>
+        <input id="name" formControlName="name" autocomplete="name">
+        @if (form.controls.name.touched && form.controls.name.invalid) { <small role="alert">Name muss 2 bis 100 Zeichen enthalten.</small> }
+        <label for="location">Ort</label>
+        <input id="location" formControlName="location" autocomplete="address-level2">
+        <label for="phone">Telefon</label>
+        <input id="phone" formControlName="phone" autocomplete="tel">
+        @if (form.controls.phone.touched && form.controls.phone.invalid) { <small role="alert">Ungültiges Telefonnummern-Format.</small> }
+        <button type="submit" [disabled]="saving">{{ saving ? 'Speichere ...' : 'Speichern' }}</button>
+        @if (feedback) { <p role="status">{{ feedback }}</p> }
+      </form>
+    }
+  </section>
+</main>
