@@ -2,11 +2,11 @@
 
 ## 1. Kombinierte Filter testen
 
-- [ ] 1.1 PostgreSQL-Integrationstests mit `[Trait("Req", "REQ-SRCH-08")]` für alle Filter gemeinsam, nicht passende Kriterien, Teilmengen und Paging ergänzen; gezielter Testlauf muss Treffer, Counts und Seiteninhalte prüfen.
+- [x] 1.1 PostgreSQL-Integrationstests mit `[Trait("Req", "REQ-SRCH-08")]` für alle Filter gemeinsam, nicht passende Kriterien, Teilmengen und Paging ergänzen; gezielter Testlauf muss Treffer, Counts und Seiteninhalte prüfen.
 
 ## 2. Gemeinsame Filterung absichern
 
-- [ ] 2.1 Suchabfrage prüfen und notwendige Korrekturen vornehmen, damit alle gesetzten Filter vor Count und Paging als UND-Bedingungen wirken; alle REQ-SRCH-08-Tests müssen bestehen.
+- [x] 2.1 Suchabfrage prüfen und notwendige Korrekturen vornehmen, damit alle gesetzten Filter vor Count und Paging als UND-Bedingungen wirken; alle REQ-SRCH-08-Tests müssen bestehen.
 
 ## 3. Integration
 
