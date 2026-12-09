@@ -4,7 +4,7 @@ using Kupido.Api.Repositories;
 
 namespace Kupido.Api.Services;
 
-public sealed class ListingService(IListingRepository repository) : IListingService
+public sealed class ListingService(IListingRepository repository, IUserRepository users) : IListingService
 {
     public async Task<ListingDto> CreateAsync(
         Guid sellerId,
@@ -107,6 +107,13 @@ public sealed class ListingService(IListingRepository repository) : IListingServ
         }
 
         return new ListingUpdateResult(ListingUpdateStatus.Success, ToDto(listing));
+    }
+
+    public async Task<PagedResult<ListingDto>?> GetMineAsync(Guid sellerId, int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        if (await users.FindByIdAsync(sellerId, cancellationToken) is null) return null;
+        var (items, total) = await repository.GetBySellerIdAsync(sellerId, page, pageSize, cancellationToken);
+        return new PagedResult<ListingDto>(items.Select(ToDto).ToList(), page, pageSize, total);
     }
 
     private static ListingDto ToDto(Listing listing) =>

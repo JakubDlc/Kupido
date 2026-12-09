@@ -21,4 +21,6 @@ public interface IListingService
         Guid sellerId,
         Guid listingId,
         CancellationToken cancellationToken = default);
+
+    Task<PagedResult<ListingDto>?> GetMineAsync(Guid sellerId, int page, int pageSize, CancellationToken cancellationToken = default);
 }

@@ -19,6 +19,9 @@ public sealed class KupidoDbContext(DbContextOptions<KupidoDbContext> options) :
             entity.Property(user => user.Email).HasMaxLength(320).IsRequired();
             entity.Property(user => user.NormalizedEmail).HasMaxLength(320).IsRequired();
             entity.Property(user => user.PasswordHash).HasMaxLength(100).IsRequired();
+            entity.Property(user => user.Name).HasMaxLength(100).IsRequired();
+            entity.Property(user => user.Location).HasMaxLength(100);
+            entity.Property(user => user.Phone).HasMaxLength(30);
             entity.HasIndex(user => user.NormalizedEmail).IsUnique();
         });
         var listing = modelBuilder.Entity<Listing>();

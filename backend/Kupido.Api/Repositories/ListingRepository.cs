@@ -15,6 +15,17 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
     public Task<Listing?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         context.Listings.FirstOrDefaultAsync(listing => listing.Id == id, cancellationToken);
 
+    public async Task<(IReadOnlyList<Listing> Items, int TotalCount)> GetBySellerIdAsync(
+        Guid sellerId, int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        var query = context.Listings.AsNoTracking()
+            .Where(listing => listing.SellerId == sellerId)
+            .OrderByDescending(listing => listing.CreatedAt);
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+        return (items, total);
+    }
+
     public void Remove(Listing listing) => context.Listings.Remove(listing);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default)

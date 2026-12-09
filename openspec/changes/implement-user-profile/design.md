@@ -2,56 +2,35 @@
 
 ## Kontext
 
-Die Authentifizierung aus AP 3.1 liefert die Benutzeridentität im JWT und stellt `GET /api/auth/me`, den Angular-`authGuard` und den Bearer-Interceptor bereit. Die aktuelle `User`-Entity enthält jedoch nur ID, E-Mail, Passwort-Hash und Erstellungsdatum. Die aktuelle `Listing`-Entity enthält keinen Besitzer und die Listing-API nur den Create-Endpunkt. Das Design ist deshalb von der Fertigstellung bzw. Freigabe der AP-4.1-Schnittstelle abhängig.
+AP 4.1 ist im Zielstand vorhanden: `Listing.SellerId`/`Seller`, `IsSold`, `ListingDto` und `PagedResult<T>` sind verbindlich. Diese Change ergaenzt nur Profilfelder, Profilrouten und die owner-gefilterte Abfrage.
 
 ## API-Entscheidungen
 
 | Methode | Route | Erfolg | Fehler |
 |---|---|---|---|
-| `GET` | `/api/users/me` | `200 UserProfileDto` | `401` ohne/mit ungültigem JWT, `404 ProblemDetails` bei nicht auflösbarer Identität |
-| `PUT` | `/api/users/me` | `200 UserProfileDto` mit gespeicherten Werten | `400 ProblemDetails` bei Validierungsfehlern, `401` ohne/mit ungültigem JWT, `404` bei nicht auflösbarer Identität |
-| `GET` | `/api/listings/mine?page=1&pageSize=20` | `200 PagedResult<ListingDto>` | `400 ProblemDetails` bei ungültigem Paging, `401` ohne/mit ungültigem JWT |
+| `GET` | `/api/users/me` | `200 UserProfileDto` | `401` ohne/mit ungueltigem JWT, `404` bei gueltigem Token ohne DB-Datensatz |
+| `PUT` | `/api/users/me` | `200 UserProfileDto` | `400 ValidationProblemDetails`, `401` ohne/mit ungueltigem JWT, `404` bei fehlendem DB-Datensatz |
+| `GET` | `/api/listings/mine?page=1&pageSize=20` | `200 PagedResult<ListingDto>` inklusive `IsSold` | `400` bei ungueltigem Paging, `401` ohne/mit ungueltigem JWT |
 
-Die `/me`-Route stützt sich auf die vorhandene `TryGetUserId`-Konvention und verhindert, dass ein Client eine fremde User-ID übermittelt. `[Authorize]` und die bestehende JWT-Middleware stützen `401`; `ProblemDetails` und Paging entsprechen `AGENTS.md`. Die Antwort verwendet ausschließlich DTOs.
+Die Identity wird ausschliesslich mit `TryGetUserId` aus validierten Claims gelesen. Es gibt keine User-ID in Query, Route oder Body. Antworten enthalten nur DTOs. `/mine` filtert serverseitig nach `SellerId` und liefert auch verkaufte/deaktivierte eigene Inserate.
 
-Vorgesehene DTOs:
-
-- `UserProfileDto { Id, Email, Name, Location, Phone }` — E-Mail ist lesbar, aber in diesem Change nicht bearbeitbar.
-- `UpdateUserProfileRequest { Name, Location, Phone }`.
-- `ListingDto` und `PagedResult<T>` werden für „Meine Inserate“ wiederverwendet, sofern AP 4.1 keine inkompatible Variante festlegt.
+DTOs: `UserProfileDto { Id, Email, Name, Location, Phone }` und `UpdateUserProfileRequest { Name, Location, Phone }`. E-Mail ist lesbar, aber nicht bearbeitbar.
 
 ## Persistenz und Schichten
 
-- `User` erhält die Profilfelder `Name`, `Location` und `Phone`; Feldlängen und Optionalität bleiben bis zur Teamentscheidung offen.
-- `Listing` benötigt einen Besitzerbezug (`SellerId`/`UserId`) mit Foreign Key auf `User`. Die genaue Benennung muss AP 4.1 übernehmen, damit keine parallelen Modelle entstehen.
-- Controller delegieren an `IUserProfileService` beziehungsweise `IListingService`; EF Core wird nur in Repositories verwendet.
-- `GetMineAsync` filtert serverseitig mit dem aus dem JWT gelesenen User-Id-Wert und führt erst danach Paging und Projektion aus. Fremde Inserate dürfen weder über Query-Parameter noch durch Client-seitiges Filtern in die Antwort gelangen.
-- Eine EF-Core-Migration ergänzt die User-Spalten und, falls erforderlich, den Listing-Fremdschlüssel. Bestehende Listings müssen vor Einführung eines nicht-nullbaren Besitzers migriert/zugeordnet werden; das ist vor `apply` zu klären.
+- `User` erhaelt `Name` (Pflicht, getrimmt, 2-100), `Location` (optional, max. 100) und `Phone` (optional, max. 30, nur `[0-9+ /-]`).
+- Der vorhandene AP-4.1-Besitzerbezug `Listing.SellerId` mit Foreign Key auf `User` wird unveraendert verwendet.
+- Controller delegieren an Services; EF Core bleibt in Repositories.
+- Eine EF-Core-Migration ergaenzt nur die User-Spalten.
 
 ## Angular-Plan
 
-```text
-frontend/src/app/features/profile/
-  profile.service.ts
-  profile-page.ts
-  profile-page.html
-  profile-page.spec.ts
-  my-listings-page.ts
-  my-listings-page.html
-  my-listings-page.spec.ts
-```
-
-`ProfileService` kapselt beide API-Aufrufe. `ProfilePage` lädt beim Öffnen das eigene Profil, bindet ein Reactive Form und zeigt Erfolg/Fehler verständlich an. `MyListingsPage` lädt die paginierte Liste, rendert vorhandene eigene Einträge und zeigt bei einer leeren Liste einen verständlichen Hinweis. Beide Routen bleiben durch den vorhandenen `authGuard` geschützt; der vorhandene Interceptor setzt den JWT.
-
-Die Darstellung verwendet bestehende Listing-DTO-Felder und vorhandene UI-Konventionen. Eine neue globale State-Bibliothek ist nicht vorgesehen.
+`frontend/src/app/features/profile/` enthaelt Service, Profilseite und Meine-Inserate-Seite. Beide Routen bleiben durch `authGuard` geschuetzt. Die Inseratliste rendert Status (`Aktiv`, `Verkauft` bzw. `Deaktiviert`) und einen Empty State mit CTA zum Erstellen.
 
 ## Tests
 
-- xUnit-Integrationstests über die bestehende Test-Factory mit zwei Testbenutzern, realer Users-/Listings-Persistenz, JWT-/Test-Auth und `Trait("Req", "REQ-USR-...")`.
-- Angular-Tests mit HTTP-Mocks, REQ-ID im Testtitel, Formularvalidierung, Speichern/Neuladen, API-Fehler und Leerzustand.
-- Der Test für fremde Inserate muss mindestens einen eigenen und einen fremden Listing-Datensatz anlegen und die Antwort ausschließlich auf den JWT-Benutzer zurückführen.
+xUnit-Integrationstests decken Profil laden/speichern, Validierung, JWT-Isolation, fehlenden User sowie owner-gefilterte Listings ab. Angular-Tests decken Service, Formular, Fehler, Liste und Empty State ab. Jeder Test verwendet `Trait("Req", "REQ-USR-01")` oder `Trait("Req", "REQ-USR-02")`.
 
-## Compose und Betrieb
+## Verbindliche Entscheidungen
 
-Keine neuen Services, Ports oder Umgebungsvariablen. `docker compose up` muss die neue EF-Core-Migration beim bestehenden API-Start anwenden können.
-
+REQ-IDs sind `REQ-USR-01` und `REQ-USR-02`; Routen sind `/api/users/me`, `/api/listings/mine`; ein gueltiges Token ohne User ergibt `404`; alle eigenen Listings inklusive `IsSold` werden angezeigt.
