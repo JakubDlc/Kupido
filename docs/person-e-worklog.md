@@ -93,3 +93,5 @@ Der Client verwendet den bestehenden JWT-Interceptor und die gemeinsame Toast-Ko
 | `openspec validate 5-api-client --strict` | Change gültig. |
 | `docker compose config -q`, `docker compose build`, `docker compose up -d --wait --wait-timeout 120`, `bash scripts/smoke-compose.sh` | Auf der abschließenden Basis sind beide Images gebaut und alle drei Dienste gesund. Der bestehende Smoke-Test und der zusätzliche Same-Origin-POST gegen `/api/auth/login` waren erfolgreich. |
 | `docker compose down --volumes --remove-orphans` | Die beiden isolierten Compose-Testprojekte samt Netzwerken und Volumes aufgeräumt. |
+
+Die Zuordnung für die Präsentation steht im [REST-Client-Leitfaden](api-client.md). [PR #58](https://github.com/JakubDlc/Kupido/pull/58) geht direkt gegen `main` und enthält den Implementierungscommit `f404dfe`. Die PR-Beschreibung hält den verifizierten CI-Lauf fest.
