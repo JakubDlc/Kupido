@@ -22,6 +22,20 @@ public sealed class ListingsController(IListingService listingService) : Control
         return Ok(result);
     }
 
+    [HttpGet("mine")]
+    [Authorize]
+    [ProducesResponseType<PagedResult<ListingDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PagedResult<ListingDto>>> GetMine(
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
+    {
+        if (!User.TryGetUserId(out var userId)) return Unauthorized();
+        if (page < 1 || pageSize is < 1 or > 100)
+            return ValidationProblem("page must be >= 1 and pageSize must be between 1 and 100.");
+        var result = await listingService.GetMineAsync(userId, page, pageSize, cancellationToken);
+        return result is null ? NotFound() : Ok(result);
+    }
+
     /// <summary>Legt ein Inserat für den eingeloggten Benutzer als Verkäufer an (REQ-INS-01).</summary>
     [HttpPost]
     [Authorize]
