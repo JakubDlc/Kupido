@@ -1,22 +1,23 @@
 <main class="page-container">
-  @if (loading) {
+  <h1>Inserat</h1>
+
+  @if (loading()) {
     <section class="surface">
       <ui-spinner label="Lade Inserat …" />
     </section>
   }
 
-  @if (error) {
+  @if (error()) {
     <section class="surface" role="alert">
-      <h1>Inserat nicht verfügbar</h1>
-      <ui-alert kind="error">{{ error }}</ui-alert>
+      <ui-alert kind="error">{{ error() }}</ui-alert>
       <p><a routerLink="/">Zur Startseite</a></p>
     </section>
   }
 
-  @if (listing; as item) {
+  @if (listing(); as item) {
     <article class="surface listing-detail">
       <header>
-        <h1>{{ item.title }}</h1>
+        <h2>{{ item.title }}</h2>
         <p class="meta">{{ item.category }} · {{ item.location }} · {{ item.condition }}</p>
         @if (item.isSold) {
           <ui-badge>Verkauft</ui-badge>

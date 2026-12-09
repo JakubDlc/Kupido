@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiError } from '../../core/api';
 import { UiAlert, UiBadge, UiImage, UiPrice, UiSpinner } from '../../shared/ui';
@@ -52,29 +52,30 @@ import { ListingService } from './listing.service';
 export class ListingDetailPage implements OnInit {
   private readonly listings = inject(ListingService);
   private readonly route = inject(ActivatedRoute);
-  protected listing: ListingDetail | null = null;
-  protected loading = true;
-  protected error = '';
+  protected readonly listing = signal<ListingDetail | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly error = signal('');
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
-      this.error = 'Dieses Inserat gibt es nicht (mehr).';
-      this.loading = false;
+      this.error.set('Dieses Inserat gibt es nicht (mehr).');
+      this.loading.set(false);
       return;
     }
 
     this.listings.getById(id).subscribe({
       next: listing => {
-        this.listing = listing;
-        this.loading = false;
+        this.listing.set(listing);
+        this.loading.set(false);
       },
       error: (error: unknown) => {
-        this.error =
+        this.error.set(
           error instanceof ApiError && error.status === 404
             ? 'Dieses Inserat gibt es nicht (mehr).'
-            : 'Das Inserat konnte nicht geladen werden.';
-        this.loading = false;
+            : 'Das Inserat konnte nicht geladen werden.',
+        );
+        this.loading.set(false);
       },
     });
   }
