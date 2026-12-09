@@ -4,8 +4,9 @@ public enum ListingDeleteStatus
 {
     Success,
     NotFound,
-    Forbidden
+    Forbidden,
+    HasConversations
 }
 
-/// <summary>Ergebnis eines Löschversuchs: gelöscht, nicht gefunden oder fremdes Inserat (REQ-INS-03).</summary>
+/// <summary>Ergebnis eines Löschversuchs: gelöscht, nicht gefunden, fremdes Inserat oder Inserat mit Konversationen (REQ-INS-03).</summary>
 public sealed record ListingDeleteResult(ListingDeleteStatus Status);

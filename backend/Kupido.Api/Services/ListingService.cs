@@ -6,6 +6,32 @@ namespace Kupido.Api.Services;
 
 public sealed class ListingService(IListingRepository repository, IUserRepository users) : IListingService
 {
+    public async Task<ListingSearchResponse> SearchAsync(
+        SearchListingsRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var (items, totalCount) = await repository.SearchAsync(
+            request.Q,
+            request.Category,
+            request.Location,
+            request.Condition,
+            request.MinPrice,
+            request.MaxPrice,
+            request.Sort,
+            request.Page,
+            request.PageSize,
+            cancellationToken);
+
+        var totalPages = (int)(((long)totalCount + request.PageSize - 1) / request.PageSize);
+
+        return new ListingSearchResponse(
+            items.Select(ToDto).ToArray(),
+            request.Page,
+            request.PageSize,
+            totalCount,
+            totalPages);
+    }
+
     public async Task<ListingDto> CreateAsync(
         Guid sellerId,
         CreateListingRequest request,
@@ -76,6 +102,13 @@ public sealed class ListingService(IListingRepository repository, IUserRepositor
         if (listing.SellerId != sellerId)
         {
             return new ListingDeleteResult(ListingDeleteStatus.Forbidden);
+        }
+
+        // Konversationen verweisen mit ON DELETE RESTRICT auf das Inserat (REQ-MSG-01);
+        // ohne diese Prüfung würde das Löschen am Fremdschlüssel scheitern (REQ-INS-03, #69).
+        if (await repository.HasConversationsAsync(listingId, cancellationToken))
+        {
+            return new ListingDeleteResult(ListingDeleteStatus.HasConversations);
         }
 
         repository.Remove(listing);
