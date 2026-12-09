@@ -145,7 +145,135 @@ public sealed class InboxTests(KupidoApiFactory factory) : IntegrationTest(facto
         Assert.Null(item.OtherParticipant.DisplayName);
     }
 
+    // --- Ungelesene Konversationen markieren ---
+
+    [Fact, Trait("Req", "REQ-MSG-02")]
+    public async Task Inbox_MessageFromOtherParty_IsUnreadForRecipient()
+    {
+        var buyer = await Factory.CreateTestUserAsync("buyer");
+        var seller = await Factory.CreateTestUserAsync("seller");
+        await CreateConversationAsync(await CreateListingAsync(seller), buyer, (buyer, T0));
+        using var sellerClient = Factory.CreateClientAsUser(seller);
+
+        var item = Assert.Single((await GetInboxAsync(sellerClient)).Items);
+
+        Assert.True(item.HasUnread);
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-02")]
+    public async Task Inbox_OwnMessage_IsNotUnreadForSender()
+    {
+        var buyer = await Factory.CreateTestUserAsync("buyer");
+        var seller = await Factory.CreateTestUserAsync("seller");
+        await CreateConversationAsync(await CreateListingAsync(seller), buyer, (buyer, T0));
+        using var buyerClient = Factory.CreateClientAsUser(buyer);
+
+        var item = Assert.Single((await GetInboxAsync(buyerClient)).Items);
+
+        Assert.False(item.HasUnread);
+    }
+
+    // --- Konversation öffnen ---
+
+    [Fact, Trait("Req", "REQ-MSG-02")]
+    public async Task Open_AsRecipient_ReturnsMessagesChronologicallyAndMarksAsRead()
+    {
+        var buyer = await Factory.CreateTestUserAsync("buyer");
+        var seller = await Factory.CreateTestUserAsync("seller");
+        var listing = await CreateListingAsync(seller, "Rennrad");
+        var conversation = await CreateConversationAsync(listing, buyer,
+            (buyer, T0.AddMinutes(2)), (buyer, T0), (seller, T0.AddMinutes(1)));
+        using var sellerClient = Factory.CreateClientAsUser(seller);
+
+        var detail = await OpenAsync(sellerClient, conversation.Id);
+
+        Assert.Equal(conversation.Id, detail.Id);
+        Assert.Equal(listing.Id, detail.ListingId);
+        Assert.Equal("Rennrad", detail.ListingTitle);
+        Assert.Equal(buyer.Id, detail.OtherParticipant.Id);
+        Assert.Equal([T0, T0.AddMinutes(1), T0.AddMinutes(2)], detail.Messages.Select(m => m.SentAt));
+        Assert.False(Assert.Single((await GetInboxAsync(sellerClient)).Items).HasUnread);
+        Assert.All(await GetMessagesAsync(conversation.Id, from: buyer), m => Assert.NotNull(m.ReadAt));
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-02")]
+    public async Task Open_AgainBySellerAfterReply_KeepsReplyUnreadForBuyer()
+    {
+        var buyer = await Factory.CreateTestUserAsync("buyer");
+        var seller = await Factory.CreateTestUserAsync("seller");
+        var conversation = await CreateConversationAsync(await CreateListingAsync(seller), buyer, (buyer, T0));
+        using var sellerClient = Factory.CreateClientAsUser(seller);
+        await OpenAsync(sellerClient, conversation.Id);
+        using (var reply = await sellerClient.PostAsJsonAsync(
+                   $"/api/conversations/{conversation.Id}/messages", new { content = "Ja, noch da." }))
+        {
+            Assert.Equal(HttpStatusCode.Created, reply.StatusCode);
+        }
+
+        await OpenAsync(sellerClient, conversation.Id);
+
+        using var buyerClient = Factory.CreateClientAsUser(buyer);
+        Assert.True(Assert.Single((await GetInboxAsync(buyerClient)).Items).HasUnread);
+        Assert.All(await GetMessagesAsync(conversation.Id, from: seller), m => Assert.Null(m.ReadAt));
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-02")]
+    public async Task Open_ByOutsider_Returns403AndKeepsReadStatus()
+    {
+        var buyer = await Factory.CreateTestUserAsync("buyer");
+        var seller = await Factory.CreateTestUserAsync("seller");
+        var conversation = await CreateConversationAsync(await CreateListingAsync(seller), buyer, (buyer, T0));
+        using var outsider = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("outsider"));
+
+        using var response = await outsider.GetAsync($"{InboxUrl}/{conversation.Id}");
+
+        await AssertProblemAsync(response, HttpStatusCode.Forbidden);
+        Assert.All(await GetMessagesAsync(conversation.Id, from: buyer), m => Assert.Null(m.ReadAt));
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-02")]
+    public async Task Open_UnknownConversation_Returns404ProblemDetails()
+    {
+        using var client = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("a"));
+
+        using var response = await client.GetAsync($"{InboxUrl}/{Guid.NewGuid()}");
+
+        await AssertProblemAsync(response, HttpStatusCode.NotFound);
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-02")]
+    public async Task Open_WithoutLogin_Returns401AndKeepsReadStatus()
+    {
+        var buyer = await Factory.CreateTestUserAsync("buyer");
+        var conversation = await CreateConversationAsync(
+            await CreateListingAsync(await Factory.CreateTestUserAsync("seller")), buyer, (buyer, T0));
+        using var client = Factory.CreateAnonymousClient();
+
+        using var response = await client.GetAsync($"{InboxUrl}/{conversation.Id}");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.All(await GetMessagesAsync(conversation.Id, from: buyer), m => Assert.Null(m.ReadAt));
+    }
+
     // --- Hilfsmethoden ---
+
+    private static async Task<ConversationDetailDto> OpenAsync(HttpClient client, Guid conversationId)
+    {
+        using var response = await client.GetAsync($"{InboxUrl}/{conversationId}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<ConversationDetailDto>())!;
+    }
+
+    private async Task<IReadOnlyList<Message>> GetMessagesAsync(Guid conversationId, TestUser from)
+    {
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<KupidoDbContext>();
+        var messages = await db.Messages.AsNoTracking()
+            .Where(m => m.ConversationId == conversationId && m.SenderId == from.Id)
+            .ToListAsync();
+        Assert.NotEmpty(messages);
+        return messages;
+    }
 
     private static async Task<PagedResult<ConversationSummaryDto>> GetInboxAsync(HttpClient client, string query = "")
     {

@@ -11,9 +11,9 @@
 
 ## 3. Ungelesen markieren und Öffnen
 
-- [ ] 3.1 Integrationstests mit `[Trait("Req", "REQ-MSG-02")]`: Nachricht vom Gegenüber → ungelesen, eigene Nachricht → nicht ungelesen, Öffnen → gelesen und Nachrichten chronologisch, Lesestatus des Gegenübers bleibt, Unbeteiligter → 403 ohne Statusänderung, unbekannte Konversation → 404; Tests schlagen zunächst fehl
-- [ ] 3.2 `HasUnread` und `GET /api/conversations/{conversationId}` mit Lesestatus-Update umsetzen; Tests aus 3.1 sind grün
-- [ ] 3.3 Unit-Tests für die neuen Service-Methoden (Teilnehmer-Prüfung, Lesestatus) mit `[Trait("Req", "REQ-MSG-02")]`; Service-Abdeckung ≥ 70 %
+- [x] 3.1 Integrationstests mit `[Trait("Req", "REQ-MSG-02")]`: Nachricht vom Gegenüber → ungelesen, eigene Nachricht → nicht ungelesen, Öffnen → gelesen und Nachrichten chronologisch, Lesestatus des Gegenübers bleibt, Unbeteiligter → 403 ohne Statusänderung, unbekannte Konversation → 404; Tests schlagen zunächst fehl
+- [x] 3.2 `HasUnread` und `GET /api/conversations/{conversationId}` mit Lesestatus-Update umsetzen; Tests aus 3.1 sind grün
+- [x] 3.3 Unit-Tests für die neuen Service-Methoden (Teilnehmer-Prüfung, Lesestatus) mit `[Trait("Req", "REQ-MSG-02")]`; Service-Abdeckung ≥ 70 %
 
 ## 4. Abschluss
 

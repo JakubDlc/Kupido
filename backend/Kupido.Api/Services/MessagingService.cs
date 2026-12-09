@@ -75,6 +75,43 @@ public sealed class MessagingService(IConversationRepository repository, TimePro
         return new PagedResult<ConversationSummaryDto>(items, page, pageSize, totalCount);
     }
 
+    public async Task<OpenConversationResult> OpenConversationAsync(
+        Guid userId, Guid conversationId, CancellationToken cancellationToken = default)
+    {
+        // 404 vor 403: erst Existenz, dann Teilnahme (siehe design.md).
+        var conversation = await repository.GetWithMessagesAsync(conversationId, cancellationToken);
+        if (conversation is null)
+        {
+            return new OpenConversationResult(OpenConversationStatus.NotFound);
+        }
+
+        if (!conversation.IsParticipant(userId))
+        {
+            return new OpenConversationResult(OpenConversationStatus.NotParticipant);
+        }
+
+        await repository.MarkAsReadAsync(conversationId, userId, clock.GetUtcNow(), cancellationToken);
+
+        var other = conversation.BuyerId == userId ? conversation.Seller : conversation.Buyer;
+        var messages = conversation.Messages
+            .OrderBy(message => message.SentAt)
+            .ThenBy(message => message.Id)
+            .Select(ToDto)
+            .ToList();
+
+        return new OpenConversationResult(
+            OpenConversationStatus.Success,
+            new ConversationDetailDto(
+                conversation.Id,
+                conversation.ListingId,
+                conversation.Listing.Title,
+                ToParticipant(other.Id, other.Name),
+                messages));
+    }
+
+    private static MessageDto ToDto(Message message) =>
+        new(message.Id, message.ConversationId, message.SenderId, message.Content, message.SentAt);
+
     private static ParticipantDto ToParticipant(Guid id, string name) =>
         new(id, string.IsNullOrWhiteSpace(name) ? null : name);
 
@@ -96,6 +133,6 @@ public sealed class MessagingService(IConversationRepository repository, TimePro
 
         return new SendMessageResult(
             SendMessageStatus.Success,
-            new MessageDto(message.Id, message.ConversationId, message.SenderId, message.Content, message.SentAt));
+            ToDto(message));
     }
 }

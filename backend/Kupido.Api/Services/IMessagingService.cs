@@ -15,4 +15,8 @@ public interface IMessagingService
     /// <summary>Posteingang des Benutzers (REQ-MSG-02).</summary>
     Task<PagedResult<ConversationSummaryDto>> GetInboxAsync(
         Guid userId, int page, int pageSize, CancellationToken cancellationToken = default);
+
+    /// <summary>Öffnet eine Konversation und markiert die Nachrichten des Gegenübers als gelesen (REQ-MSG-02).</summary>
+    Task<OpenConversationResult> OpenConversationAsync(
+        Guid userId, Guid conversationId, CancellationToken cancellationToken = default);
 }

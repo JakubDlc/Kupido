@@ -88,4 +88,20 @@ public sealed class ConversationRepository(KupidoDbContext context) : IConversat
                 row.HasUnread))
             .ToList(), totalCount);
     }
+
+    public Task<Conversation?> GetWithMessagesAsync(Guid conversationId, CancellationToken cancellationToken) =>
+        context.Conversations
+            .AsNoTracking()
+            .Include(conversation => conversation.Listing)
+            .Include(conversation => conversation.Buyer)
+            .Include(conversation => conversation.Seller)
+            .Include(conversation => conversation.Messages)
+            .SingleOrDefaultAsync(conversation => conversation.Id == conversationId, cancellationToken);
+
+    public Task MarkAsReadAsync(Guid conversationId, Guid readerId, DateTimeOffset readAt, CancellationToken cancellationToken) =>
+        context.Messages
+            .Where(message => message.ConversationId == conversationId
+                && message.SenderId != readerId
+                && message.ReadAt == null)
+            .ExecuteUpdateAsync(set => set.SetProperty(message => message.ReadAt, readAt), cancellationToken);
 }

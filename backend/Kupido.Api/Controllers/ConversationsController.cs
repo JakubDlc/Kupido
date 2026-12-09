@@ -31,4 +31,31 @@ public sealed class ConversationsController(IMessagingService messaging) : Contr
 
         return Ok(await messaging.GetInboxAsync(userId, page, pageSize, cancellationToken));
     }
+
+    [HttpGet("{conversationId:guid}")]
+    [ProducesResponseType<ConversationDetailDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ConversationDetailDto>> Open(Guid conversationId, CancellationToken cancellationToken)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await messaging.OpenConversationAsync(userId, conversationId, cancellationToken);
+        return result.Status switch
+        {
+            OpenConversationStatus.Success => Ok(result.Conversation),
+            OpenConversationStatus.NotParticipant => Problem(
+                statusCode: StatusCodes.Status403Forbidden,
+                title: "Keine Teilnahme an dieser Konversation.",
+                detail: "Nur Käufer und Verkäufer können diese Konversation öffnen."),
+            _ => Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Konversation nicht gefunden.",
+                detail: $"Die Konversation {conversationId} existiert nicht."),
+        };
+    }
 }
