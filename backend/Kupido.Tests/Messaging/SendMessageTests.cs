@@ -97,7 +97,69 @@ public sealed class SendMessageTests(KupidoApiFactory factory) : IntegrationTest
         Assert.Empty(await GetConversationsAsync());
     }
 
+    // --- In bestehender Konversation antworten ---
+
+    [Fact, Trait("Req", "REQ-MSG-01")]
+    public async Task SendToConversation_SellerReplies_Returns201InSameConversation()
+    {
+        var seller = await Factory.CreateTestUserAsync("seller");
+        var listing = await CreateListingAsync(seller);
+        using var buyerClient = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("buyer"));
+        var first = await SendAsync(buyerClient, ListingMessagesUrl(listing.Id), "Ist das Rad noch da?");
+        using var sellerClient = Factory.CreateClientAsUser(seller);
+
+        using var response = await sellerClient.PostAsJsonAsync(
+            ConversationMessagesUrl(first.ConversationId), Body("Ja, noch verfügbar."));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var reply = await response.Content.ReadFromJsonAsync<MessageDto>();
+        Assert.NotNull(reply);
+        Assert.Equal(first.ConversationId, reply.ConversationId);
+        Assert.Equal(seller.Id, reply.SenderId);
+        var conversation = Assert.Single(await GetConversationsAsync());
+        Assert.Equal(2, conversation.Messages.Count);
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-01")]
+    public async Task SendToConversation_BuyerWritesAgain_Returns201InSameConversation()
+    {
+        var listing = await CreateListingAsync(await Factory.CreateTestUserAsync("seller"));
+        using var buyerClient = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("buyer"));
+        var first = await SendAsync(buyerClient, ListingMessagesUrl(listing.Id), "Hallo");
+
+        var again = await SendAsync(buyerClient, ConversationMessagesUrl(first.ConversationId), "Noch eine Frage");
+
+        Assert.Equal(first.ConversationId, again.ConversationId);
+        Assert.Equal(2, Assert.Single(await GetConversationsAsync()).Messages.Count);
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-01")]
+    public async Task SendToConversation_Outsider_Returns403AndStoresNothing()
+    {
+        var listing = await CreateListingAsync(await Factory.CreateTestUserAsync("seller"));
+        using var buyerClient = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("buyer"));
+        var first = await SendAsync(buyerClient, ListingMessagesUrl(listing.Id), "Hallo");
+        using var outsider = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("outsider"));
+
+        using var response = await outsider.PostAsJsonAsync(ConversationMessagesUrl(first.ConversationId), Body("Ich mische mit"));
+
+        await AssertProblemAsync(response, HttpStatusCode.Forbidden);
+        Assert.Single(Assert.Single(await GetConversationsAsync()).Messages);
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-01")]
+    public async Task SendToConversation_UnknownConversation_Returns404ProblemDetails()
+    {
+        using var client = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("buyer"));
+
+        using var response = await client.PostAsJsonAsync(ConversationMessagesUrl(Guid.NewGuid()), Body("Hallo"));
+
+        await AssertProblemAsync(response, HttpStatusCode.NotFound);
+    }
+
     // --- Hilfsmethoden ---
+
+    private static string ConversationMessagesUrl(Guid conversationId) => $"/api/conversations/{conversationId}/messages";
 
     private static string ListingMessagesUrl(Guid listingId) => $"/api/listings/{listingId}/messages";
 

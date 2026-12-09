@@ -11,8 +11,8 @@
 
 ## 3. Antworten in Konversation
 
-- [ ] 3.1 Integrationstests mit `[Trait("Req", "REQ-MSG-01")]`: Verkäufer antwortet → 201, Unbeteiligter → 403, unbekannte Konversation → 404; Tests schlagen zunächst fehl
-- [ ] 3.2 `POST /api/conversations/{conversationId}/messages` umsetzen; Tests aus 3.1 sind grün
+- [x] 3.1 Integrationstests mit `[Trait("Req", "REQ-MSG-01")]`: Verkäufer antwortet → 201, Unbeteiligter → 403, unbekannte Konversation → 404; Tests schlagen zunächst fehl
+- [x] 3.2 `POST /api/conversations/{conversationId}/messages` umsetzen; Tests aus 3.1 sind grün
 
 ## 4. Validierung und Login
 
