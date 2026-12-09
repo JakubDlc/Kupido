@@ -8,6 +8,7 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
 {
     public async Task<(IReadOnlyList<Listing> Items, int TotalCount)> SearchAsync(
         string? searchTerm,
+        string? category,
         int page,
         int pageSize,
         CancellationToken cancellationToken = default)
@@ -20,6 +21,13 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
             listings = listings.Where(listing =>
                 EF.Functions.ILike(listing.Title, pattern, "\\")
                 || EF.Functions.ILike(listing.Description, pattern, "\\"));
+        }
+
+        if (!string.IsNullOrWhiteSpace(category))
+        {
+            var exactCategory = EscapeLikePattern(category.Trim());
+            listings = listings.Where(listing =>
+                EF.Functions.ILike(listing.Category, exactCategory, "\\"));
         }
 
         var totalCount = await listings.CountAsync(cancellationToken);

@@ -6,6 +6,7 @@ public interface IListingRepository
 {
     Task<(IReadOnlyList<Listing> Items, int TotalCount)> SearchAsync(
         string? searchTerm,
+        string? category,
         int page,
         int pageSize,
         CancellationToken cancellationToken = default);
