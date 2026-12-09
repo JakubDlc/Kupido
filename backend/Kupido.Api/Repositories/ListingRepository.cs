@@ -13,6 +13,7 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
         string? condition,
         decimal? minPrice,
         decimal? maxPrice,
+        string sort,
         int page,
         int pageSize,
         CancellationToken cancellationToken = default)
@@ -60,9 +61,22 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
 
         var totalCount = await listings.CountAsync(cancellationToken);
         var skip = (int)Math.Min(((long)page - 1) * pageSize, int.MaxValue);
-        var items = await listings
-            .OrderByDescending(listing => listing.CreatedAt)
-            .ThenBy(listing => listing.Id)
+        var orderedListings = sort.ToLowerInvariant() switch
+        {
+            "newest" => listings
+                .OrderByDescending(listing => listing.CreatedAt)
+                .ThenBy(listing => listing.Id),
+            "price_asc" => listings
+                .OrderBy(listing => listing.Price)
+                .ThenByDescending(listing => listing.CreatedAt)
+                .ThenBy(listing => listing.Id),
+            "price_desc" => listings
+                .OrderByDescending(listing => listing.Price)
+                .ThenByDescending(listing => listing.CreatedAt)
+                .ThenBy(listing => listing.Id),
+            _ => throw new ArgumentOutOfRangeException(nameof(sort), sort, "Unsupported listing sort value.")
+        };
+        var items = await orderedListings
             .Skip(skip)
             .Take(pageSize)
             .ToListAsync(cancellationToken);

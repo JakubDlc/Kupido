@@ -16,6 +16,9 @@ public sealed class SearchListingsRequest
 
     public decimal? MaxPrice { get; init; }
 
+    [RegularExpression("^(?i:newest|price_asc|price_desc)$")]
+    public string Sort { get; init; } = "newest";
+
     [Range(1, int.MaxValue)]
     public int Page { get; init; } = 1;
 

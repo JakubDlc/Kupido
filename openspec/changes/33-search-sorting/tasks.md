@@ -2,12 +2,12 @@
 
 ## 1. Sortierverhalten testen
 
-- [ ] 1.1 PostgreSQL-Integrationstests mit `[Trait("Req", "REQ-SRCH-06")]` für Standard `newest`, beide Preisrichtungen, Gleichstände, ungültige Werte und Sortierung mit Filtern/Paging ergänzen; gezielter Testlauf muss Reihenfolge, Statuscode und Seiteninhalte prüfen.
+- [x] 1.1 PostgreSQL-Integrationstests mit `[Trait("Req", "REQ-SRCH-06")]` für Standard `newest`, beide Preisrichtungen, Gleichstände, ungültige Werte und Sortierung mit Filtern/Paging ergänzen; gezielter Testlauf muss Reihenfolge, Statuscode und Seiteninhalte prüfen.
 
 ## 2. Sortierung implementieren
 
-- [ ] 2.1 Optionalen Queryparameter `sort` mit den spezifizierten Tokens und HTTP-400-Validierung unbekannter Werte durch Request und Service führen; die Validierungstests aus 1.1 müssen bestehen.
-- [ ] 2.2 Sortierzweige im Repository nach Filterung und vor Paging anwenden und für Gleichstände deterministische Kriterien verwenden; die Sortier-Integrationstests aus 1.1 müssen bestehen.
+- [x] 2.1 Optionalen Queryparameter `sort` mit den spezifizierten Tokens und HTTP-400-Validierung unbekannter Werte durch Request und Service führen; die Validierungstests aus 1.1 müssen bestehen.
+- [x] 2.2 Sortierzweige im Repository nach Filterung und vor Paging anwenden und für Gleichstände deterministische Kriterien verwenden; die Sortier-Integrationstests aus 1.1 müssen bestehen.
 
 ## 3. Integration
 

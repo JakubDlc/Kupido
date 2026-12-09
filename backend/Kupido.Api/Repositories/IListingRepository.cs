@@ -11,6 +11,7 @@ public interface IListingRepository
         string? condition,
         decimal? minPrice,
         decimal? maxPrice,
+        string sort,
         int page,
         int pageSize,
         CancellationToken cancellationToken = default);
