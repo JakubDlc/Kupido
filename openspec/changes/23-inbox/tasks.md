@@ -17,4 +17,4 @@
 
 ## 4. Abschluss
 
-- [ ] 4.1 `docker compose up` startet, `dotnet build backend` und `dotnet test backend` sind grün, `dotnet test backend --filter "Req=REQ-MSG-02"` deckt jedes Scenario ab
+- [x] 4.1 `docker compose up` startet, `dotnet build backend` und `dotnet test backend` sind grün, `dotnet test backend --filter "Req=REQ-MSG-02"` deckt jedes Scenario ab
