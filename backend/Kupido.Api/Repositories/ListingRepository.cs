@@ -9,6 +9,8 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
     public async Task<(IReadOnlyList<Listing> Items, int TotalCount)> SearchAsync(
         string? searchTerm,
         string? category,
+        decimal? minPrice,
+        decimal? maxPrice,
         int page,
         int pageSize,
         CancellationToken cancellationToken = default)
@@ -28,6 +30,16 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
             var exactCategory = EscapeLikePattern(category.Trim());
             listings = listings.Where(listing =>
                 EF.Functions.ILike(listing.Category, exactCategory, "\\"));
+        }
+
+        if (minPrice.HasValue)
+        {
+            listings = listings.Where(listing => listing.Price >= minPrice.Value);
+        }
+
+        if (maxPrice.HasValue)
+        {
+            listings = listings.Where(listing => listing.Price <= maxPrice.Value);
         }
 
         var totalCount = await listings.CountAsync(cancellationToken);

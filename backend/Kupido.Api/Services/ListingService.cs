@@ -13,6 +13,8 @@ public sealed class ListingService(IListingRepository repository) : IListingServ
         var (items, totalCount) = await repository.SearchAsync(
             request.Q,
             request.Category,
+            request.MinPrice,
+            request.MaxPrice,
             request.Page,
             request.PageSize,
             cancellationToken);

@@ -8,6 +8,10 @@ public sealed class SearchListingsRequest
 
     public string? Category { get; init; }
 
+    public decimal? MinPrice { get; init; }
+
+    public decimal? MaxPrice { get; init; }
+
     [Range(1, int.MaxValue)]
     public int Page { get; init; } = 1;
 
