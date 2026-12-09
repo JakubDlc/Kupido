@@ -9,6 +9,7 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
     public async Task<(IReadOnlyList<Listing> Items, int TotalCount)> SearchAsync(
         string? searchTerm,
         string? category,
+        string? location,
         decimal? minPrice,
         decimal? maxPrice,
         int page,
@@ -30,6 +31,13 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
             var exactCategory = EscapeLikePattern(category.Trim());
             listings = listings.Where(listing =>
                 EF.Functions.ILike(listing.Category, exactCategory, "\\"));
+        }
+
+        if (!string.IsNullOrWhiteSpace(location))
+        {
+            var pattern = $"%{EscapeLikePattern(location.Trim())}%";
+            listings = listings.Where(listing =>
+                EF.Functions.ILike(listing.Location, pattern, "\\"));
         }
 
         if (minPrice.HasValue)

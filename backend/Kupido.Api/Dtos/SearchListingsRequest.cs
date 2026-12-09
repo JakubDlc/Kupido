@@ -8,6 +8,8 @@ public sealed class SearchListingsRequest
 
     public string? Category { get; init; }
 
+    public string? Location { get; init; }
+
     public decimal? MinPrice { get; init; }
 
     public decimal? MaxPrice { get; init; }
