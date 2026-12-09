@@ -6,8 +6,8 @@
 
 ## 2. Verkäufer kontaktieren
 
-- [ ] 2.1 Integrationstests mit `[Trait("Req", "REQ-MSG-01")]`: erste Nachricht → 201 und Konversation existiert, zweite Nachricht → gleiche Konversation, Käufer B → eigene Konversation, unbekanntes Inserat → 404, Verkäufer an eigenes Inserat → 400 ohne Konversation; Tests schlagen zunächst fehl
-- [ ] 2.2 `IConversationRepository`, `IMessagingService` und `POST /api/listings/{listingId}/messages` umsetzen; Tests aus 2.1 sind grün
+- [x] 2.1 Integrationstests mit `[Trait("Req", "REQ-MSG-01")]`: erste Nachricht → 201 und Konversation existiert, zweite Nachricht → gleiche Konversation, Käufer B → eigene Konversation, unbekanntes Inserat → 404, Verkäufer an eigenes Inserat → 400 ohne Konversation; Tests schlagen zunächst fehl
+- [x] 2.2 `IConversationRepository`, `IMessagingService` und `POST /api/listings/{listingId}/messages` umsetzen; Tests aus 2.1 sind grün
 
 ## 3. Antworten in Konversation
 
