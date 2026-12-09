@@ -1,0 +1,62 @@
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it, vi } from 'vitest';
+import { UiButton, UiCheckbox, UiDialog, UiField, UiImage, UiListingCard, UiPagination } from './ui';
+
+@Component({
+  imports: [UiButton, UiCheckbox, UiDialog, UiField, UiListingCard, UiPagination],
+  template: `
+    <button uiButton [busy]="true">Speichern</button>
+    <ui-field fieldId="title" label="Titel" error="Pflichtfeld" required>
+      <input id="title" required aria-invalid="true" aria-describedby="title-error">
+    </ui-field>
+    <label uiCheckbox><input type="checkbox">Abholen</label>
+    <ui-dialog title="Vorschau"><p>Details</p></ui-dialog>
+    <ui-listing-card title="Fahrrad" [price]="120" location="Graz" condition="Gebraucht" />
+    <ui-pagination [page]="2" [pageCount]="3" (pageChange)="select($event)" />
+  `,
+})
+class TestView {
+  select = vi.fn();
+}
+
+describe('Gemeinsame Komponenten', () => {
+  it('REQ-UI-01: shared controls expose native accessibility semantics', () => {
+    const view = TestBed.createComponent(TestView);
+    view.detectChanges();
+    const host: HTMLElement = view.nativeElement;
+    expect(host.querySelector<HTMLButtonElement>('button[aria-busy=true]')?.disabled).toBe(true);
+    expect(host.querySelector('label[for=title]')?.textContent).toContain('Titel');
+    expect(host.querySelector('#title-error')?.textContent).toContain('Pflichtfeld');
+    expect(host.querySelector('input[type=checkbox]')?.closest('label')?.textContent).toContain('Abholen');
+    expect(host.querySelector('dialog')?.getAttribute('aria-label')).toBe('Vorschau');
+    expect(host.querySelector('ui-listing-card')?.textContent).toContain('Graz');
+    host.querySelector<HTMLButtonElement>('button[aria-label="Nächste Seite"]')?.click();
+    expect(view.componentInstance.select).toHaveBeenCalledWith(3);
+  });
+
+  it('REQ-UI-01: image errors show a fallback and a replacement source can load', () => {
+    const view = TestBed.createComponent(UiImage);
+    view.componentRef.setInput('src', '/missing.jpg');
+    view.componentRef.setInput('alt', 'Seitenansicht');
+    view.detectChanges();
+    const host: HTMLElement = view.nativeElement;
+    const image = host.querySelector('img');
+    expect(image?.alt).toBe('Seitenansicht');
+    image?.dispatchEvent(new Event('error'));
+    view.detectChanges();
+    expect(host.querySelector('img')).toBeNull();
+    expect(host.textContent).toContain('Kein Foto verfügbar');
+    view.componentRef.setInput('src', '/new.jpg');
+    view.detectChanges();
+    expect(host.querySelector('img')?.getAttribute('src')).toBe('/new.jpg');
+  });
+
+  it('REQ-UI-01: hides pagination for empty results', () => {
+    const view = TestBed.createComponent(UiPagination);
+    view.componentRef.setInput('page', 1);
+    view.componentRef.setInput('pageCount', 0);
+    view.detectChanges();
+    expect(view.nativeElement.querySelector('nav')).toBeNull();
+  });
+});

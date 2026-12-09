@@ -47,6 +47,12 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
+              "fileReplacements": [
+                {
+                  "replace": "src/app/dev.routes.ts",
+                  "with": "src/app/dev.routes.development.ts"
+                }
+              ],
               "sourceMap": true
             }
           },
