@@ -20,6 +20,9 @@ public sealed class Listing
 
     public DateTimeOffset CreatedAt { get; set; }
 
+    /// <summary>Vom Besitzer als verkauft markiert (REQ-INS-03); das Inserat bleibt gespeichert.</summary>
+    public bool IsSold { get; set; }
+
     /// <summary>Benutzer, der das Inserat angelegt hat (REQ-INS-01).</summary>
     public Guid SellerId { get; set; }
 

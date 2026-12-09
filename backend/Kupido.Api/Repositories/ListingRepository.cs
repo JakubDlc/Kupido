@@ -15,6 +15,8 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
     public Task<Listing?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         context.Listings.FirstOrDefaultAsync(listing => listing.Id == id, cancellationToken);
 
+    public void Remove(Listing listing) => context.Listings.Remove(listing);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken = default)
         => context.SaveChangesAsync(cancellationToken);
 }
