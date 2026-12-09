@@ -7,7 +7,7 @@
 
 ## 2. Abschluss
 
-- [ ] 2.1 `dotnet build backend` und `dotnet test backend` grün; `docker compose up` (isoliert) wendet `AddMessageMaxLength` an und `scripts/smoke-compose.sh` ist grün.
+- [x] 2.1 `dotnet build backend` und `dotnet test backend` grün; `docker compose up` (isoliert) wendet `AddMessageMaxLength` an und `scripts/smoke-compose.sh` ist grün.
 
 ## Workflow follow-up
 
