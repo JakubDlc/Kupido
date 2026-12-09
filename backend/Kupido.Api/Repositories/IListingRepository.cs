@@ -8,6 +8,9 @@ public interface IListingRepository
 
     Task<Listing?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
+    /// <summary>Lädt ein Inserat samt Verkäufer für die öffentliche Detailansicht (REQ-INS-04).</summary>
+    Task<Listing?> GetByIdWithSellerAsync(Guid id, CancellationToken cancellationToken = default);
+
     Task<(IReadOnlyList<Listing> Items, int TotalCount)> GetBySellerIdAsync(
         Guid sellerId, int page, int pageSize, CancellationToken cancellationToken = default);
 

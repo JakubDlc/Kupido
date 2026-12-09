@@ -116,6 +116,27 @@ public sealed class ListingService(IListingRepository repository, IUserRepositor
         return new PagedResult<ListingDto>(items.Select(ToDto).ToList(), page, pageSize, total);
     }
 
+    public async Task<ListingDetailDto?> GetByIdAsync(Guid listingId, CancellationToken cancellationToken = default)
+    {
+        var listing = await repository.GetByIdWithSellerAsync(listingId, cancellationToken);
+        return listing is null ? null : ToDetailDto(listing);
+    }
+
+    private static ListingDetailDto ToDetailDto(Listing listing) =>
+        new(
+            listing.Id,
+            listing.Title,
+            listing.Description,
+            listing.Price,
+            listing.Category,
+            listing.Location,
+            listing.Condition,
+            listing.ImageUrls,
+            listing.CreatedAt,
+            listing.SellerId,
+            listing.Seller?.Name ?? string.Empty,
+            listing.IsSold);
+
     private static ListingDto ToDto(Listing listing) =>
         new(
             listing.Id,

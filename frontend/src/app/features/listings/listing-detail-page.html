@@ -1,0 +1,56 @@
+<main class="page-container">
+  @if (loading) {
+    <section class="surface">
+      <ui-spinner label="Lade Inserat …" />
+    </section>
+  }
+
+  @if (error) {
+    <section class="surface" role="alert">
+      <h1>Inserat nicht verfügbar</h1>
+      <ui-alert kind="error">{{ error }}</ui-alert>
+      <p><a routerLink="/">Zur Startseite</a></p>
+    </section>
+  }
+
+  @if (listing; as item) {
+    <article class="surface listing-detail">
+      <header>
+        <h1>{{ item.title }}</h1>
+        <p class="meta">{{ item.category }} · {{ item.location }} · {{ item.condition }}</p>
+        @if (item.isSold) {
+          <ui-badge>Verkauft</ui-badge>
+        }
+        <ui-price [value]="item.price" />
+      </header>
+
+      <div class="gallery" aria-label="Bilder des Inserats">
+        @for (image of item.imageUrls; track image; let i = $index) {
+          <ui-image [src]="image" [alt]="item.title + ' – Bild ' + (i + 1)" />
+        } @empty {
+          <ui-image [src]="null" [alt]="item.title" />
+        }
+      </div>
+
+      <section aria-labelledby="description-heading">
+        <h2 id="description-heading">Beschreibung</h2>
+        <p>{{ item.description }}</p>
+      </section>
+
+      <section aria-labelledby="facts-heading">
+        <h2 id="facts-heading">Angaben</h2>
+        <dl>
+          <div><dt>Kategorie</dt><dd>{{ item.category }}</dd></div>
+          <div><dt>Ort</dt><dd>{{ item.location }}</dd></div>
+          <div><dt>Zustand</dt><dd>{{ item.condition }}</dd></div>
+          <div><dt>Eingestellt am</dt><dd>{{ item.createdAt | date: 'dd.MM.yyyy' }}</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="seller-heading">
+        <h2 id="seller-heading">Verkäufer</h2>
+        <p>{{ item.sellerName || 'Unbekannter Verkäufer' }}</p>
+      </section>
+    </article>
+  }
+</main>
