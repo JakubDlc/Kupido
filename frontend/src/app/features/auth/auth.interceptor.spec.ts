@@ -20,7 +20,10 @@ describe('authInterceptor', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.unstubAllGlobals();
+  });
 
   it('REQ-NF-002: attaches the bearer token to protected API requests', () => {
     localStorage.setItem(authTokenKey, 'jwt-token');
@@ -30,6 +33,19 @@ describe('authInterceptor', () => {
     const request = http.expectOne('/api/listings');
     expect(request.request.headers.get('Authorization')).toBe('Bearer jwt-token');
     request.flush({});
+  });
+
+  it('REQ-NF-01: attaches the token to auth/me but not to a non-API URL', () => {
+    localStorage.setItem(authTokenKey, 'jwt-token');
+    client.get('/api/auth/me').subscribe();
+    const profile = http.expectOne('/api/auth/me');
+    expect(profile.request.headers.get('Authorization')).toBe('Bearer jwt-token');
+    profile.flush({});
+
+    client.get('https://elsewhere.test/api/auth/me').subscribe();
+    const external = http.expectOne('https://elsewhere.test/api/auth/me');
+    expect(external.request.headers.has('Authorization')).toBe(false);
+    external.flush({});
   });
 
   it('REQ-NF-002: does not attach a token to auth requests', () => {
