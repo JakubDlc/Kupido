@@ -31,6 +31,12 @@ public sealed class KupidoDbContext(DbContextOptions<KupidoDbContext> options) :
         listing.Property(entity => entity.Condition).IsRequired().HasMaxLength(50);
         listing.Property(entity => entity.ImageUrls).HasColumnType("jsonb");
         listing.Property(entity => entity.CreatedAt).IsRequired();
+        // Verkäufer ist Pflicht (REQ-INS-01); Restrict, damit Inserate nicht still mit dem Konto verschwinden.
+        listing.HasOne(entity => entity.Seller)
+            .WithMany()
+            .HasForeignKey(entity => entity.SellerId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Favorite>(favorite =>
         {

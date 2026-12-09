@@ -195,6 +195,8 @@ public sealed class FavoritesApiTests(KupidoApiFactory factory) : IntegrationTes
 
     private async Task<Listing> CreateListingAsync(string title = "Inserat")
     {
+        // Inserate brauchen einen Verkäufer (REQ-INS-01, #55).
+        var seller = await Factory.CreateTestUserAsync("seller");
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<KupidoDbContext>();
         var listing = new Listing
@@ -208,6 +210,7 @@ public sealed class FavoritesApiTests(KupidoApiFactory factory) : IntegrationTes
             Condition = "gebraucht",
             ImageUrls = ["https://example.com/bild.jpg"],
             CreatedAt = DateTimeOffset.UtcNow,
+            SellerId = seller.Id,
         };
         db.Listings.Add(listing);
         await db.SaveChangesAsync();
