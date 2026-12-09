@@ -1,0 +1,12 @@
+namespace Kupido.Api.Services;
+
+public interface IMessagingService
+{
+    /// <summary>Schreibt dem Verkäufer eines Inserats; legt die Konversation des Käufers bei Bedarf an.</summary>
+    Task<SendMessageResult> SendToListingAsync(
+        Guid senderId, Guid listingId, string content, CancellationToken cancellationToken = default);
+
+    /// <summary>Schreibt in eine bestehende Konversation; nur Käufer und Verkäufer dürfen das.</summary>
+    Task<SendMessageResult> SendToConversationAsync(
+        Guid senderId, Guid conversationId, string content, CancellationToken cancellationToken = default);
+}

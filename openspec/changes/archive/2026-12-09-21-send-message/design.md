@@ -2,7 +2,7 @@
 
 ## Context
 
-Auf `main` gibt es noch kein Backend. Benötigt werden die User-Entität/JWT aus #12 und die Listing-Entität mit Verkäufer (`SellerId` o. Ä.) aus dem Inserate-Modul. AP 6.1b (Posteingang, Lesestatus) baut auf diesem Datenmodell auf.
+Auf `main` gibt es `User`/JWT aus #12, den Test-User-Helper aus #13/#17 und `Listing.SellerId` (Guid, Pflicht, FK auf `Users`) aus #55. Der Verkäufer einer Konversation ist `Listing.SellerId`. AP 6.1b (Posteingang, Lesestatus) baut auf diesem Datenmodell auf.
 
 ## Goals / Non-Goals
 
@@ -44,7 +44,6 @@ Der Verkäufer an das eigene Inserat ist eine ungültige Anfrage (Validierung, A
 
 ## Risks / Trade-offs
 
-- [Listing-Entität ohne Verkäufer-Feld] → Umsetzung blockiert, bis das Inserate-Modul die Entität auf `main` hat.
 - [Keine Längenbegrenzung] → Spam/sehr lange Texte möglich; eine Obergrenze kann später als eigene Anforderung ergänzt werden.
 
 ## Open Questions

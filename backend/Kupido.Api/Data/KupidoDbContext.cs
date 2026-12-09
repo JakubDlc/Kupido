@@ -8,6 +8,8 @@ public sealed class KupidoDbContext(DbContextOptions<KupidoDbContext> options) :
     public DbSet<User> Users => Set<User>();
     public DbSet<Listing> Listings => Set<Listing>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+    public DbSet<Message> Messages => Set<Message>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -54,5 +56,45 @@ public sealed class KupidoDbContext(DbContextOptions<KupidoDbContext> options) :
                 .OnDelete(DeleteBehavior.Cascade);
             favorite.HasIndex(entity => new { entity.UserId, entity.CreatedAt });
         });
-    }
+
+        // Nachrichten (REQ-MSG-01). Restrict: Konversationen bleiben erhalten, bis Löschregeln
+        // für Inserate (REQ-INS-03) und Konten festgelegt sind.
+        modelBuilder.Entity<Conversation>(conversation =>
+        {
+            conversation.ToTable("Conversations");
+            conversation.HasKey(entity => entity.Id);
+            conversation.Property(entity => entity.CreatedAt).IsRequired();
+            conversation.HasIndex(entity => new { entity.ListingId, entity.BuyerId }).IsUnique();
+            conversation.HasIndex(entity => entity.SellerId);
+            conversation.HasOne(entity => entity.Listing)
+                .WithMany()
+                .HasForeignKey(entity => entity.ListingId)
+                .OnDelete(DeleteBehavior.Restrict);
+            conversation.HasOne(entity => entity.Buyer)
+                .WithMany()
+                .HasForeignKey(entity => entity.BuyerId)
+                .OnDelete(DeleteBehavior.Restrict);
+            conversation.HasOne(entity => entity.Seller)
+                .WithMany()
+                .HasForeignKey(entity => entity.SellerId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Message>(message =>
+        {
+            message.ToTable("Messages");
+            message.HasKey(entity => entity.Id);
+            message.Property(entity => entity.Content).IsRequired();
+            message.Property(entity => entity.SentAt).IsRequired();
+            message.HasIndex(entity => new { entity.ConversationId, entity.SentAt });
+            message.HasOne(entity => entity.Conversation)
+                .WithMany(conversation => conversation.Messages)
+                .HasForeignKey(entity => entity.ConversationId)
+                .OnDelete(DeleteBehavior.Cascade);
+            message.HasOne(entity => entity.Sender)
+                .WithMany()
+                .HasForeignKey(entity => entity.SenderId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+}
 }
