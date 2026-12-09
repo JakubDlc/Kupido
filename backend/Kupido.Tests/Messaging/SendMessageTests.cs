@@ -157,6 +157,64 @@ public sealed class SendMessageTests(KupidoApiFactory factory) : IntegrationTest
         await AssertProblemAsync(response, HttpStatusCode.NotFound);
     }
 
+    // --- Gültige Nachricht und Login ---
+
+    [Theory, Trait("Req", "REQ-MSG-01")]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public async Task SendToListing_EmptyContent_Returns400AndStoresNothing(string? content)
+    {
+        var listing = await CreateListingAsync(await Factory.CreateTestUserAsync("seller"));
+        using var client = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("buyer"));
+
+        using var response = await client.PostAsJsonAsync(ListingMessagesUrl(listing.Id), Body(content));
+
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest);
+        Assert.Empty(await GetConversationsAsync());
+    }
+
+    [Theory, Trait("Req", "REQ-MSG-01")]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task SendToConversation_EmptyContent_Returns400AndStoresNothing(string content)
+    {
+        var listing = await CreateListingAsync(await Factory.CreateTestUserAsync("seller"));
+        using var client = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("buyer"));
+        var first = await SendAsync(client, ListingMessagesUrl(listing.Id), "Hallo");
+
+        using var response = await client.PostAsJsonAsync(ConversationMessagesUrl(first.ConversationId), Body(content));
+
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest);
+        Assert.Single(Assert.Single(await GetConversationsAsync()).Messages);
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-01")]
+    public async Task SendToListing_WithoutLogin_Returns401AndStoresNothing()
+    {
+        var listing = await CreateListingAsync(await Factory.CreateTestUserAsync("seller"));
+        using var anonymous = Factory.CreateAnonymousClient();
+
+        using var response = await anonymous.PostAsJsonAsync(ListingMessagesUrl(listing.Id), Body("Hallo"));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Empty(await GetConversationsAsync());
+    }
+
+    [Fact, Trait("Req", "REQ-MSG-01")]
+    public async Task SendToConversation_WithoutLogin_Returns401AndStoresNothing()
+    {
+        var listing = await CreateListingAsync(await Factory.CreateTestUserAsync("seller"));
+        using var buyerClient = Factory.CreateClientAsUser(await Factory.CreateTestUserAsync("buyer"));
+        var first = await SendAsync(buyerClient, ListingMessagesUrl(listing.Id), "Hallo");
+        using var anonymous = Factory.CreateAnonymousClient();
+
+        using var response = await anonymous.PostAsJsonAsync(ConversationMessagesUrl(first.ConversationId), Body("Hallo"));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Single(Assert.Single(await GetConversationsAsync()).Messages);
+    }
+
     // --- Hilfsmethoden ---
 
     private static string ConversationMessagesUrl(Guid conversationId) => $"/api/conversations/{conversationId}/messages";

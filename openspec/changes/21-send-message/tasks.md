@@ -16,8 +16,8 @@
 
 ## 4. Validierung und Login
 
-- [ ] 4.1 Integrationstests mit `[Trait("Req", "REQ-MSG-01")]`: leere bzw. nur Leerzeichen → 400 ohne Speicherung, ohne Login → 401 auf beiden Endpunkten; Validierung umsetzen; Tests sind grün
-- [ ] 4.2 Unit-Tests für `MessagingService` (Selbstkontakt, Teilnehmer-Prüfung, Wiederverwendung der Konversation) mit `[Trait("Req", "REQ-MSG-01")]`; Service-Abdeckung ≥ 70 %
+- [x] 4.1 Integrationstests mit `[Trait("Req", "REQ-MSG-01")]`: leere bzw. nur Leerzeichen → 400 ohne Speicherung, ohne Login → 401 auf beiden Endpunkten; Validierung umsetzen; Tests sind grün
+- [x] 4.2 Unit-Tests für `MessagingService` (Selbstkontakt, Teilnehmer-Prüfung, Wiederverwendung der Konversation) mit `[Trait("Req", "REQ-MSG-01")]`; Service-Abdeckung ≥ 70 %
 
 ## 5. Abschluss
 
