@@ -14,6 +14,7 @@ public sealed class ListingService(IListingRepository repository) : IListingServ
             request.Q,
             request.Category,
             request.Location,
+            request.Condition,
             request.MinPrice,
             request.MaxPrice,
             request.Page,

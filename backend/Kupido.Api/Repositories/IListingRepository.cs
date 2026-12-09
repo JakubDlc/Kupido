@@ -8,6 +8,7 @@ public interface IListingRepository
         string? searchTerm,
         string? category,
         string? location,
+        string? condition,
         decimal? minPrice,
         decimal? maxPrice,
         int page,

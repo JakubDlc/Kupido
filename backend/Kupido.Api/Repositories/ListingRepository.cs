@@ -10,6 +10,7 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
         string? searchTerm,
         string? category,
         string? location,
+        string? condition,
         decimal? minPrice,
         decimal? maxPrice,
         int page,
@@ -38,6 +39,13 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
             var pattern = $"%{EscapeLikePattern(location.Trim())}%";
             listings = listings.Where(listing =>
                 EF.Functions.ILike(listing.Location, pattern, "\\"));
+        }
+
+        if (!string.IsNullOrWhiteSpace(condition))
+        {
+            var exactCondition = EscapeLikePattern(condition.Trim());
+            listings = listings.Where(listing =>
+                EF.Functions.ILike(listing.Condition, exactCondition, "\\"));
         }
 
         if (minPrice.HasValue)
