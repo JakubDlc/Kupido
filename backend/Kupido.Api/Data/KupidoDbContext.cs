@@ -92,6 +92,8 @@ public sealed class KupidoDbContext(DbContextOptions<KupidoDbContext> options) :
             message.Property(entity => entity.Content).IsRequired().HasMaxLength(Message.MaxContentLength);
             message.Property(entity => entity.SentAt).IsRequired();
             message.HasIndex(entity => new { entity.ConversationId, entity.SentAt });
+            // Ungelesene Nachrichten des Gegenübers finden (REQ-MSG-02).
+            message.HasIndex(entity => new { entity.ConversationId, entity.SenderId, entity.ReadAt });
             message.HasOne(entity => entity.Conversation)
                 .WithMany(conversation => conversation.Messages)
                 .HasForeignKey(entity => entity.ConversationId)
