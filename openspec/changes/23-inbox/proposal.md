@@ -16,15 +16,15 @@ Betroffene REQ-IDs: REQ-MSG-02 (neu).
 ## Capabilities
 
 ### New Capabilities
-- `messaging`: Ergänzt um Posteingang und Lesestatus. Die Capability wird in #21 eingeführt; wird #21 zuerst archiviert, ist diese Delta-Spec eine Ergänzung der bestehenden Capability.
 
 ### Modified Capabilities
+- `messaging`: Ergänzt um Posteingang und Lesestatus (neue Requirements REQ-MSG-02). Die Capability liegt seit #21 (PR #59) in `openspec/specs/messaging/`.
 
 ## Impact
 
 - Erweiterung der Entität `Message` um `ReadAt`, Migration `AddMessageReadAt`.
 - Neue Endpunkte `GET /api/conversations` und `GET /api/conversations/{conversationId}`.
-- Abhängigkeiten: Datenmodell und Endpunkte aus #21, Authentifizierung (#12), Testinfrastruktur (#13).
+- Abhängigkeiten: Datenmodell und Endpunkte aus #21 (PR #59) und #61 (PR #62), Benutzername `User.Name` aus #48, Authentifizierung (#12), Testinfrastruktur (#13).
 
 ## Außerhalb des Scopes
 

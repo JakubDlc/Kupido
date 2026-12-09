@@ -2,7 +2,7 @@
 
 ## Context
 
-Baut auf #21 auf: `Conversation { Id, ListingId, BuyerId, SellerId, CreatedAt }` und `Message { Id, ConversationId, SenderId, Content, SentAt }`. Auf `main` gibt es noch kein Backend.
+Baut auf #21 (PR #59) auf: `Conversation { Id, ListingId, BuyerId, SellerId, CreatedAt }` und `Message { Id, ConversationId, SenderId, Content (max. 2000, #61), SentAt }`, `MessageDto { Id, ConversationId, SenderId, Content, SentAt }`, `MessagesController` mit `POST /api/conversations/{conversationId}/messages` (`Location: /api/conversations/{id}`), `IMessagingService` und `IConversationRepository`. `User` hat seit #48 ein Feld `Name` (Standard: leer, gesetzt über das Profil).
 
 ## Goals / Non-Goals
 
@@ -21,6 +21,9 @@ Baut auf #21 auf: `Conversation { Id, ListingId, BuyerId, SellerId, CreatedAt }`
 | `GET` | `/api/conversations/{conversationId}` | 200 `ConversationDetailDto` | 401, 403, 404 |
 
 - `ConversationSummaryDto { Id, ListingId, ListingTitle, OtherParticipant { Id, DisplayName }, LastMessagePreview, LastMessageAt, HasUnread }`
+- `DisplayName` ist `User.Name` des Gegenübers; ist der Name leer (Profil noch nicht ausgefüllt), ist `DisplayName` `null`. Die E-Mail wird bewusst nicht als Ersatz ausgegeben.
+- `LastMessagePreview` sind die ersten 100 Zeichen der letzten Nachricht.
+- Paging wie bei den Favoriten: `page ≥ 1`, `1 ≤ pageSize ≤ 100`, sonst 400.
 - `ConversationDetailDto { Id, ListingId, ListingTitle, OtherParticipant, Messages: MessageDto[] }`, Nachrichten aufsteigend nach `SentAt`.
 - `GET` mit Seiteneffekt (Lesestatus) ist bewusst gewählt: „Konversation öffnen markiert als gelesen“ ist genau die fachliche Vorgabe; ein separates `POST .../read` würde den Client zu zwei Aufrufen zwingen.
 
@@ -35,14 +38,13 @@ Baut auf #21 auf: `Conversation { Id, ListingId, BuyerId, SellerId, CreatedAt }`
 404 vor 403: zuerst Existenz, dann Teilnahme. Damit ist dokumentiert, dass Ids existierender fremder Konversationen erkennbar sind – im Schulprojekt akzeptiert und so in AGENTS.md vorgesehen (403 für fremde Ressource).
 
 ### Schichten
-`ConversationsController` → `IMessagingService` (aus #21, erweitert) → `IConversationRepository`.
+Neuer `ConversationsController` für die beiden `GET`-Routen → `IMessagingService` (aus #21, erweitert) → `IConversationRepository` (aus #21, erweitert). Der Senden-Endpunkt bleibt im `MessagesController`.
 
 ## API / Datenbank / Compose
 
-- Endpunkte siehe Tabelle; Spalte `Message.ReadAt`, Index `(ConversationId, SenderId, ReadAt)`, Migration `AddMessageReadAt`.
+- Endpunkte siehe Tabelle; Spalte `Message.ReadAt` (`DateTimeOffset?`, wie `SentAt`), Index `(ConversationId, SenderId, ReadAt)`, Migration `AddMessageReadAt`.
 - Keine Änderung an `docker-compose.yml`.
 
 ## Risks / Trade-offs
 
-- [#21 noch nicht gemerged] → Umsetzung erst nach Merge von #21; Branch dann auf `main` rebasen.
-- [Teilnehmername hängt vom User-Modell aus #12 ab] → `DisplayName` aus dem dort definierten Feld; Fallback Benutzername.
+- [Name nicht gesetzt] → `DisplayName` ist `null`; die Oberfläche (AP 6.1c) zeigt dann einen Platzhalter.
