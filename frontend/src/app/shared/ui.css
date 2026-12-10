@@ -17,8 +17,9 @@
 .ui-button[data-variant='secondary'] { background: var(--color-secondary); color: var(--color-text); }
 .ui-button[data-variant='outline'] { color: var(--color-primary); background: transparent; border-color: var(--color-muted); }
 .ui-button[data-variant='danger'] { background: var(--color-error); }
-.ui-button:not(:disabled):hover { filter: brightness(.9); }
+.ui-button:not(:disabled, [aria-busy='true']):hover { filter: brightness(.9); }
 .ui-button:disabled { opacity: .58; cursor: default; }
+.ui-button[aria-busy='true'] { opacity: .58; cursor: progress; }
 .ui-button[aria-busy='true']::before, .ui-spinner-icon {
   content: '';
   width: 1rem;
