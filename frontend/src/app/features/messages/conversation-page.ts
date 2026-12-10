@@ -15,18 +15,18 @@ import { participantName } from './participant';
   selector: 'app-conversation-page',
   imports: [DatePipe, MessageComposer, RouterLink, UiAlert, UiSpinner],
   template: `
-    <main class="page-container">
+    <div class="secondary-page">
       <p><a routerLink="/messages">← Alle Nachrichten</a></p>
 
       @if (loading()) {
-        <section class="surface"><ui-spinner label="Lade Konversation …" /></section>
+        <section class="surface-panel"><ui-spinner label="Lade Konversation …" /></section>
       } @else if (error()) {
-        <section class="surface">
+        <section class="surface-panel">
           <h1>Konversation</h1>
           <ui-alert kind="error">{{ error() }}</ui-alert>
         </section>
       } @else if (conversation(); as current) {
-        <section class="surface conversation" aria-labelledby="conversation-heading">
+        <section class="surface-panel conversation" aria-labelledby="conversation-heading">
           <header>
             <h1 id="conversation-heading">{{ current.listingTitle }}</h1>
             <p class="meta">
@@ -49,7 +49,7 @@ import { participantName } from './participant';
             [(text)]="replyText" [busy]="sending()" [error]="sendError()" (send)="reply($event)" />
         </section>
       }
-    </main>
+    </div>
   `,
   styles: `
     .conversation {

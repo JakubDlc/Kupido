@@ -51,6 +51,12 @@ describe('ListingCreatePage', () => {
     fixture.detectChanges();
   }
 
+  it('REQ-UI-01: organizes the form into sections', () => {
+    setup();
+    expect(fixture.nativeElement.querySelector('.form-section #basic-heading')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('fieldset.images')).not.toBeNull();
+  });
+
   it('REQ-INS-01: sends the form values and opens the new listing', () => {
     setup();
     component.form.patchValue(validValues);

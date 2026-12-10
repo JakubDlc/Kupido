@@ -27,7 +27,7 @@
 .brand-mark {
   background: var(--color-primary);
   border-radius: var(--radius-md);
-  color: var(--color-surface);
+  color: white;
   display: grid;
   font-size: var(--font-md);
   height: 2rem;
@@ -85,7 +85,7 @@
 .navigation .nav-action:hover,
 .navigation .current {
   background: var(--color-secondary);
-  color: var(--color-primary);
+  color: var(--color-accent);
 }
 
 @media (min-width: 60rem) {
@@ -107,4 +107,25 @@
   .header .create {
     padding-inline: var(--space-3);
   }
+}
+
+.theme-picker { display: flex; align-items: center; gap: .5rem; grid-column: 1 / -1; font-size: var(--font-sm); color: var(--color-muted); }
+.theme-picker select { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: .5rem; min-height: 2.75rem; }
+.header .create { order: 2; white-space: nowrap; }
+@media (max-width: 59.99rem) {
+  .header .create { order: 0; }
+  .theme-picker { grid-row: 2; }
+}
+@media (min-width: 70rem) {
+  .header-content { gap: var(--space-3); }
+  .theme-picker { order: 1; }
+  .theme-label { display: none; }
+}
+@media (min-width: 60rem) and (max-width: 69.99rem) {
+  .header-content { flex-wrap: wrap; }
+  .navigation { order: 3; flex-basis: 100%; justify-content: center; }
+}
+@media (max-width: 380px) {
+ .header .create { font-size: .75rem; }
+ .brand { font-size: 1.15rem; }
 }

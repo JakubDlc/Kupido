@@ -9,8 +9,8 @@ import { FavoritesService } from './favorites.service';
   selector: 'app-favorites-page',
   imports: [RouterLink, UiAlert, UiButton, UiEmpty, UiImage, UiPagination, UiPrice, UiSpinner],
   template: `
-    <main class="page-container">
-      <section class="surface" aria-labelledby="favorites-heading">
+    <div class="secondary-page">
+      <section class="surface-panel" aria-labelledby="favorites-heading">
         <h1 id="favorites-heading">Merkliste</h1>
 
         @if (loading()) {
@@ -43,7 +43,7 @@ import { FavoritesService } from './favorites.service';
           }
         }
       </section>
-    </main>
+    </div>
   `,
   styles: `
     .favorites {
@@ -59,8 +59,13 @@ import { FavoritesService } from './favorites.service';
       border-bottom: 1px solid var(--color-border);
       display: grid;
       gap: var(--space-3, 1rem);
-      grid-template-columns: 6rem 1fr auto;
+      grid-template-columns: 6rem minmax(0, 1fr) auto;
       padding-block: var(--space-2, 0.5rem);
+    }
+
+    @media (max-width: 480px) {
+      li { grid-template-columns: 4rem minmax(0, 1fr); }
+      li button { grid-column: 2; justify-self: start; }
     }
 
     .info {

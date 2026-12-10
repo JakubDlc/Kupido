@@ -1,23 +1,34 @@
-<main class="page-container">
-  <h1>Inserat</h1>
+<div class="detail-page">
+  <a class="back-link" routerLink="/">← Zurück zu den Inseraten</a>
+
+  @if (!listing()) { <h1>Inserat</h1> }
 
   @if (loading()) {
-    <section class="surface">
+    <section class="surface-panel">
       <ui-spinner label="Lade Inserat …" />
     </section>
   }
 
   @if (error()) {
-    <section class="surface" role="alert">
+    <section class="surface-panel" role="alert">
       <ui-alert kind="error">{{ error() }}</ui-alert>
       <p><a routerLink="/">Zur Startseite</a></p>
     </section>
   }
 
   @if (listing(); as item) {
-    <article class="surface listing-detail">
-      <header>
-        <h2>{{ item.title }}</h2>
+    <article class="listing-detail">
+      <div class="gallery" aria-label="Bilder des Inserats">
+        @for (image of item.imageUrls; track image; let i = $index) {
+          <ui-image [src]="image" [alt]="item.title + ' – Bild ' + (i + 1)" />
+        } @empty {
+          <ui-image [src]="null" [alt]="item.title" />
+        }
+      </div>
+
+      <div class="detail-info">
+      <header class="surface-panel summary">
+        <h1>{{ item.title }}</h1>
         <p class="meta">{{ item.category }} · {{ item.location }} · {{ item.condition }}</p>
         @if (item.isSold) {
           <ui-badge>Verkauft</ui-badge>
@@ -28,20 +39,12 @@
         </div>
       </header>
 
-      <div class="gallery" aria-label="Bilder des Inserats">
-        @for (image of item.imageUrls; track image; let i = $index) {
-          <ui-image [src]="image" [alt]="item.title + ' – Bild ' + (i + 1)" />
-        } @empty {
-          <ui-image [src]="null" [alt]="item.title" />
-        }
-      </div>
-
-      <section aria-labelledby="description-heading">
+      <section class="surface-panel description" aria-labelledby="description-heading">
         <h2 id="description-heading">Beschreibung</h2>
         <p>{{ item.description }}</p>
       </section>
 
-      <section aria-labelledby="facts-heading">
+      <section class="surface-panel" aria-labelledby="facts-heading">
         <h2 id="facts-heading">Angaben</h2>
         <dl>
           <div><dt>Kategorie</dt><dd>{{ item.category }}</dd></div>
@@ -51,12 +54,12 @@
         </dl>
       </section>
 
-      <section aria-labelledby="seller-heading">
+      <section class="surface-panel" aria-labelledby="seller-heading">
         <h2 id="seller-heading">Verkäufer</h2>
         <p>{{ item.sellerName || 'Unbekannter Verkäufer' }}</p>
       </section>
-
       <app-contact-seller-form [listingId]="item.id" [sellerId]="item.sellerId" />
+      </div>
     </article>
   }
-</main>
+</div>

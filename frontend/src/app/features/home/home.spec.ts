@@ -65,6 +65,14 @@ describe('Home', () => {
     expect(fixture.nativeElement.textContent).toContain('Seite 1 von 2');
   });
 
+  it('REQ-UI-01: separates search, filters and listing results', () => {
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.search-bar input[type=search]')).not.toBeNull();
+    expect(root.querySelector('aside.filter-panel')).not.toBeNull();
+    expect(root.querySelector('.results .listing-grid')).not.toBeNull();
+  });
+
   it('REQ-SRCH-09: applies combined filters and resets to page one', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance as any;

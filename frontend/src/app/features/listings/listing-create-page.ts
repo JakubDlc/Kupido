@@ -59,7 +59,7 @@ function notBlank(control: AbstractControl): ValidationErrors | null {
     .grid {
       display: grid;
       gap: var(--space-4, 1rem);
-      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     }
 
     .images {
@@ -94,6 +94,14 @@ function notBlank(control: AbstractControl): ValidationErrors | null {
       gap: var(--space-4, 1rem);
     }
 
+    .create-page { max-width: 52rem; margin-inline: auto; }
+    .create-panel > header h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); letter-spacing: -.035em; }
+    .eyebrow { font-size: .75rem; color: var(--color-accent); font-weight: 700; letter-spacing: .08em; }
+    .form-section { display: grid; gap: var(--space-4); padding: clamp(1rem, 4vw, 2rem); }
+    .form-section h2 { margin: 0; font-size: 1.15rem; }
+    .images { background: var(--color-surface); border-radius: var(--radius-lg); min-width: 0; }
+    .actions { padding: 1rem; justify-content: space-between; }
+    @media (max-width: 480px) { .image-row { grid-template-columns: 1fr; } .actions { align-items: stretch; flex-direction: column; } }
     .cancel {
       color: var(--color-muted);
     }

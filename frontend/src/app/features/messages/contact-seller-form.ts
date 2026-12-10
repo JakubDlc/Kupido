@@ -11,7 +11,7 @@ import { MessagesService } from './messages.service';
   imports: [MessageComposer, RouterLink],
   template: `
     @if (!auth.signedIn()) {
-      <section class="contact" aria-labelledby="contact-heading">
+      <section class="contact surface-panel" aria-labelledby="contact-heading">
         <h2 id="contact-heading">Verkäufer kontaktieren</h2>
         <p>
           <a routerLink="/login" [queryParams]="{ returnUrl: returnUrl() }">Melde dich an</a>,
@@ -19,12 +19,18 @@ import { MessagesService } from './messages.service';
         </p>
       </section>
     } @else if (!ownListing()) {
-      <section class="contact" aria-labelledby="contact-heading">
+      <section class="contact surface-panel" aria-labelledby="contact-heading">
         <h2 id="contact-heading">Verkäufer kontaktieren</h2>
         <app-message-composer label="Deine Nachricht an den Verkäufer" submitLabel="Nachricht senden"
           [(text)]="text" [busy]="sending()" [error]="error()" (send)="send($event)" />
       </section>
     }
+  `,
+  styles: `
+    :host:empty { display: none; }
+    .contact { padding: 1.5rem; }
+    h2 { font-size: 1.15rem; margin: 0 0 1rem; }
+    p { margin: 0; }
   `,
 })
 export class ContactSellerForm {

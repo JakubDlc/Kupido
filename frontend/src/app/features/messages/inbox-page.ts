@@ -11,8 +11,8 @@ import { participantName } from './participant';
   selector: 'app-inbox-page',
   imports: [DatePipe, RouterLink, UiAlert, UiBadge, UiButton, UiEmpty, UiSpinner],
   template: `
-    <main class="page-container">
-      <section class="surface" aria-labelledby="inbox-heading">
+    <div class="secondary-page">
+      <section class="surface-panel" aria-labelledby="inbox-heading">
         <h1 id="inbox-heading">Nachrichten</h1>
 
         @if (loading() && items().length === 0) {
@@ -52,7 +52,7 @@ import { participantName } from './participant';
           }
         }
       </section>
-    </main>
+    </div>
   `,
   styles: `
     .conversations {
