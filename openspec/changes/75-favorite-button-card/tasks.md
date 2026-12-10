@@ -12,8 +12,8 @@
 
 ## 3. Abschluss
 
-- [ ] 3.1 Im Browser prüfen: Tab erreicht Titel-Link und Merken-Button einzeln, Enter auf dem Titel öffnet die Detailseite, Leertaste/Enter auf dem Button merkt ohne Navigation
-- [ ] 3.2 `docker compose up` startet; `cd frontend && npm test -- --watch=false` und `dotnet test backend` sind grün
+- [x] 3.1 Im Browser prüfen: Tab erreicht Titel-Link und Merken-Button einzeln, Enter auf dem Titel öffnet die Detailseite, Leertaste/Enter auf dem Button merkt ohne Navigation
+- [x] 3.2 `docker compose up` startet; `cd frontend && npm test -- --watch=false` und `dotnet test backend` sind grün
 
 ## Workflow follow-up
 
