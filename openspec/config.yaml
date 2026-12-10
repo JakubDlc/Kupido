@@ -24,7 +24,7 @@ context: |
   API-Routen, Commit-Messages und Branch-Namen auf Englisch.
 
   Anforderungs-IDs:
-  - Format REQ-<MODUL>-<Nr>, Nr dreistellig mit führenden Nullen, z. B. REQ-AUTH-001.
+  - Format REQ-<MODUL>-<NN>, Nummer zweistellig mit führender Null, z. B. REQ-AUTH-01.
   - Modulkürzel: AUTH (Registrierung, Login, Session), USER (Profil, Konto),
     LISTING (Anzeigen erstellen/bearbeiten/löschen, Bilder, Kategorien),
     SEARCH (Suche, Filter, Sortierung), CONTACT (Kontakt/Nachrichten an Verkäufer),
@@ -34,8 +34,8 @@ context: |
 
   Rückverfolgbarkeit: Jede Anforderung muss durch mindestens einen automatisierten Test
   abgedeckt sein. Backend-Tests (xUnit) tragen die ID als Trait, z. B.
-  [Trait("Req", "REQ-AUTH-001")]; ein Test darf mehrere Traits haben.
-  Angular-Tests nennen die ID im Titel von describe/it, z. B. it('REQ-SEARCH-002: ...').
+  [Trait("Req", "REQ-AUTH-01")]; ein Test darf mehrere Traits haben.
+  Angular-Tests nennen die ID im Titel von describe/it, z. B. it('REQ-SRCH-01: ...').
 
   Git-Workflow: ein Issue = ein Branch = ein PR = eine OpenSpec-Change.
   Der Change-Name entspricht dem Branch-Namen ohne Präfix (kebab-case). PRs gehen gegen main,
@@ -48,7 +48,7 @@ rules:
     - Explizit angeben, was außerhalb des Scopes liegt
   specs:
     - 'Jede Anforderung beginnt mit ihrer ID im Namen, z. B. "### Requirement:
-      REQ-LISTING-003 Anzeige bearbeiten"'
+      REQ-INS-01 Inserat erstellen"'
     - 'Jede Anforderung hat mindestens ein "#### Scenario:" im WHEN/THEN-Format'
     - Bei MODIFIED/REMOVED die bestehende ID unverändert übernehmen
   design:
