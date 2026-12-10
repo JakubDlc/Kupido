@@ -5,7 +5,7 @@ Eingeloggte Benutzer merken sich Inserate in einer persönlichen Merkliste, um s
 ## ADDED Requirements
 
 ### Requirement: REQ-FAV-01 Merken-Button
-Die Inserat-Karte und die Inserat-Detailseite SHALL einen Merken-Button zeigen, der für eingeloggte Benutzer anzeigt, ob das Inserat gemerkt ist, und beim Klick zwischen gemerkt und nicht gemerkt umschaltet.
+Die Inserat-Detailseite SHALL einen Merken-Button zeigen, der für eingeloggte Benutzer anzeigt, ob das Inserat gemerkt ist, und beim Klick zwischen gemerkt und nicht gemerkt umschaltet.
 
 #### Scenario: Inserat merken
 - **GIVEN** ein eingeloggter Benutzer sieht ein nicht gemerktes Inserat

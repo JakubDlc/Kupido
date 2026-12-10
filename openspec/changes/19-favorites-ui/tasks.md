@@ -9,7 +9,7 @@
 
 - [ ] 2.1 Tests `it('REQ-FAV-01: ...')` für den Button: Umschalten in beide Richtungen, Weiterleitung zu `/login` ohne Login, Fehlermeldung und alter Zustand bei API-Fehler; Tests schlagen zunächst fehl
 - [ ] 2.2 `FavoriteButton` umsetzen; Tests aus 2.1 sind grün
-- [ ] 2.3 Button in Inserat-Karte und Detailseite einbinden (mit dem Inserate-Team abgestimmt); vorhandene Tests dieser Komponenten bleiben grün
+- [ ] 2.3 Button in die Detailseite (`features/listings/listing-detail-page`) einbinden; vorhandene Tests der Detailseite bleiben grün. Die Inserat-Karte der Startseite folgt in #75 (nicht Teil dieses Change)
 
 ## 3. Seite Merkliste
 
