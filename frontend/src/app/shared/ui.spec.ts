@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { UiButton, UiCheckbox, UiDialog, UiField, UiImage, UiListingCard, UiPagination } from './ui';
 
@@ -33,6 +34,28 @@ describe('Gemeinsame Komponenten', () => {
     expect(host.querySelector('ui-listing-card')?.textContent).toContain('Graz');
     host.querySelector<HTMLButtonElement>('button[aria-label="Nächste Seite"]')?.click();
     expect(view.componentInstance.select).toHaveBeenCalledWith(3);
+  });
+
+  it('REQ-UI-01: listing card renders its title as plain text without a link', () => {
+    const view = TestBed.createComponent(TestView);
+    view.detectChanges();
+    const card: HTMLElement = view.nativeElement.querySelector('ui-listing-card');
+    expect(card.querySelector('h2')?.textContent?.trim()).toBe('Fahrrad');
+    expect(card.querySelector('a')).toBeNull();
+  });
+
+  it('REQ-FAV-01: listing card with a link renders the title as a link to that target', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const view = TestBed.createComponent(UiListingCard);
+    view.componentRef.setInput('title', 'Fahrrad');
+    view.componentRef.setInput('price', 120);
+    view.componentRef.setInput('location', 'Graz');
+    view.componentRef.setInput('condition', 'Gebraucht');
+    view.componentRef.setInput('link', ['/listings', '42']);
+    view.detectChanges();
+    const link = view.nativeElement.querySelector('h2 a') as HTMLAnchorElement | null;
+    expect(link?.textContent?.trim()).toBe('Fahrrad');
+    expect(link?.getAttribute('href')).toBe('/listings/42');
   });
 
   it('REQ-UI-01: image errors show a fallback and a replacement source can load', () => {

@@ -34,6 +34,9 @@
           <ui-badge>Verkauft</ui-badge>
         }
         <ui-price [value]="item.price" />
+        <div class="actions">
+          <app-favorite-button [listingId]="item.id" />
+        </div>
       </header>
 
       <section class="surface-panel description" aria-labelledby="description-heading">
@@ -55,6 +58,7 @@
         <h2 id="seller-heading">Verkäufer</h2>
         <p>{{ item.sellerName || 'Unbekannter Verkäufer' }}</p>
       </section>
+      <app-contact-seller-form [listingId]="item.id" [sellerId]="item.sellerId" />
       </div>
     </article>
   }

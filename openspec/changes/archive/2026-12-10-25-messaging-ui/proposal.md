@@ -6,8 +6,8 @@ Issue #25 (AP 6.1c). Die Nachrichten-API aus AP 6.1a (#21) und AP 6.1b (#23) ist
 
 ## What Changes
 
-- Kontaktformular auf der Inserat-Detailseite, mit dem ein eingeloggter Benutzer dem Verkäufer schreibt.
-- Seite „Nachrichten“ (Posteingang) unter `/messages`: eigene Konversationen nach letzter Nachricht sortiert, ungelesene hervorgehoben.
+- Kontaktformular auf der Inserat-Detailseite, mit dem ein eingeloggter Benutzer dem Verkäufer schreibt; Zeichenzähler bis 2000 Zeichen (Grenze der API).
+- Seite „Nachrichten“ (Posteingang) unter `/messages`: eigene Konversationen nach letzter Nachricht sortiert, ungelesene hervorgehoben, „Mehr laden“ für weitere Seiten.
 - Konversationsansicht unter `/messages/:id`: Nachrichten chronologisch, eigene und fremde unterscheidbar, Antwortfeld.
 - Fehler der API werden als verständliche Meldung angezeigt (REQ-UI-02).
 
@@ -16,16 +16,16 @@ Betroffene REQ-IDs: REQ-MSG-01, REQ-MSG-02 (Oberfläche zu den Anforderungen aus
 ## Capabilities
 
 ### New Capabilities
-- `messaging`: Ergänzt um die Oberfläche für Nachrichten. Die Capability wird in #21 eingeführt; wird #21 zuerst archiviert, ist diese Delta-Spec eine Ergänzung der bestehenden Capability.
 
 ### Modified Capabilities
+- `messaging`: Neue Anforderungen für die Oberfläche (Kontaktformular, Posteingang-Seite, Konversationsansicht). Die Capability ist seit #21/#23 auf `main`; die bestehenden API-Anforderungen bleiben unverändert.
 
 ## Impact
 
 - Neuer Feature-Ordner `frontend/src/app/features/messages/` (Service, Kontaktformular, Posteingang, Konversation).
 - Ersetzt die Platzhalter der Routen `messages` und `messages/:id` aus #3.
-- **Eingriff in fremdes Feature (hiermit im Issue freigegeben):** Das Kontaktformular wird in die Inserat-Detailseite des Inserate-Moduls eingebunden. Abstimmung mit dem Inserate-Team nötig.
-- Abhängigkeiten: #21, #23, Angular-Gerüst #3, REST-Client/Fehlerbehandlung #5, Login-Zustand aus #12, Inserat-Detailseite des Inserate-Moduls.
+- **Eingriff in fremdes Feature (hiermit im Issue freigegeben):** Das Kontaktformular wird in die Inserat-Detailseite (#41) eingebunden; Review durch @WojciechMajch.
+- Abhängigkeiten: #21, #23, #61 (Maximallänge 2000 Zeichen), Angular-Gerüst #3, REST-Client/Fehlerbehandlung #5, Design-System #4, Login-Zustand und `authGuard` aus #12, Inserat-Detailseite #41.
 
 ## Annahmen (bitte im Spec-Review bestätigen)
 

@@ -9,6 +9,7 @@ import {
   UiPagination,
   UiSpinner,
 } from '../../shared/ui';
+import { FavoriteButton } from '../favorites/favorite-button';
 import {
   ListingSearchItem,
   ListingSearchParams,
@@ -17,7 +18,7 @@ import {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, UiAlert, UiEmpty, UiListingCard, UiPagination, UiSpinner],
+  imports: [CommonModule, FavoriteButton, FormsModule, RouterLink, UiAlert, UiEmpty, UiListingCard, UiPagination, UiSpinner],
   template: `
     <section class="hero">
       <div class="hero-content">
@@ -93,16 +94,17 @@ import {
       } @else {
         <div class="listing-grid">
           @for (listing of result.items; track listing.id) {
-            <a class="listing-link" [routerLink]="['/listings', listing.id]">
-              <ui-listing-card
-                [image]="firstImage(listing)"
-                [imageAlt]="listing.title"
-                [title]="listing.title"
-                [price]="listing.price"
-                [location]="listing.location"
-                [condition]="listing.condition"
-              />
-            </a>
+            <ui-listing-card
+              [image]="firstImage(listing)"
+              [imageAlt]="listing.title"
+              [title]="listing.title"
+              [link]="['/listings', listing.id]"
+              [price]="listing.price"
+              [location]="listing.location"
+              [condition]="listing.condition"
+            >
+              <app-favorite-button [listingId]="listing.id" />
+            </ui-listing-card>
           }
         </div>
         <ui-pagination
@@ -138,7 +140,6 @@ import {
     .eyebrow { color: var(--color-accent); font-weight: 600; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 .15rem; }
     .overview-heading > span { color: var(--color-muted); white-space: nowrap; font-size: .875rem; }
     .listing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-    .listing-link { color: inherit; text-decoration: none; }
     @media (max-width: 1050px) { .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 760px) {
       .overview { grid-template-columns: minmax(0, 1fr); }

@@ -24,3 +24,18 @@ Die Frontend-Tests mit Daten nutzen simulierte API-Antworten. Beim Browserlauf w
 ## Git / Workflow
 
 Lokaler Branch `feature/4-kupido-redesign`; bestehende geschlossene Issue #4 (REQ-UI-01) als Referenz. OpenSpec-Änderung unter diesem Verzeichnis. Kein Commit/Push/PR angelegt. Vor Beginn bereits vorhandene Änderungen an package.json und package-lock.json wurden nicht verändert. Für die reguläre Teamfreigabe sind eine neue passende Issue und ein Review/PR erforderlich.
+
+## Abgleich mit main – 10.12.2026
+
+Main-Stand: 17f3edf (Merge PR #82, Nachrichten-UI).
+Konflikte in Home und Inserat-Detail zusammengeführt; Merken-Button und Kontaktformular
+übernommen. Favoriten, Posteingang und Konversation nutzen die bestehenden Design-Tokens,
+Oberflächen und das responsive Layout. Keine Änderung an Services oder Geschäftslogik.
+
+- Angular-Produktionsbuild: erfolgreich.
+- Angular-Unit-Tests: 110/110.
+- .NET-Build: 0 Fehler / 0 Warnungen; Backend-Tests: 175/175.
+- Playwright: 17/17 mit separater temporärer PostgreSQL-Testdatenbank.
+- Neuer Live-Integrationstest mit zwei Konten: Inserat merken, Merkliste öffnen,
+  Verkäufer kontaktieren, Konversation und Posteingang im Dark Mode bei 375 px.
+- Die separate Testdatenbank wurde nach dem Test beendet; der bestehende Docker-Stack blieb unverändert.

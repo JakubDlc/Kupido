@@ -2,13 +2,15 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiError } from '../../core/api';
+import { FavoriteButton } from '../favorites/favorite-button';
+import { ContactSellerForm } from '../messages/contact-seller-form';
 import { UiAlert, UiBadge, UiImage, UiPrice, UiSpinner } from '../../shared/ui';
 import { ListingDetail } from './listing.models';
 import { ListingService } from './listing.service';
 
 @Component({
   selector: 'app-listing-detail-page',
-  imports: [DatePipe, RouterLink, UiAlert, UiBadge, UiImage, UiPrice, UiSpinner],
+  imports: [ContactSellerForm, DatePipe, FavoriteButton, RouterLink, UiAlert, UiBadge, UiImage, UiPrice, UiSpinner],
   templateUrl: './listing-detail-page.html',
   styles: `
     .listing-detail {
@@ -16,6 +18,10 @@ import { ListingService } from './listing.service';
       gap: 1.5rem;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
       align-items: start;
+    }
+
+    .actions {
+      margin-top: var(--space-3, 1rem);
     }
 
     .meta {
