@@ -93,6 +93,11 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
     public Task<Listing?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         context.Listings.FirstOrDefaultAsync(listing => listing.Id == id, cancellationToken);
 
+    public Task<Listing?> GetByIdWithSellerAsync(Guid id, CancellationToken cancellationToken = default) =>
+        context.Listings.AsNoTracking()
+            .Include(listing => listing.Seller)
+            .FirstOrDefaultAsync(listing => listing.Id == id, cancellationToken);
+
     public async Task<(IReadOnlyList<Listing> Items, int TotalCount)> GetBySellerIdAsync(
         Guid sellerId, int page, int pageSize, CancellationToken cancellationToken = default)
     {

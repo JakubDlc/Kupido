@@ -32,7 +32,11 @@ export const routes: Routes = [
   { path: 'my-listings', title: 'Meine Inserate | Kupido', loadComponent: () => import('./features/profile/my-listings-page').then(m => m.MyListingsPage), canActivate: [authGuard] },
   { ...placeholder('listings/create', 'Inserat erstellen'), canActivate: [authGuard] },
   { ...placeholder('listings/:id/edit', 'Inserat bearbeiten'), canActivate: [authGuard] },
-  { ...placeholder('listings/:id', 'Inserat'), canActivate: [authGuard] },
+  {
+    path: 'listings/:id',
+    title: 'Inserat | Kupido',
+    loadComponent: () => import('./features/listings/listing-detail-page').then(m => m.ListingDetailPage),
+  },
   { ...placeholder('messages/:id', 'Konversation'), canActivate: [authGuard] },
   { ...placeholder('messages', 'Nachrichten'), canActivate: [authGuard] },
   { ...placeholder('favorites', 'Merkliste'), canActivate: [authGuard] },

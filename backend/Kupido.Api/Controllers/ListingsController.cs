@@ -10,6 +10,17 @@ namespace Kupido.Api.Controllers;
 [Route("api/listings")]
 public sealed class ListingsController(IListingService listingService) : ControllerBase
 {
+    /// <summary>Liefert ein einzelnes Inserat mit Verkäufername; ohne Anmeldung aufrufbar (REQ-INS-04).</summary>
+    [HttpGet("{id:guid}")]
+    [AllowAnonymous]
+    [ProducesResponseType<ListingDetailDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ListingDetailDto>> GetListing(Guid id, CancellationToken cancellationToken)
+    {
+        var listing = await listingService.GetByIdAsync(id, cancellationToken);
+        return listing is null ? NotFoundProblem(id) : Ok(listing);
+    }
+
     [HttpGet]
     [ProducesResponseType<ListingSearchResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
