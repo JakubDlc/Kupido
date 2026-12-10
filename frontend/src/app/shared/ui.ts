@@ -5,6 +5,7 @@ import {
   Component,
   Directive,
   ElementRef,
+  inject,
   input,
   output,
   viewChild,
@@ -21,13 +22,29 @@ type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';
     class: 'ui-button',
     '[attr.data-variant]': 'variant()',
     '[attr.aria-busy]': 'busy() ? "true" : null',
-    '[disabled]': 'disabled() || busy()',
+    // Während busy kein natives disabled: Der Button behält so den Fokus (#81).
+    '[attr.aria-disabled]': 'busy() && !disabled() ? "true" : null',
+    '[disabled]': 'disabled()',
   },
 })
 export class UiButton {
   readonly variant = input<ButtonVariant>('primary');
   readonly busy = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
+
+  constructor() {
+    // Capture-Phase und Registrierung im Konstruktor: läuft vor jedem (click) des Aufrufers.
+    // preventDefault verhindert auch das Absenden des Formulars (Klick oder Enter in einem Feld).
+    inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement.addEventListener(
+      'click',
+      event => {
+        if (!this.busy()) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      },
+      { capture: true },
+    );
+  }
 }
 
 @Component({
