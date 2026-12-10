@@ -2,8 +2,8 @@
 
 ## 1. Service
 
-- [ ] 1.1 Tests `it('REQ-MSG-01: ...')` und `it('REQ-MSG-02: ...')` für `MessagesService` (alle vier Aufrufe inkl. `notifyOnError: false` beim Senden, aktuelle User-Id aus dem Token; HTTP gemockt) schreiben; Tests schlagen zunächst fehl
-- [ ] 1.2 `MessagesService` und Modelle umsetzen; Tests aus 1.1 sind grün
+- [x] 1.1 Tests `it('REQ-MSG-01: ...')` und `it('REQ-MSG-02: ...')` für `MessagesService` (alle vier Aufrufe inkl. `notifyOnError: false` beim Senden, aktuelle User-Id aus dem Token; HTTP gemockt) schreiben; Tests schlagen zunächst fehl
+- [x] 1.2 `MessagesService` und Modelle umsetzen; Tests aus 1.1 sind grün
 
 ## 2. Kontaktformular (REQ-MSG-01)
 
