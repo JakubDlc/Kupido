@@ -55,6 +55,8 @@
         <h2 id="seller-heading">Verkäufer</h2>
         <p>{{ item.sellerName || 'Unbekannter Verkäufer' }}</p>
       </section>
+
+      <app-contact-seller-form [listingId]="item.id" [sellerId]="item.sellerId" />
     </article>
   }
 </main>

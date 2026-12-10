@@ -81,4 +81,24 @@ describe('ListingDetailPage', () => {
 
     expect(fixture.nativeElement.querySelector('app-favorite-button')).toBeNull();
   });
+
+  it('REQ-MSG-01: shows the contact section on the detail page (guests get a login hint)', () => {
+    const fixture = createComponent(() => of(detail));
+
+    fixture.detectChanges();
+
+    const contact: HTMLElement | null = fixture.nativeElement.querySelector('app-contact-seller-form');
+    expect(contact).not.toBeNull();
+    // Gast (AuthService-Mock ohne Token): Hinweis mit Login-Link statt Formular.
+    expect(contact!.textContent).toContain('Melde dich an');
+    expect(contact!.querySelector('a[href^="/login"]')).not.toBeNull();
+  });
+
+  it('REQ-MSG-01: shows no contact form when the listing does not exist', () => {
+    const fixture = createComponent(() => throwError(() => new ApiError(404, {})));
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-contact-seller-form')).toBeNull();
+  });
 });
