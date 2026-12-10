@@ -18,4 +18,4 @@
 
 ## 4. Abschluss
 
-- [ ] 4.1 `docker compose up` startet, Merken und Merkliste funktionieren im Browser; `npm test -- --watch=false` und `dotnet test backend` sind grün
+- [x] 4.1 `docker compose up` startet, Merken und Merkliste funktionieren im Browser; `npm test -- --watch=false` und `dotnet test backend` sind grün
