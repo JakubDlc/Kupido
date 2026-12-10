@@ -1,0 +1,70 @@
+<main class="page-container">
+  <section class="surface-panel create-panel" aria-labelledby="create-heading">
+    <header>
+      <h1 id="create-heading">Inserat erstellen</h1>
+      <p>Mit * markierte Angaben sind Pflichtfelder.</p>
+    </header>
+
+    @if (errorMessage(); as message) {
+      <ui-alert kind="error">{{ message }}</ui-alert>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="grid">
+        <ui-field fieldId="create-title" label="Titel" required [error]="messageFor('title')">
+          <input id="create-title" uiInput formControlName="title" maxlength="100" placeholder="z. B. Fahrrad"
+            [attr.aria-invalid]="isInvalid('title')" />
+        </ui-field>
+
+        <ui-field fieldId="create-price" label="Preis in Euro" required [error]="messageFor('price')">
+          <input id="create-price" uiInput type="number" inputmode="decimal" step="0.01" min="0.01" max="1000000"
+            formControlName="price" [attr.aria-invalid]="isInvalid('price')" />
+        </ui-field>
+
+        <ui-field fieldId="create-category" label="Kategorie" required [error]="messageFor('category')">
+          <input id="create-category" uiInput formControlName="category" maxlength="50" placeholder="z. B. Sport"
+            [attr.aria-invalid]="isInvalid('category')" />
+        </ui-field>
+
+        <ui-field fieldId="create-condition" label="Zustand" required [error]="messageFor('condition')">
+          <input id="create-condition" uiInput formControlName="condition" maxlength="50" placeholder="z. B. Gebraucht"
+            [attr.aria-invalid]="isInvalid('condition')" />
+        </ui-field>
+
+        <ui-field fieldId="create-location" label="Ort" required [error]="messageFor('location')">
+          <input id="create-location" uiInput formControlName="location" maxlength="100" placeholder="z. B. Wien"
+            [attr.aria-invalid]="isInvalid('location')" />
+        </ui-field>
+      </div>
+
+      <ui-field fieldId="create-description" label="Beschreibung" required [error]="messageFor('description')">
+        <textarea id="create-description" uiTextarea formControlName="description" rows="6" maxlength="4000"
+          placeholder="Zustand, Alter, Abholung ..." [attr.aria-invalid]="isInvalid('description')"></textarea>
+      </ui-field>
+
+      <fieldset class="images">
+        <legend>Bilder (optional, höchstens {{ maxImages }} URLs)</legend>
+        @for (control of imageUrls.controls; track control; let i = $index) {
+          <div class="image-row">
+            <ui-field [fieldId]="'create-image-' + i" [label]="'Bild ' + (i + 1) + ' (URL)'"
+              [error]="imageMessage(i)">
+              <input [id]="'create-image-' + i" uiInput type="url" [formControl]="control" placeholder="https://"
+                [attr.aria-invalid]="imageInvalid(i)" />
+            </ui-field>
+            <button uiButton type="button" variant="outline" (click)="removeImage(i)">Entfernen</button>
+          </div>
+        }
+        @if (imageUrls.length < maxImages) {
+          <button uiButton type="button" variant="secondary" (click)="addImage()">Bild-URL hinzufügen</button>
+        }
+      </fieldset>
+
+      <div class="actions">
+        <button uiButton type="submit" [busy]="saving()">
+          {{ saving() ? 'Speichern …' : 'Inserat veröffentlichen' }}
+        </button>
+        <a class="cancel" routerLink="/my-listings">Abbrechen</a>
+      </div>
+    </form>
+  </section>
+</main>
