@@ -2,8 +2,8 @@
 
 ## 1. Service
 
-- [ ] 1.1 Tests `it('REQ-FAV-01: ...')` für `FavoritesService` schreiben (Laden der IDs, merken, entfernen, Rollback bei Fehler; HTTP gemockt); Tests schlagen zunächst fehl
-- [ ] 1.2 `FavoritesService` umsetzen; Tests aus 1.1 sind grün
+- [x] 1.1 Tests `it('REQ-FAV-01: ...')` für `FavoritesService` schreiben (Laden der IDs, merken, entfernen, Rollback bei Fehler; HTTP gemockt); Tests schlagen zunächst fehl
+- [x] 1.2 `FavoritesService` umsetzen; Tests aus 1.1 sind grün
 
 ## 2. Merken-Button
 
