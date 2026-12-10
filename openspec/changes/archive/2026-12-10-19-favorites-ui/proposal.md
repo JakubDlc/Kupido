@@ -6,7 +6,7 @@ Issue #19 (AP 6.2b). Die Favoriten-API aus AP 6.2a (#17) ist für Benutzer erst 
 
 ## What Changes
 
-- Merken-Button auf der Inserat-Karte und auf der Inserat-Detailseite; zeigt an, ob das Inserat gemerkt ist, und schaltet um.
+- Merken-Button auf der Inserat-Detailseite; zeigt an, ob das Inserat gemerkt ist, und schaltet um. Der Button ist eigenständig wiederverwendbar; die Einbindung in die Inserat-Karte der Startseite folgt in #75.
 - Seite „Merkliste“ unter `/favorites` mit den eigenen gemerkten Inseraten, Entfernen-Möglichkeit, Leer-Zustand und Paging.
 - Fehler der API werden als verständliche Meldung angezeigt (REQ-UI-02).
 
@@ -23,8 +23,9 @@ Betroffene REQ-IDs: REQ-FAV-01 (Oberfläche zur bestehenden Anforderung aus #17)
 
 - Neuer Feature-Ordner `frontend/src/app/features/favorites/` (Service, Button-Komponente, Seite).
 - Ersetzt den Platzhalter der Route `favorites` aus #3.
-- **Eingriff in fremde Features (hiermit im Issue freigegeben):** Der Merken-Button wird in die Inserat-Karte und die Inserat-Detailseite des Inserate-Moduls eingebunden. Abstimmung mit dem Inserate-Team nötig.
-- Abhängigkeiten: Favoriten-API #17, Angular-Gerüst #3, REST-Client/Fehlerbehandlung #5, Login-Zustand aus #12, Inserat-Karte und Detailseite des Inserate-Moduls.
+- **Eingriff in fremde Features (hiermit im Issue freigegeben):** Der Merken-Button wird in die Inserat-Detailseite (`features/listings/listing-detail-page`, #41) eingebunden.
+- **Nicht in diesem Change:** Merken-Button auf der Inserat-Karte (`ui-listing-card` auf der Startseite aus #36). Dort ist jede Karte in ein `<a>` gewickelt; ein Button darin wäre ungültiges HTML. Umsetzung im Folge-Issue #75 (eigener Change, Review durch das Startseiten-Team).
+- Abhängigkeiten: Favoriten-API #17, Angular-Gerüst #3, REST-Client/Fehlerbehandlung #5, Design-System #4, Login-Zustand und `authGuard` aus #12, Detailseite #41.
 
 ## Annahmen (bitte im Spec-Review bestätigen)
 
@@ -35,3 +36,4 @@ Betroffene REQ-IDs: REQ-FAV-01 (Oberfläche zur bestehenden Anforderung aus #17)
 
 - Backend (AP 6.2a).
 - Zähler der Favoriten im Header, Sortier- oder Filteroptionen auf der Merkliste.
+- Merken-Button auf der Inserat-Karte (→ #75).

@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { ApiError } from '../../core/api';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ApiError, provideKupidoApi } from '../../core/api';
+import { AuthService } from '../auth/auth.service';
 import { ListingDetail } from './listing.models';
 import { ListingDetailPage } from './listing-detail-page';
 import { ListingService } from './listing.service';
@@ -27,6 +29,9 @@ describe('ListingDetailPage', () => {
       imports: [ListingDetailPage],
       providers: [
         provideRouter([]),
+        provideKupidoApi(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { token: () => null, signedIn: () => false } },
         { provide: ListingService, useValue: { getById } },
         {
           provide: ActivatedRoute,
@@ -58,5 +63,22 @@ describe('ListingDetailPage', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('gibt es nicht');
+  });
+
+  it('REQ-FAV-01: shows the favorite button for the listing', () => {
+    const fixture = createComponent(() => of(detail));
+
+    fixture.detectChanges();
+
+    const button: HTMLButtonElement | null = fixture.nativeElement.querySelector('app-favorite-button button');
+    expect(button?.textContent).toContain('Merken');
+  });
+
+  it('REQ-FAV-01: shows no favorite button when the listing does not exist', () => {
+    const fixture = createComponent(() => throwError(() => new ApiError(404, {})));
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-favorite-button')).toBeNull();
   });
 });
