@@ -17,7 +17,21 @@ jobs:
   frontend:
     name: Frontend build and tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+        env:
+          POSTGRES_DB: kupido
+          POSTGRES_USER: kupido
+          POSTGRES_PASSWORD: kupido-local-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kupido -d kupido"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
     defaults:
       run:
         working-directory: frontend
@@ -32,10 +46,39 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test -- --watch=false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
-      - name: Test shared browser behavior
-        run: npm run test:e2e
+      - name: Test browser flows against the API
+        working-directory: .
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://127.0.0.1:5000
+          Jwt__Key: ci-browser-tests-only-signing-key-32-chars
+          Jwt__Issuer: Kupido.Api
+          Jwt__Audience: Kupido.Frontend
+          ConnectionStrings__DefaultConnection: Host=127.0.0.1;Port=5432;Database=kupido;Username=kupido;Password=kupido-local-only
+        run: |
+          set -euo pipefail
+          dotnet run --project backend/Kupido.Api > "$RUNNER_TEMP/kupido-api.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5000/api/health > /dev/null; then
+              echo "API ist bereit."
+              break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              echo "API wurde nicht rechtzeitig bereit."
+              cat "$RUNNER_TEMP/kupido-api.log"
+              exit 1
+            fi
+            sleep 2
+          done
+          cd frontend
+          npm run test:e2e
   backend:
     name: Backend build and tests
     runs-on: ubuntu-latest
