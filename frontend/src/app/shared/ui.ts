@@ -9,6 +9,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 registerLocaleData(localeDeAt);
 
@@ -166,11 +167,15 @@ export class UiImage {
 
 @Component({
   selector: 'ui-listing-card',
-  imports: [UiCard, UiImage, UiBadge, UiPrice],
+  imports: [UiCard, UiImage, UiBadge, UiPrice, RouterLink],
   template: `
     <ui-card>
       <ui-image [src]="image()" [alt]="imageAlt()" />
-      <h2>{{ title() }}</h2>
+      @if (link(); as target) {
+        <h2><a class="ui-listing-card-link" [routerLink]="target">{{ title() }}</a></h2>
+      } @else {
+        <h2>{{ title() }}</h2>
+      }
       <ui-price [value]="price()" />
       <p>{{ location() }}</p>
       <ui-badge>{{ condition() }}</ui-badge>
@@ -186,6 +191,8 @@ export class UiListingCard {
   readonly price = input.required<number>();
   readonly location = input.required<string>();
   readonly condition = input.required<string>();
+  /** Optionales Link-Ziel des Titels (z. B. Detailseite). Ohne Link bleibt der Titel reiner Text. */
+  readonly link = input<string | readonly unknown[] | null>(null);
 }
 
 @Component({

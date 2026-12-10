@@ -2,8 +2,8 @@
 
 ## 1. Karte mit Titel-Link
 
-- [ ] 1.1 Test in `shared/ui.spec.ts`: `ui-listing-card` mit `link` rendert den Titel als Link mit passendem `href`; ohne `link` kein Link (bestehende Tests bleiben grün); Test schlägt zunächst fehl
-- [ ] 1.2 Optionalen Eingang `link` in `UiListingCard` umsetzen (inkl. Link-Styles); Tests aus 1.1 und `ui.spec.ts` sind grün
+- [x] 1.1 Test in `shared/ui.spec.ts`: `ui-listing-card` mit `link` rendert den Titel als Link mit passendem `href`; ohne `link` kein Link (bestehende Tests bleiben grün); Test schlägt zunächst fehl
+- [x] 1.2 Optionalen Eingang `link` in `UiListingCard` umsetzen (inkl. Link-Styles); Tests aus 1.1 und `ui.spec.ts` sind grün
 
 ## 2. Merken-Button auf der Startseite
 
