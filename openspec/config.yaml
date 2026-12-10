@@ -25,10 +25,12 @@ context: |
 
   Anforderungs-IDs:
   - Format REQ-<MODUL>-<NN>, Nummer zweistellig mit führender Null, z. B. REQ-AUTH-01.
-  - Modulkürzel: AUTH (Registrierung, Login, Session), USER (Profil, Konto),
-    LISTING (Anzeigen erstellen/bearbeiten/löschen, Bilder, Kategorien),
-    SEARCH (Suche, Filter, Sortierung), CONTACT (Kontakt/Nachrichten an Verkäufer),
-    ADMIN (Moderation). Neue Module nur mit kurzer Begründung im proposal einführen.
+  - Modulkürzel: AUTH (Registrierung, Login, Session), USR (Profil, Konto),
+    INS (Inserate erstellen/bearbeiten/löschen, Bilder, Kategorien),
+    SRCH (Suche, Filter, Sortierung), MSG (Nachrichten an Verkäufer),
+    FAV (Favoriten, Merkliste), UI (Oberfläche, gemeinsame Komponenten, Fehlermeldungen),
+    NF (nichtfunktionale Anforderungen), ADM (Admin, Moderation).
+    Neue Module nur mit kurzer Begründung im proposal einführen.
   - IDs sind stabil: nie umnummerieren oder wiederverwenden; entfernte Anforderungen
     behalten ihre ID im Verlauf. Neue Anforderungen bekommen die nächste freie Nummer im Modul.
 
