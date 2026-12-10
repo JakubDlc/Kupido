@@ -21,7 +21,7 @@ describe('MyListingsPage', () => {
 
   it('REQ-USR-02: renders sold status from the API', () => {
     (fixture.componentInstance as any).loading = false;
-    (fixture.componentInstance as any).listings = [{ id: '1', title: 'Rad', price: 10, isSold: true }];
+    (fixture.componentInstance as any).listings = [{ id: '1', title: 'Rad', price: 10, imageUrls: [], isSold: true }];
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Verkauft');
   });

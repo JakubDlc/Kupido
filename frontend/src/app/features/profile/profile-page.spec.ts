@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { ProfilePage } from './profile-page';
 import { ProfileService } from './profile.service';
 import { NEVER } from 'rxjs';
@@ -7,7 +8,7 @@ describe('ProfilePage', () => {
   let fixture: ComponentFixture<ProfilePage>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [ProfilePage], providers: [{ provide: ProfileService, useValue: { getProfile: () => NEVER, updateProfile: () => NEVER } }] });
+    TestBed.configureTestingModule({ imports: [ProfilePage], providers: [provideRouter([]), { provide: ProfileService, useValue: { getProfile: () => NEVER, updateProfile: () => NEVER } }] });
     fixture = TestBed.createComponent(ProfilePage);
     (fixture.componentInstance as any).loading = false;
     fixture.detectChanges();

@@ -1,13 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { UiAlert, UiButton, UiControl, UiField, UiSpinner } from '../../shared/ui';
 import { ProfileService } from './profile.service';
 
 @Component({
   selector: 'app-profile-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, UiAlert, UiButton, UiControl, UiField, UiSpinner],
   templateUrl: './profile-page.html',
+  styleUrl: './profile-page.css',
 })
 export class ProfilePage implements OnInit {
   private readonly service = inject(ProfileService);
@@ -31,7 +34,13 @@ export class ProfilePage implements OnInit {
     });
   }
 
+  protected initials(): string {
+    const name = this.form.controls.name.value.trim();
+    return (name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => Array.from(part)[0]).join('') || Array.from(this.email)[0] || 'K').toUpperCase();
+  }
+
   protected save(): void {
+    if (this.saving) return;
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     this.saving = true; this.feedback = ''; this.error = '';

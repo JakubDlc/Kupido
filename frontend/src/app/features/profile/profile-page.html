@@ -1,22 +1,68 @@
-<main class="page-container">
-  <section class="surface" aria-labelledby="profile-heading">
+<div class="profile-page">
+  <header class="page-heading">
+    <p class="eyebrow">Dein Konto</p>
     <h1 id="profile-heading">Profil</h1>
-    @if (loading) { <p>Lade Profil ...</p> }
-    @if (error) { <p role="alert">{{ error }}</p> }
-    @if (!loading) {
-      <p>E-Mail: <strong>{{ email }}</strong></p>
-      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <label for="name">Name</label>
-        <input id="name" formControlName="name" autocomplete="name">
-        @if (form.controls.name.touched && form.controls.name.invalid) { <small role="alert">Name muss 2 bis 100 Zeichen enthalten.</small> }
-        <label for="location">Ort</label>
-        <input id="location" formControlName="location" autocomplete="address-level2">
-        <label for="phone">Telefon</label>
-        <input id="phone" formControlName="phone" autocomplete="tel">
-        @if (form.controls.phone.touched && form.controls.phone.invalid) { <small role="alert">Ungültiges Telefonnummern-Format.</small> }
-        <button type="submit" [disabled]="saving">{{ saving ? 'Speichere ...' : 'Speichern' }}</button>
-        @if (feedback) { <p role="status">{{ feedback }}</p> }
-      </form>
-    }
-  </section>
-</main>
+    <p>Verwalte deine persönlichen Angaben und Kontaktinformationen.</p>
+  </header>
+
+  @if (loading) {
+    <section class="surface-panel"><ui-spinner label="Lade Profil …" /></section>
+  } @else {
+    @if (error) { <ui-alert kind="error">{{ error }}</ui-alert> }
+
+    <div class="profile-layout">
+      <aside class="surface-panel identity-card" aria-label="Kontoübersicht">
+        <div class="identity-banner" aria-hidden="true"></div>
+        <div class="identity-content">
+          <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+          <h2>{{ form.controls.name.value || 'Dein Profil' }}</h2>
+          <p class="email">{{ email }}</p>
+          @if (form.controls.location.value) {
+            <p class="location"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ form.controls.location.value }}</p>
+          }
+          <div class="identity-divider"></div>
+          <a class="account-link" routerLink="/my-listings">
+            <span class="account-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+            <span><strong>Meine Inserate</strong><small>Deine Angebote ansehen</small></span>
+            <span class="arrow" aria-hidden="true">›</span>
+          </a>
+        </div>
+      </aside>
+
+      <section class="surface-panel form-panel" aria-labelledby="details-heading">
+        <header class="section-heading">
+          <span class="section-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span>
+          <div><h2 id="details-heading">Persönliche Daten</h2><p>Halte deine Angaben aktuell.</p></div>
+        </header>
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <div class="form-fields">
+            <ui-field fieldId="name" label="Name" required [error]="form.controls.name.touched && form.controls.name.invalid ? 'Name muss 2 bis 100 Zeichen enthalten.' : ''">
+              <input id="name" uiInput formControlName="name" autocomplete="name" placeholder="Dein Name"
+                [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid"
+                [attr.aria-describedby]="form.controls.name.touched && form.controls.name.invalid ? 'name-error' : null">
+            </ui-field>
+            <ui-field fieldId="location" label="Ort" [error]="form.controls.location.touched && form.controls.location.invalid ? 'Der Ort darf höchstens 100 Zeichen enthalten.' : ''">
+              <input id="location" uiInput formControlName="location" autocomplete="address-level2" placeholder="z. B. Salzburg"
+                [attr.aria-invalid]="form.controls.location.touched && form.controls.location.invalid"
+                [attr.aria-describedby]="form.controls.location.touched && form.controls.location.invalid ? 'location-error' : null">
+            </ui-field>
+            <ui-field fieldId="phone" label="Telefon" [error]="form.controls.phone.touched && form.controls.phone.invalid ? 'Ungültiges Telefonnummern-Format.' : ''">
+              <input id="phone" uiInput type="tel" formControlName="phone" autocomplete="tel" placeholder="+43 ..."
+                [attr.aria-invalid]="form.controls.phone.touched && form.controls.phone.invalid"
+                [attr.aria-describedby]="form.controls.phone.touched && form.controls.phone.invalid ? 'phone-error' : null">
+            </ui-field>
+          </div>
+          <div class="account-note">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.5"/></svg>
+            <p>Ort und Telefonnummer sind optional. Deine E-Mail-Adresse kann hier nicht geändert werden.</p>
+          </div>
+          @if (feedback) { <ui-alert kind="success">{{ feedback }}</ui-alert> }
+          <div class="form-actions">
+            <span class="required-note">* Pflichtfeld</span>
+            <button uiButton type="submit" [busy]="saving">{{ saving ? 'Speichere ...' : 'Speichern' }}</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</div>
