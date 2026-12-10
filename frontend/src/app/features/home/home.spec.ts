@@ -100,6 +100,22 @@ describe('Home', () => {
     expect(fixture.nativeElement.textContent).toContain('Keine Inserate gefunden');
   });
 
+  it('REQ-SRCH-10: renders the shared empty state for a successful empty response', () => {
+    search.search.mockReturnValueOnce(of({
+      items: [],
+      page: 1,
+      pageSize: 20,
+      totalCount: 0,
+      totalPages: 0,
+    }));
+    fixture.detectChanges();
+
+    const empty = fixture.nativeElement.querySelector('ui-empty');
+    expect(empty).not.toBeNull();
+    expect(empty.textContent).toContain('Keine Inserate gefunden');
+    expect(empty.textContent).toContain('Versuche andere Suchbegriffe oder Filter');
+  });
+
   it('REQ-SRCH-09: renders error state', () => {
     search.search.mockReturnValueOnce(throwError(() => new Error('failed')));
     fixture.detectChanges();

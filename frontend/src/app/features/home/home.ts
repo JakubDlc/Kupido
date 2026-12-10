@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
   UiAlert,
+  UiEmpty,
   UiListingCard,
   UiPagination,
   UiSpinner,
@@ -16,7 +17,7 @@ import {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, UiAlert, UiListingCard, UiPagination, UiSpinner],
+  imports: [CommonModule, FormsModule, RouterLink, UiAlert, UiEmpty, UiListingCard, UiPagination, UiSpinner],
   template: `
     <section class="hero">
       <div class="hero-content">
@@ -75,10 +76,9 @@ import {
       } @else if (error) {
         <ui-alert kind="error">Inserate konnten nicht geladen werden. Bitte versuche es erneut.</ui-alert>
       } @else if (!result || result.items.length === 0) {
-        <div class="empty-state">
-          <h3>Keine Inserate gefunden</h3>
+        <ui-empty title="Keine Inserate gefunden">
           <p>Versuche andere Suchbegriffe oder Filter.</p>
-        </div>
+        </ui-empty>
       } @else {
         <div class="listing-grid">
           @for (listing of result.items; track listing.id) {
