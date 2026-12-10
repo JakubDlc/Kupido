@@ -43,7 +43,7 @@ export const routes: Routes = [
     loadComponent: () => import('./features/listings/listing-detail-page').then(m => m.ListingDetailPage),
   },
   { ...placeholder('messages/:id', 'Konversation'), canActivate: [authGuard] },
-  { ...placeholder('messages', 'Nachrichten'), canActivate: [authGuard] },
+  { path: 'messages', title: 'Nachrichten | Kupido', loadComponent: () => import('./features/messages/inbox-page').then(m => m.InboxPage), canActivate: [authGuard] },
   { path: 'favorites', title: 'Merkliste | Kupido', loadComponent: () => import('./features/favorites/favorites-page').then(m => m.FavoritesPage), canActivate: [authGuard] },
   ...developmentRoutes,
   {

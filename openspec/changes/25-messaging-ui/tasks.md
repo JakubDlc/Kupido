@@ -13,8 +13,8 @@
 
 ## 3. Posteingang (REQ-MSG-02)
 
-- [ ] 3.1 Tests `it('REQ-MSG-02: ...')`: Liste in API-Reihenfolge mit Titel, Gegenüber (Ersatztext ohne Namen), Vorschau, Zeitpunkt; ungelesene hervorgehoben; „Mehr laden“ hängt an; Leer-Hinweis; Fehlermeldung; Guard leitet ohne Login zu `/login`; Tests schlagen zunächst fehl
-- [ ] 3.2 `InboxPage` umsetzen, Platzhalter `messages` ersetzen, Guard setzen; Tests aus 3.1 sind grün
+- [x] 3.1 Tests `it('REQ-MSG-02: ...')`: Liste in API-Reihenfolge mit Titel, Gegenüber (Ersatztext ohne Namen), Vorschau, Zeitpunkt; ungelesene hervorgehoben; „Mehr laden“ hängt an; Leer-Hinweis; Fehlermeldung; Guard leitet ohne Login zu `/login`; Tests schlagen zunächst fehl
+- [x] 3.2 `InboxPage` umsetzen, Platzhalter `messages` ersetzen, Guard setzen; Tests aus 3.1 sind grün
 
 ## 4. Konversationsansicht (REQ-MSG-01, REQ-MSG-02)
 
