@@ -7,9 +7,9 @@
 
 ## 2. Kontaktformular (REQ-MSG-01)
 
-- [ ] 2.1 Tests `it('REQ-MSG-01: ...')`: Senden und Navigation zur Konversation, leerer Text wird nicht gesendet, Zeichenzähler und Grenze 2000, kein Formular für den Verkäufer, Hinweis mit Login-Link ohne Login, Fehlermeldung und Text bleibt bei API-Fehler; Tests schlagen zunächst fehl
-- [ ] 2.2 `MessageComposer` und `ContactSellerForm` umsetzen; Tests aus 2.1 sind grün
-- [ ] 2.3 Formular in die Inserat-Detailseite (#41) einbinden, Review durch @WojciechMajch; vorhandene Tests der Detailseite bleiben grün, neuer Test: Formular erscheint auf der Detailseite
+- [x] 2.1 Tests `it('REQ-MSG-01: ...')`: Senden und Navigation zur Konversation, leerer Text wird nicht gesendet, Zeichenzähler und Grenze 2000, kein Formular für den Verkäufer, Hinweis mit Login-Link ohne Login, Fehlermeldung und Text bleibt bei API-Fehler; Tests schlagen zunächst fehl
+- [x] 2.2 `MessageComposer` und `ContactSellerForm` umsetzen; Tests aus 2.1 sind grün
+- [x] 2.3 Formular in die Inserat-Detailseite (#41) einbinden, Review durch @WojciechMajch; vorhandene Tests der Detailseite bleiben grün, neuer Test: Formular erscheint auf der Detailseite
 
 ## 3. Posteingang (REQ-MSG-02)
 

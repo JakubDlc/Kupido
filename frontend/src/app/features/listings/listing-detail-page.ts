@@ -3,13 +3,14 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiError } from '../../core/api';
 import { FavoriteButton } from '../favorites/favorite-button';
+import { ContactSellerForm } from '../messages/contact-seller-form';
 import { UiAlert, UiBadge, UiImage, UiPrice, UiSpinner } from '../../shared/ui';
 import { ListingDetail } from './listing.models';
 import { ListingService } from './listing.service';
 
 @Component({
   selector: 'app-listing-detail-page',
-  imports: [DatePipe, FavoriteButton, RouterLink, UiAlert, UiBadge, UiImage, UiPrice, UiSpinner],
+  imports: [ContactSellerForm, DatePipe, FavoriteButton, RouterLink, UiAlert, UiBadge, UiImage, UiPrice, UiSpinner],
   templateUrl: './listing-detail-page.html',
   styles: `
     .listing-detail {
