@@ -1,5 +1,6 @@
 import { Route, Routes } from '@angular/router';
 import { authGuard } from './features/auth/auth.guard';
+import { developmentRoutes } from './dev.routes';
 
 function placeholder(path: string, heading: string): Route {
   return {
@@ -27,14 +28,15 @@ export const routes: Routes = [
     title: 'Registrieren | Kupido',
     loadComponent: () => import('./features/auth/register').then(m => m.Register),
   },
-  { ...placeholder('profile', 'Profil'), canActivate: [authGuard] },
-  { ...placeholder('my-listings', 'Meine Inserate'), canActivate: [authGuard] },
+  { path: 'profile', title: 'Profil | Kupido', loadComponent: () => import('./features/profile/profile-page').then(m => m.ProfilePage), canActivate: [authGuard] },
+  { path: 'my-listings', title: 'Meine Inserate | Kupido', loadComponent: () => import('./features/profile/my-listings-page').then(m => m.MyListingsPage), canActivate: [authGuard] },
   { ...placeholder('listings/create', 'Inserat erstellen'), canActivate: [authGuard] },
   { ...placeholder('listings/:id/edit', 'Inserat bearbeiten'), canActivate: [authGuard] },
   { ...placeholder('listings/:id', 'Inserat'), canActivate: [authGuard] },
   { ...placeholder('messages/:id', 'Konversation'), canActivate: [authGuard] },
   { ...placeholder('messages', 'Nachrichten'), canActivate: [authGuard] },
   { ...placeholder('favorites', 'Merkliste'), canActivate: [authGuard] },
+  ...developmentRoutes,
   {
     path: '**',
     title: 'Seite nicht gefunden | Kupido',

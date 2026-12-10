@@ -1,5 +1,7 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { ApiError, provideKupidoApi } from '../../core/api';
+import { NotificationService } from '../../core/notifications';
 import { AuthService, authTokenKey } from './auth.service';
 
 describe('AuthService', () => {
@@ -8,12 +10,15 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     vi.stubGlobal('localStorage', createStorage());
-    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    TestBed.configureTestingModule({ providers: [provideKupidoApi(), provideHttpClientTesting()] });
     service = TestBed.inject(AuthService);
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.unstubAllGlobals();
+  });
 
   it('REQ-AUTH-002: stores a token after a successful login', () => {
     service.login({ email: 'person@example.com', password: 'password' }).subscribe();
@@ -23,6 +28,19 @@ describe('AuthService', () => {
 
     expect(service.signedIn()).toBe(true);
     expect(localStorage.getItem(authTokenKey)).toBe('jwt-token');
+  });
+
+  it('REQ-UI-02: normalizes login 401 for inline handling without a toast', () => {
+    let failure: unknown;
+    service.login({ email: 'person@example.com', password: 'password' }).subscribe({
+      error: error => failure = error,
+    });
+    http.expectOne('/api/auth/login').flush({ detail: 'internal detail' },
+      { status: 401, statusText: 'Unauthorized' });
+    expect(failure).toBeInstanceOf(ApiError);
+    expect(failure).toMatchObject({ status: 401 });
+    expect(TestBed.inject(NotificationService).notices()).toEqual([]);
+    expect(service.signedIn()).toBe(false);
   });
 
   it('REQ-AUTH-002: logout removes the token and signed-in state', () => {
