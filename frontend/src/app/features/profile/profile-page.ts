@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProfileService } from './profile.service';
 
@@ -11,6 +11,7 @@ import { ProfileService } from './profile.service';
 })
 export class ProfilePage implements OnInit {
   private readonly service = inject(ProfileService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly formBuilder = inject(FormBuilder);
   protected readonly form = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
@@ -25,8 +26,8 @@ export class ProfilePage implements OnInit {
 
   ngOnInit(): void {
     this.service.getProfile().subscribe({
-      next: profile => { this.email = profile.email; this.form.patchValue({ name: profile.name, location: profile.location ?? '', phone: profile.phone ?? '' }); this.loading = false; },
-      error: () => { this.error = 'Das Profil konnte nicht geladen werden.'; this.loading = false; },
+      next: profile => { this.email = profile.email; this.form.patchValue({ name: profile.name, location: profile.location ?? '', phone: profile.phone ?? '' }); this.loading = false; this.changeDetector.detectChanges(); },
+      error: () => { this.error = 'Das Profil konnte nicht geladen werden.'; this.loading = false; this.changeDetector.detectChanges(); },
     });
   }
 
@@ -35,8 +36,8 @@ export class ProfilePage implements OnInit {
     if (this.form.invalid) return;
     this.saving = true; this.feedback = ''; this.error = '';
     this.service.updateProfile(this.form.getRawValue()).subscribe({
-      next: profile => { this.email = profile.email; this.form.patchValue({ name: profile.name, location: profile.location ?? '', phone: profile.phone ?? '' }); this.feedback = 'Profil gespeichert.'; this.saving = false; },
-      error: () => { this.error = 'Das Profil konnte nicht gespeichert werden.'; this.saving = false; },
+      next: profile => { this.email = profile.email; this.form.patchValue({ name: profile.name, location: profile.location ?? '', phone: profile.phone ?? '' }); this.feedback = 'Profil gespeichert.'; this.saving = false; this.changeDetector.detectChanges(); },
+      error: () => { this.error = 'Das Profil konnte nicht gespeichert werden.'; this.saving = false; this.changeDetector.detectChanges(); },
     });
   }
 }
