@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
@@ -26,7 +26,9 @@ describe('Gemeinsame Komponenten', () => {
     const view = TestBed.createComponent(TestView);
     view.detectChanges();
     const host: HTMLElement = view.nativeElement;
-    expect(host.querySelector<HTMLButtonElement>('button[aria-busy=true]')?.disabled).toBe(true);
+    const busy = host.querySelector<HTMLButtonElement>('button[aria-busy=true]');
+    expect(busy?.disabled).toBe(false);
+    expect(busy?.getAttribute('aria-disabled')).toBe('true');
     expect(host.querySelector('label[for=title]')?.textContent).toContain('Titel');
     expect(host.querySelector('#title-error')?.textContent).toContain('Pflichtfeld');
     expect(host.querySelector('input[type=checkbox]')?.closest('label')?.textContent).toContain('Abholen');
@@ -81,5 +83,66 @@ describe('Gemeinsame Komponenten', () => {
     view.componentRef.setInput('pageCount', 0);
     view.detectChanges();
     expect(view.nativeElement.querySelector('nav')).toBeNull();
+  });
+
+  describe('uiButton busy (REQ-UI-01)', () => {
+    @Component({
+      imports: [UiButton],
+      template: `
+        <button uiButton type="button" [busy]="busy()" (click)="clicked()">Speichern</button>
+        <form (submit)="submitted()">
+          <input name="title">
+          <button uiButton type="submit" [busy]="busy()">Absenden</button>
+        </form>
+      `,
+    })
+    class BusyView {
+      busy = signal(true);
+      clicked = vi.fn();
+      submitted = vi.fn();
+    }
+
+    function render(busy: boolean) {
+      const view = TestBed.createComponent(BusyView);
+      view.componentInstance.busy.set(busy);
+      view.detectChanges();
+      const host: HTMLElement = view.nativeElement;
+      document.body.appendChild(host);
+      return { view, host, button: host.querySelector<HTMLButtonElement>('button[type=button]')! };
+    }
+
+    it('REQ-UI-01: busy button stays focusable and keeps focus', () => {
+      const { view, button } = render(false);
+      button.focus();
+      view.componentInstance.busy.set(true);
+      view.detectChanges();
+
+      expect(button.disabled).toBe(false);
+      expect(button.getAttribute('aria-busy')).toBe('true');
+      expect(button.getAttribute('aria-disabled')).toBe('true');
+      expect(document.activeElement).toBe(button);
+    });
+
+    it('REQ-UI-01: click on a busy button does not reach the caller', () => {
+      const { view, button } = render(true);
+      button.click();
+      expect(view.componentInstance.clicked).not.toHaveBeenCalled();
+    });
+
+    it('REQ-UI-01: busy submit button does not submit its form', () => {
+      const { view, host } = render(true);
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+      host.querySelector<HTMLButtonElement>('button[type=submit]')!.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(view.componentInstance.submitted).not.toHaveBeenCalled();
+    });
+
+    it('REQ-UI-01: idle button is clickable and has no busy attributes', () => {
+      const { view, button } = render(false);
+      button.click();
+      expect(view.componentInstance.clicked).toHaveBeenCalledTimes(1);
+      expect(button.hasAttribute('aria-busy')).toBe(false);
+      expect(button.hasAttribute('aria-disabled')).toBe(false);
+    });
   });
 });

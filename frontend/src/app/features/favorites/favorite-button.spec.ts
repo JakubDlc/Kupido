@@ -92,4 +92,37 @@ describe('FavoriteButton', () => {
     expect(TestBed.inject(NotificationService).notices().map(n => n.message))
       .toContain('Das Inserat konnte nicht gemerkt werden. Bitte versuche es erneut.');
   });
+
+  it('REQ-FAV-01: keeps the focus on the button while and after toggling', () => {
+    create(true);
+    document.body.appendChild(fixture.nativeElement);
+    button().focus();
+
+    button().click();
+    fixture.detectChanges();
+    expect(button().getAttribute('aria-busy')).toBe('true');
+    // Browser nehmen einem deaktivierten Button den Fokus, jsdom nicht: deshalb disabled direkt prüfen.
+    expect(button().disabled).toBe(false);
+    expect(document.activeElement).toBe(button());
+
+    http.expectOne(`/api/favorites/${id}`).flush(null, { status: 204, statusText: 'No Content' });
+    fixture.detectChanges();
+    expect(button().getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(button());
+  });
+
+  it('REQ-FAV-01: a click while loading does not send a second request', () => {
+    create(true);
+
+    button().click();
+    fixture.detectChanges();
+    button().click();
+    fixture.detectChanges();
+
+    const request = http.expectOne(`/api/favorites/${id}`);
+    expect(request.request.method).toBe('PUT');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    fixture.detectChanges();
+    expect(button().getAttribute('aria-pressed')).toBe('true');
+  });
 });

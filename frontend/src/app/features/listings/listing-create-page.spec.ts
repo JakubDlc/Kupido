@@ -117,6 +117,34 @@ describe('ListingCreatePage', () => {
     fixture.detectChanges();
 
     expect(create).toHaveBeenCalledTimes(1);
-    expect(fixture.nativeElement.querySelector('button[type="submit"]').disabled).toBe(true);
+    // #81: busy-Buttons bleiben fokussierbar (aria-disabled statt disabled) und ignorieren Klicks selbst.
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('REQ-INS-01: pressing Enter in the form while saving does not create a second listing', () => {
+    setup(() => NEVER);
+    component.form.patchValue(validValues);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const submitButton = host.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    submitButton.click();
+    fixture.detectChanges();
+    expect(create).toHaveBeenCalledTimes(1);
+
+    // Enter in einem Eingabefeld: Der Browser löst dabei einen Klick auf den Standard-Submit-Button
+    // des Formulars aus (implizites Absenden). jsdom bildet das nicht nach, deshalb wird der Klick hier
+    // wie im Browser ausgelöst.
+    const input = host.querySelector<HTMLInputElement>('input[formControlName="title"]')!;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    const implicitClick = new MouseEvent('click', { bubbles: true, cancelable: true });
+    submitButton.dispatchEvent(implicitClick);
+    fixture.detectChanges();
+
+    expect(implicitClick.defaultPrevented).toBe(true);
+    expect(create).toHaveBeenCalledTimes(1);
   });
 });

@@ -28,7 +28,15 @@ test('REQ-FAV-01 REQ-MSG-01 REQ-MSG-02 REQ-UI-01: favorites and messages work in
   await page.goto('/');
   const card = page.locator('ui-listing-card').filter({ has: page.getByRole('link', { name: title, exact: true }) });
   await expect(card.getByRole('button', { name: 'Merken' })).toBeEnabled();
-  await card.getByRole('button', { name: 'Merken' }).click();
+  // The UI updates optimistically; wait for persistence before reloading the page.
+  const [saved] = await Promise.all([
+    page.waitForResponse(response =>
+      new URL(response.url()).pathname === `/api/favorites/${listing.id}` &&
+      response.request().method() === 'PUT'),
+    card.getByRole('button', { name: 'Merken' }).click(),
+  ]);
+  expect(saved.status()).toBe(204);
+  await expect(card.getByRole('button', { name: 'Gemerkt' })).toBeEnabled();
   await expect(card.getByRole('button', { name: 'Gemerkt' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page).toHaveURL('/');
 

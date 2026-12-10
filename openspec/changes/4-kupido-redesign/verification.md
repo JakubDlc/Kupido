@@ -39,3 +39,9 @@ Oberflächen und das responsive Layout. Keine Änderung an Services oder Geschä
 - Neuer Live-Integrationstest mit zwei Konten: Inserat merken, Merkliste öffnen,
   Verkäufer kontaktieren, Konversation und Posteingang im Dark Mode bei 375 px.
 - Die separate Testdatenbank wurde nach dem Test beendet; der bestehende Docker-Stack blieb unverändert.
+
+## CI-Nachbesserung – PR #84
+
+- Main (ff11fe6, #83) mit Fokusbeibehaltung bei busy-Buttons übernommen; Theme-Farben und Busy-Hover-Schutz kombiniert.
+- Browser-Integration wartet auf die erfolgreiche PUT-Antwort (204), bevor die Merkliste neu geladen wird. Die optimistische UI-Aktualisierung allein genügt nicht als Persistenznachweis.
+- Lokal: Produktionsbuild und .NET-Build erfolgreich, 117 Frontend-Unit-Tests, 175 Backend-Tests, 17 Browser-Tests sowie drei zusätzliche Wiederholungen des Integrationstests erfolgreich.
