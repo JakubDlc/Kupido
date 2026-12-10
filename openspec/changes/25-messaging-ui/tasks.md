@@ -18,8 +18,8 @@
 
 ## 4. Konversationsansicht (REQ-MSG-01, REQ-MSG-02)
 
-- [ ] 4.1 Tests `it('REQ-MSG-02: ...')` und `it('REQ-MSG-01: ...')`: chronologische Anzeige, eigene/fremde unterscheidbar, Antwort erscheint am Ende, Fehler beim Antworten behält Text, Fehlermeldung bei 403/404, Guard; Tests schlagen zunächst fehl
-- [ ] 4.2 `ConversationPage` umsetzen, Platzhalter `messages/:id` ersetzen, Guard setzen; Tests aus 4.1 sind grün
+- [x] 4.1 Tests `it('REQ-MSG-02: ...')` und `it('REQ-MSG-01: ...')`: chronologische Anzeige, eigene/fremde unterscheidbar, Antwort erscheint am Ende, Fehler beim Antworten behält Text, Fehlermeldung bei 403/404, Guard; Tests schlagen zunächst fehl
+- [x] 4.2 `ConversationPage` umsetzen, Platzhalter `messages/:id` ersetzen, Guard setzen; Tests aus 4.1 sind grün
 
 ## 5. Abschluss
 
