@@ -21,25 +21,27 @@ import {
   template: `
     <section class="hero">
       <div class="hero-content">
-        <h1>Gebrauchtes kaufen und verkaufen.</h1>
-        <p>Der Kleinanzeigen-Marktplatz für Dinge, die du weitergeben möchtest.</p>
+        <span class="hero-tag">DEIN MARKTPLATZ FÜR SECONDHAND</span>
+        <h1>Entdecke Neues. Gib Altem ein zweites Leben.</h1>
+        <p>Finde besondere Dinge in deiner Nähe oder verkaufe, was du nicht mehr brauchst.</p>
         <a class="action action-primary" routerLink="/listings/create">Inserat erstellen</a>
       </div>
     </section>
     <section class="overview" aria-labelledby="listing-heading">
-      <div class="overview-heading">
-        <div>
-          <p class="eyebrow">Marktplatz</p>
-          <h2 id="listing-heading">Aktuelle Inserate</h2>
-        </div>
-        <span>{{ result?.totalCount ?? 0 }} Treffer</span>
-      </div>
-
       <form class="filters" (ngSubmit)="applyFilters()">
-        <label>
-          <span>Suche</span>
-          <input type="search" [(ngModel)]="query" name="query" placeholder="Was suchst du?" />
-        </label>
+        <div class="search-bar">
+          <label class="search-field">
+            <span>Was suchst du?</span>
+            <input type="search" [(ngModel)]="query" name="query" placeholder="Suche nach Artikeln, Marken und mehr" />
+          </label>
+          <button type="submit" class="action action-primary">Suchen</button>
+        </div>
+        <aside class="filter-panel" aria-label="Suchfilter">
+          <h2>Filter</h2>
+          <button type="button" class="filter-toggle action" [attr.aria-expanded]="filtersExpanded" aria-controls="filter-fields" (click)="filtersExpanded = !filtersExpanded">
+            {{ filtersExpanded ? 'Filter ausblenden' : 'Filter anzeigen' }}
+          </button>
+          <div id="filter-fields" class="filter-fields" [class.is-expanded]="filtersExpanded">
         <label>
           <span>Kategorie</span>
           <input type="text" [(ngModel)]="category" name="category" placeholder="Alle Kategorien" />
@@ -69,8 +71,17 @@ import {
           </select>
         </label>
         <button type="submit" class="action action-primary">Filtern</button>
+          </div>
+        </aside>
       </form>
-
+      <div class="results">
+        <div class="overview-heading">
+          <div>
+            <p class="eyebrow">Marktplatz</p>
+            <h2 id="listing-heading">Aktuelle Inserate</h2>
+          </div>
+          <span>{{ result?.totalCount ?? 0 }} Treffer</span>
+        </div>
       @if (loading) {
         <ui-spinner label="Inserate werden geladen" />
       } @else if (error) {
@@ -100,129 +111,46 @@ import {
           (pageChange)="changePage($event)"
         />
       }
+      </div>
     </section>
   `,
   styles: `
-    .hero {
-      background: var(--color-secondary);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-lg);
-      display: grid;
-      min-height: clamp(18rem, 34vw, 26rem);
-      padding: clamp(1.25rem, 6vw, 5rem);
+    .hero { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(120deg, #5b21b6, #7c3aed 65%, #a78bfa); color: white; border-radius: var(--radius-lg); padding: clamp(1.5rem, 3vw, 2.75rem); }
+    .hero::after { content: ''; position: absolute; z-index: -1; width: 380px; height: 380px; border: 50px solid #ffffff19; border-radius: 50%; right: -100px; bottom: -180px; box-shadow: 0 0 0 55px #ffffff0d; }
+    .hero-content { max-width: 48rem; }
+    .hero-tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .09em; margin-bottom: 1rem; }
+    h1 { font-size: clamp(1.75rem, 3.5vw, 2.8rem); letter-spacing: -.045em; line-height: 1.1; margin: 0; text-wrap: balance; }
+    .hero p { max-width: 45ch; margin: 1rem 0 1.5rem; color: #f5f3ff; }
+    .hero .action { background: white; color: #5b21b6; }
+    .hero .action:hover { background: #ede9fe; }
+    .overview { display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: start; gap: 1.5rem; padding-block: 1.5rem; }
+    .filters { display: contents; }
+    .search-bar { grid-column: 1 / -1; display: flex; align-items: end; gap: .75rem; padding: 1rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+    .search-field { flex: 1; min-width: 0; }
+    .filter-panel { display: grid; gap: 1rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1.25rem; }
+    .filter-fields { display: grid; gap: 1rem; }
+    .filter-toggle { display: none; }
+    .filter-panel h2 { font-size: 1.1rem; margin: 0; }
+    .filters label { display: grid; gap: .35rem; font-size: .875rem; font-weight: 600; min-width: 0; }
+    .filters input, .filters select { width: 100%; min-height: 2.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: .55rem .75rem; color: var(--color-text); background: var(--color-background); font-weight: 400; }
+    .overview-heading { display: flex; align-items: end; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; }
+    .overview-heading h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.03em; }
+    .eyebrow { color: var(--color-accent); font-weight: 600; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 .15rem; }
+    .overview-heading > span { color: var(--color-muted); white-space: nowrap; font-size: .875rem; }
+    .listing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .listing-link { color: inherit; text-decoration: none; }
+    @media (max-width: 1050px) { .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) {
+      .overview { grid-template-columns: minmax(0, 1fr); }
+      .filter-panel { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 1rem; }
+      .filter-toggle { display: inline-flex; border-color: var(--color-border); background: var(--color-background); color: var(--color-text); font-size: .875rem; }
+      .filter-fields { display: none; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-fields.is-expanded { display: grid; }
     }
-
-    .hero-content {
-      align-self: center;
-      max-width: 43rem;
-    }
-
-    h1 {
-      font-size: clamp(2.15rem, 5.2vw, 4.25rem);
-      letter-spacing: -0.055em;
-      line-height: 1.02;
-      margin: 0;
-      text-wrap: balance;
-    }
-
-    .hero p {
-      max-width: 37ch;
-      margin-block: var(--space-4) var(--space-5);
-    }
-
-    .overview {
-      padding-block: var(--space-6);
-    }
-
-    .overview-heading {
-      align-items: end;
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: var(--space-4);
-    }
-
-    .overview-heading h2 {
-      margin: 0;
-    }
-
-    .overview-heading > span {
-      color: var(--color-muted);
-    }
-
-    .eyebrow {
-      color: var(--color-muted);
-      margin: 0 0 var(--space-1);
-    }
-
-    .filters {
-      align-items: end;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      display: grid;
-      gap: var(--space-3);
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      margin-bottom: var(--space-5);
-      padding: var(--space-4);
-    }
-
-    .filters label {
-      display: grid;
-      gap: var(--space-1);
-    }
-
-    .filters input,
-    .filters select {
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-      min-height: 2.75rem;
-      padding-inline: var(--space-3);
-      width: 100%;
-    }
-
-    .filters .action {
-      min-height: 2.75rem;
-    }
-
-    .listing-grid {
-      display: grid;
-      gap: var(--space-4);
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .listing-link {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .empty-state {
-      border: 1px dashed var(--color-border);
-      border-radius: var(--radius-md);
-      padding: var(--space-6);
-      text-align: center;
-    }
-
-    @media (max-width: 900px) {
-      .filters {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .listing-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 560px) {
-      .filters,
-      .listing-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .overview-heading {
-        align-items: start;
-        flex-direction: column;
-        gap: var(--space-2);
-      }
+    @media (max-width: 520px) {
+      .listing-grid { grid-template-columns: 1fr; }
+      .filter-fields { grid-template-columns: 1fr; }
+      .search-bar { flex-direction: column; align-items: stretch; }
     }
   `,
 })
@@ -240,6 +168,7 @@ export class Home implements OnInit {
   protected loading = true;
   protected error = false;
 
+  protected filtersExpanded = false;
   protected query = '';
   protected category = '';
   protected location = '';

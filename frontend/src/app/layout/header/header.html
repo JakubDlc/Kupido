@@ -6,6 +6,14 @@
     <a class="action action-primary create" routerLink="/listings/create" (click)="closeMenu(false)">
       <span aria-hidden="true">+</span> Inserat erstellen
     </a>
+    <label class="theme-picker">
+      <span class="theme-label">Design</span>
+      <select aria-label="Erscheinungsbild" [value]="theme.preference()" (change)="changeTheme($event)">
+        <option value="system">System</option>
+        <option value="light">Hell</option>
+        <option value="dark">Dunkel</option>
+      </select>
+    </label>
     <button #menuToggle class="menu-toggle action" type="button" aria-controls="primary-navigation"
       [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">Menü</button>
     <nav id="primary-navigation" aria-label="Hauptnavigation" class="navigation" [class.is-open]="menuOpen()">

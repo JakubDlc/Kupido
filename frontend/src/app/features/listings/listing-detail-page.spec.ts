@@ -50,6 +50,8 @@ describe('ListingDetailPage', () => {
     expect(element.textContent).toContain('Gebraucht');
     expect(element.textContent).toContain('Anna Muster');
     expect(element.querySelectorAll('img').length).toBe(2);
+    expect(element.querySelector('.listing-detail .gallery')).not.toBeNull();
+    expect(element.querySelector('.listing-detail .detail-info h1')?.textContent).toContain('Fahrrad');
   });
 
   it('REQ-INS-04: shows a message when the listing does not exist', () => {

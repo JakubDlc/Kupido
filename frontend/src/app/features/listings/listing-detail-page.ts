@@ -13,7 +13,9 @@ import { ListingService } from './listing.service';
   styles: `
     .listing-detail {
       display: grid;
-      gap: var(--space-5, 2rem);
+      gap: 1.5rem;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
     }
 
     .meta {
@@ -24,10 +26,22 @@ import { ListingService } from './listing.service';
     .gallery {
       display: grid;
       gap: var(--space-3, 1rem);
-      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 1rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
     }
 
-    h2 {
+    .detail-info { display: grid; gap: 1rem; min-width: 0; }
+    .surface-panel { padding: 1.5rem; }
+    .back-link { display: inline-block; text-decoration: none; margin-bottom: 1.25rem; font-weight: 600; }
+    .gallery ui-image:first-child { grid-column: 1 / -1; }
+    .summary h1 { font-size: clamp(1.65rem, 3vw, 2.5rem); letter-spacing: -.04em; line-height: 1.15; }
+    .summary ui-price { display: block; color: var(--color-accent); font-size: 1.75rem; margin-top: 1rem; }
+    .description p { white-space: pre-wrap; }
+    @media (max-width: 760px) { .listing-detail { grid-template-columns: 1fr; } }
+    h2 { font-size: 1.15rem;
       margin-block: 0 var(--space-2, 0.5rem);
     }
 

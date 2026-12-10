@@ -1,6 +1,7 @@
-<main class="page-container">
-  <section class="surface-panel create-panel" aria-labelledby="create-heading">
+<div class="create-page">
+  <section class="create-panel" aria-labelledby="create-heading">
     <header>
+      <p class="eyebrow">VERKAUFEN AUF KUPIDO</p>
       <h1 id="create-heading">Inserat erstellen</h1>
       <p>Mit * markierte Angaben sind Pflichtfelder.</p>
     </header>
@@ -10,6 +11,8 @@
     }
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <section class="surface-panel form-section" aria-labelledby="basic-heading">
+      <h2 id="basic-heading">01 · Angaben zum Artikel</h2>
       <div class="grid">
         <ui-field fieldId="create-title" label="Titel" required [error]="messageFor('title')">
           <input id="create-title" uiInput formControlName="title" maxlength="100" placeholder="z. B. Fahrrad"
@@ -42,8 +45,10 @@
           placeholder="Zustand, Alter, Abholung ..." [attr.aria-invalid]="isInvalid('description')"></textarea>
       </ui-field>
 
-      <fieldset class="images">
-        <legend>Bilder (optional, höchstens {{ maxImages }} URLs)</legend>
+      </section>
+
+      <fieldset class="images surface-panel">
+        <legend>02 · Bilder (optional, höchstens {{ maxImages }} URLs)</legend>
         @for (control of imageUrls.controls; track control; let i = $index) {
           <div class="image-row">
             <ui-field [fieldId]="'create-image-' + i" [label]="'Bild ' + (i + 1) + ' (URL)'"
@@ -59,7 +64,7 @@
         }
       </fieldset>
 
-      <div class="actions">
+      <div class="actions surface-panel">
         <button uiButton type="submit" [busy]="saving()">
           {{ saving() ? 'Speichern …' : 'Inserat veröffentlichen' }}
         </button>
@@ -67,4 +72,4 @@
       </div>
     </form>
   </section>
-</main>
+</div>
