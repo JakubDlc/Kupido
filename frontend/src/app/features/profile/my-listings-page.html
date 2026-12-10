@@ -1,21 +1,71 @@
-<main class="page-container">
-  <section class="surface" aria-labelledby="listings-heading">
-    <h1 id="listings-heading">Meine Inserate</h1>
-    @if (loading) { <p>Lade Inserate ...</p> }
-    @if (error) { <p role="alert">{{ error }}</p> }
-    @if (!loading && !error && listings.length === 0) {
-      <div class="empty-state">
-        <h2>Noch keine Inserate</h2>
-        <p>Stelle jetzt deinen ersten Artikel ein.</p>
-        <a class="action action-primary" routerLink="/listings/create">Inserat erstellen</a>
+<div class="my-listings-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Dein Konto</p>
+      <h1 id="listings-heading">Meine Inserate</h1>
+      <p>Behalte deine Angebote und deren Status im Überblick.</p>
+    </div>
+    @if (loading || error || listings.length > 0) {
+      <a class="action action-primary create-action" routerLink="/listings/create"><span aria-hidden="true">+</span> Inserat erstellen</a>
+    }
+  </header>
+
+  @if (loading) {
+    <section class="surface-panel"><ui-spinner label="Lade Inserate …" /></section>
+  } @else if (error) {
+    <ui-alert kind="error">{{ error }}</ui-alert>
+  } @else {
+    <section class="stats" aria-label="Übersicht der angezeigten Inserate">
+      <div class="stat surface-panel">
+        <span class="stat-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+        <div><p>Angezeigt</p><strong>{{ listings.length }}</strong></div>
       </div>
+      <div class="stat surface-panel">
+        <span class="stat-icon active-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>
+        <div><p>Aktive Inserate</p><strong>{{ activeCount }}</strong></div>
+      </div>
+      <div class="stat surface-panel">
+        <span class="stat-icon sold-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2m-7 7 2 2 4-4"/></svg></span>
+        <div><p>Verkaufte Inserate</p><strong>{{ listings.length - activeCount }}</strong></div>
+      </div>
+    </section>
+
+    @if (listings.length === 0) {
+      <section class="surface-panel empty-state">
+        <div class="empty-icon" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8m-4-4h8"/></svg></div>
+        <h2>Noch keine Inserate</h2>
+        <p>Stelle jetzt deinen ersten Artikel ein und gib ungenutzten Dingen ein zweites Leben.</p>
+        <a class="action action-primary" routerLink="/listings/create">Inserat erstellen</a>
+      </section>
+    } @else {
+      <section aria-labelledby="offers-heading">
+        <div class="section-heading">
+          <h2 id="offers-heading">Deine Angebote</h2>
+          <span>{{ listings.length }} {{ listings.length === 1 ? 'Inserat' : 'Inserate' }}</span>
+        </div>
+        <div class="listing-grid">
+          @for (listing of listings; track listing.id) {
+            <article class="listing-card surface-panel">
+              <div class="card-visual">
+                <ui-image [src]="listing.imageUrls.length ? listing.imageUrls[0] : null" [alt]="listing.title" />
+                <span class="status-badge" [class.is-sold]="listing.isSold"><span aria-hidden="true"></span>{{ status(listing) }}</span>
+              </div>
+              <div class="card-content">
+                <p class="category">{{ listing.category }}</p>
+                <h3><a [routerLink]="['/listings', listing.id]">{{ listing.title }}</a></h3>
+                <ui-price [value]="listing.price" />
+                @if (listing.location) {
+                  <p class="meta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ listing.location }}</p>
+                }
+                <div class="card-footer">
+                  @if (listing.createdAt) { <time [attr.datetime]="listing.createdAt">Seit {{ listing.createdAt | date:'dd.MM.yyyy' }}</time> }
+                  <a [routerLink]="['/listings', listing.id]" [attr.aria-label]="listing.title + ' ansehen'">Ansehen <span aria-hidden="true">›</span></a>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
     }
-    @if (!loading && listings.length > 0) {
-      <ul>
-        @for (listing of listings; track listing.id) {
-          <li><strong>{{ listing.title }}</strong> · {{ listing.price | currency:'EUR' }} · <span>{{ status(listing) }}</span></li>
-        }
-      </ul>
-    }
-  </section>
-</main>
+  }
+</div>

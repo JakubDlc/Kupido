@@ -1,0 +1,48 @@
+.my-listings-page { max-width: 76rem; margin-inline: auto; display: grid; gap: 1.5rem; }
+.page-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
+.page-heading h1 { margin: .25rem 0 .4rem; font-size: clamp(1.8rem, 4vw, 2.7rem); line-height: 1.1; letter-spacing: -.045em; }
+.page-heading p { margin: 0; color: var(--color-muted); }
+.page-heading .eyebrow { color: var(--color-accent); font-size: .75rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.stat { padding: clamp(.85rem, 2.5vw, 1.5rem); display: flex; gap: .85rem; align-items: center; box-shadow: var(--shadow-sm); }
+.stat-icon, .empty-icon { flex: 0 0 auto; display: grid; place-items: center; background: var(--color-secondary); color: var(--color-accent); width: 3rem; height: 3rem; border-radius: var(--radius-md); }
+.active-icon { background: color-mix(in srgb, var(--color-success) 12%, var(--color-surface)); color: var(--color-success); }
+.stat p { margin: 0; color: var(--color-muted); font-size: .82rem; line-height: 1.25; }
+.stat strong { font-size: 1.7rem; letter-spacing: -.04em; line-height: 1.3; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; gap: .75rem; }
+.section-heading h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.025em; }
+.section-heading span { font-size: .875rem; color: var(--color-muted); }
+.listing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.listing-card { padding: .75rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; min-width: 0; }
+.listing-card:hover, .listing-card:focus-within { border-color: var(--color-primary); box-shadow: var(--shadow-md); }
+.card-visual { position: relative; }
+.card-visual ui-image { border-radius: var(--radius-md); }
+.status-badge { position: absolute; top: .65rem; left: .65rem; display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .65rem; border: 1px solid var(--color-border); border-radius: 99px; background: var(--color-surface); color: var(--color-success); font-weight: 650; font-size: .75rem; box-shadow: var(--shadow-sm); }
+.status-badge > span { display: block; width: .45rem; height: .45rem; background: currentColor; border-radius: 50%; }
+.status-badge.is-sold { color: var(--color-muted); }
+.card-content { padding: .85rem .25rem .1rem; display: flex; flex-direction: column; flex: 1; gap: .35rem; min-width: 0; }
+.category { color: var(--color-muted); font-size: .75rem; font-weight: 600; margin: 0; }
+.card-content h3 { font-size: 1.15rem; line-height: 1.3; margin: 0; letter-spacing: -.02em; }
+.card-content h3 a { color: var(--color-text); text-decoration: none; }
+.card-content h3 a:hover { color: var(--color-accent); text-decoration: underline; }
+.card-content ui-price { color: var(--color-accent); font-size: 1.4rem; }
+.meta { display: flex; align-items: center; gap: .35rem; color: var(--color-muted); margin: .15rem 0; font-size: .875rem; }
+.meta svg { flex-shrink: 0; }
+.card-footer { border-top: 1px solid var(--color-border); padding-top: .75rem; margin-top: auto; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+.card-footer time { color: var(--color-muted); font-size: .75rem; }
+.card-footer a { color: var(--color-accent); text-decoration: none; font-weight: 650; font-size: .875rem; margin-inline-start: auto; padding: .45rem; border-radius: var(--radius-md); }
+.card-footer a:hover { background: var(--color-secondary); }
+.empty-state { text-align: center; display: grid; justify-items: center; gap: .9rem; padding: clamp(1.5rem, 5vw, 4rem); box-shadow: var(--shadow-sm); }
+.empty-icon { width: 4.5rem; height: 4.5rem; border-radius: var(--radius-lg); }
+.empty-state h2, .empty-state p { margin: 0; }
+.empty-state p { max-width: 45ch; color: var(--color-muted); }
+@media (max-width: 1050px) { .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .page-heading { flex-direction: column; align-items: stretch; }
+  .create-action { align-self: flex-start; }
+  .listing-grid { grid-template-columns: 1fr; }
+  .stats { gap: .5rem; }
+  .stat { flex-direction: column; align-items: flex-start; gap: .4rem; padding: .75rem; }
+  .stat-icon { width: 2rem; height: 2rem; }
+  .stat p { font-size: .72rem; }
+}
