@@ -39,7 +39,7 @@ export const routes: Routes = [
   },
   { ...placeholder('messages/:id', 'Konversation'), canActivate: [authGuard] },
   { ...placeholder('messages', 'Nachrichten'), canActivate: [authGuard] },
-  { ...placeholder('favorites', 'Merkliste'), canActivate: [authGuard] },
+  { path: 'favorites', title: 'Merkliste | Kupido', loadComponent: () => import('./features/favorites/favorites-page').then(m => m.FavoritesPage), canActivate: [authGuard] },
   ...developmentRoutes,
   {
     path: '**',

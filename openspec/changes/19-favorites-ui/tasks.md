@@ -13,8 +13,8 @@
 
 ## 3. Seite Merkliste
 
-- [ ] 3.1 Tests `it('REQ-FAV-01: ...')` für die Seite: Liste mit Links, Entfernen, Leer-Hinweis, Guard leitet ohne Login zu `/login`; Tests schlagen zunächst fehl
-- [ ] 3.2 `FavoritesPage` umsetzen, Platzhalter der Route `favorites` ersetzen, Auth-Guard setzen; Tests aus 3.1 sind grün
+- [x] 3.1 Tests `it('REQ-FAV-01: ...')` für die Seite: Liste mit Links, Entfernen, Leer-Hinweis, Guard leitet ohne Login zu `/login`; Tests schlagen zunächst fehl
+- [x] 3.2 `FavoritesPage` umsetzen, Platzhalter der Route `favorites` ersetzen, Auth-Guard setzen; Tests aus 3.1 sind grün
 
 ## 4. Abschluss
 
