@@ -23,7 +23,7 @@
 
 ## 5. Abschluss
 
-- [ ] 5.1 `docker compose up` startet; im Browser: Kontakt senden → Konversation, Verkäufer sieht Konversation als ungelesen, Öffnen entfernt Hervorhebung, Antwort funktioniert, Zähler bis 2000; `npm test -- --watch=false` und `dotnet test backend` sind grün
+- [x] 5.1 `docker compose up` startet; im Browser: Kontakt senden → Konversation, Verkäufer sieht Konversation als ungelesen, Öffnen entfernt Hervorhebung, Antwort funktioniert, Zähler bis 2000; `npm test -- --watch=false` und `dotnet test backend` sind grün
 
 ## Workflow follow-up
 
