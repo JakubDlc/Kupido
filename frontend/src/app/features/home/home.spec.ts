@@ -1,12 +1,20 @@
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { provideKupidoApi } from '../../core/api';
+import { AuthService } from '../auth/auth.service';
 import { Home } from './home';
 import { ListingSearchService } from './listing-search.service';
+
+@Component({ template: '' })
+class Stub {}
 
 describe('Home', () => {
   let fixture: ComponentFixture<Home>;
   let search: { search: ReturnType<typeof vi.fn> };
+  const token = signal<string | null>(null);
 
   beforeEach(() => {
     search = {
@@ -31,11 +39,20 @@ describe('Home', () => {
       })),
     };
 
+    token.set(null);
     TestBed.configureTestingModule({
       imports: [Home],
       providers: [
         { provide: ListingSearchService, useValue: search },
-        provideRouter([]),
+        // Merken-Button auf der Karte (REQ-FAV-01) braucht Login-Zustand und API.
+        provideKupidoApi(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { token, signedIn: () => Boolean(token()) } },
+        provideRouter([
+          { path: '', component: Stub },
+          { path: 'listings/:id', component: Stub },
+          { path: 'login', component: Stub },
+        ]),
       ],
     });
     fixture = TestBed.createComponent(Home);
@@ -120,5 +137,95 @@ describe('Home', () => {
     search.search.mockReturnValueOnce(throwError(() => new Error('failed')));
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Inserate konnten nicht geladen werden');
+  });
+
+  describe('Merken-Button auf der Karte', () => {
+    let http: HttpTestingController;
+    const card = (): HTMLElement => fixture.nativeElement.querySelector('ui-listing-card');
+    const button = (): HTMLButtonElement => card().querySelector('app-favorite-button button')!;
+    const titleLink = (): HTMLAnchorElement => card().querySelector('h2 a')!;
+
+    async function render(signedIn: boolean, favorites: string[] = []) {
+      token.set(signedIn ? 'jwt' : null);
+      http = TestBed.inject(HttpTestingController);
+      await TestBed.inject(Router).navigateByUrl('/');
+      fixture.detectChanges();
+      if (signedIn) {
+        http.expectOne('/api/favorites?page=1&pageSize=100').flush({
+          items: favorites.map(listingId => ({ listingId, title: 'Fahrrad', price: 250, thumbnailUrl: null, favoritedAt: '' })),
+          page: 1, pageSize: 100, totalCount: favorites.length,
+        });
+        fixture.detectChanges();
+      }
+    }
+
+    afterEach(() => http.verify());
+
+    it('REQ-FAV-01: marks a listing from its card without opening the detail page', async () => {
+      await render(true);
+      expect(button().getAttribute('aria-pressed')).toBe('false');
+
+      button().click();
+      const request = http.expectOne('/api/favorites/1');
+      expect(request.request.method).toBe('PUT');
+      request.flush(null, { status: 204, statusText: 'No Content' });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(button().getAttribute('aria-pressed')).toBe('true');
+      expect(TestBed.inject(Router).url).toBe('/');
+    });
+
+    it('REQ-FAV-01: removes a favorite from its card without opening the detail page', async () => {
+      await render(true, ['1']);
+      expect(button().getAttribute('aria-pressed')).toBe('true');
+
+      button().click();
+      const request = http.expectOne('/api/favorites/1');
+      expect(request.request.method).toBe('DELETE');
+      request.flush(null, { status: 204, statusText: 'No Content' });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(button().getAttribute('aria-pressed')).toBe('false');
+      expect(TestBed.inject(Router).url).toBe('/');
+    });
+
+    it('REQ-FAV-01: opens the detail page when the card title is clicked', async () => {
+      await render(false);
+      expect(titleLink().textContent?.trim()).toBe('Fahrrad');
+      expect(titleLink().getAttribute('href')).toBe('/listings/1');
+
+      titleLink().click();
+      await fixture.whenStable();
+
+      expect(TestBed.inject(Router).url).toBe('/listings/1');
+    });
+
+    it('REQ-FAV-01: sends guests to the login page from the card', async () => {
+      await render(false);
+      const router = TestBed.inject(Router);
+      const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+      button().click();
+
+      expect(navigate).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: '/' } });
+      http.expectNone(() => true);
+    });
+
+    it('REQ-FAV-01: title link and button are separate, non-nested keyboard targets', async () => {
+      await render(false);
+      const link = titleLink();
+      const favorite = button();
+
+      expect(link.hasAttribute('href')).toBe(true);
+      expect(favorite.tagName).toBe('BUTTON');
+      expect(favorite.closest('a')).toBeNull();
+      expect(link.contains(favorite)).toBe(false);
+      expect(card().closest('a')).toBeNull();
+      expect(link.tabIndex).toBe(0);
+      expect(favorite.tabIndex).toBe(0);
+      expect(link.compareDocumentPosition(favorite) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
   });
 });

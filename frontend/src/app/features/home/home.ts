@@ -9,6 +9,7 @@ import {
   UiPagination,
   UiSpinner,
 } from '../../shared/ui';
+import { FavoriteButton } from '../favorites/favorite-button';
 import {
   ListingSearchItem,
   ListingSearchParams,
@@ -17,7 +18,7 @@ import {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, UiAlert, UiEmpty, UiListingCard, UiPagination, UiSpinner],
+  imports: [CommonModule, FavoriteButton, FormsModule, RouterLink, UiAlert, UiEmpty, UiListingCard, UiPagination, UiSpinner],
   template: `
     <section class="hero">
       <div class="hero-content">
@@ -82,16 +83,17 @@ import {
       } @else {
         <div class="listing-grid">
           @for (listing of result.items; track listing.id) {
-            <a class="listing-link" [routerLink]="['/listings', listing.id]">
-              <ui-listing-card
-                [image]="firstImage(listing)"
-                [imageAlt]="listing.title"
-                [title]="listing.title"
-                [price]="listing.price"
-                [location]="listing.location"
-                [condition]="listing.condition"
-              />
-            </a>
+            <ui-listing-card
+              [image]="firstImage(listing)"
+              [imageAlt]="listing.title"
+              [title]="listing.title"
+              [link]="['/listings', listing.id]"
+              [price]="listing.price"
+              [location]="listing.location"
+              [condition]="listing.condition"
+            >
+              <app-favorite-button [listingId]="listing.id" />
+            </ui-listing-card>
           }
         </div>
         <ui-pagination
@@ -188,11 +190,6 @@ import {
       display: grid;
       gap: var(--space-4);
       grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .listing-link {
-      color: inherit;
-      text-decoration: none;
     }
 
     .empty-state {

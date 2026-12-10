@@ -7,8 +7,8 @@
 
 ## 2. Merken-Button auf der Startseite
 
-- [ ] 2.1 Tests `it('REQ-FAV-01: ...')` in `home.spec.ts`: Button auf der Karte merkt bzw. entfernt; Klick auf den Button navigiert nicht; Klick auf den Titel öffnet `/listings/<id>`; Gäste werden zu `/login` weitergeleitet; Titel-Link und Button sind eigenständige, nicht verschachtelte fokussierbare Elemente; Tests schlagen zunächst fehl
-- [ ] 2.2 `home.ts` umbauen: `<a>`-Wrapper entfernen, `[link]` an die Karte, `app-favorite-button` in den Slot; neue und bestehende Tests der Startseite (#36) sind grün (bei angepasstem Test Begründung im PR)
+- [x] 2.1 Tests `it('REQ-FAV-01: ...')` in `home.spec.ts`: Button auf der Karte merkt bzw. entfernt; Klick auf den Button navigiert nicht; Klick auf den Titel öffnet `/listings/<id>`; Gäste werden zu `/login` weitergeleitet; Titel-Link und Button sind eigenständige, nicht verschachtelte fokussierbare Elemente; Tests schlagen zunächst fehl
+- [x] 2.2 `home.ts` umbauen: `<a>`-Wrapper entfernen, `[link]` an die Karte, `app-favorite-button` in den Slot; neue und bestehende Tests der Startseite (#36) sind grün (bei angepasstem Test Begründung im PR)
 
 ## 3. Abschluss
 
