@@ -68,7 +68,7 @@ GitHub-Project: `Kupido`. Status: Todo → In Progress → In Review → Done.
 ## Nachvollziehbarkeit (REQ-IDs)
 
 Jede Anforderung hat eine ID: `REQ-<MODUL>-<Nr>`, z. B. `REQ-INS-01`.
-Module: `AUTH`, `USR`, `INS`, `SRCH`, `MSG`, `FAV`, `UI`, `NF`.
+Module: `AUTH`, `USR`, `INS`, `SRCH`, `MSG`, `FAV`, `UI`, `NF`, `ADM` (Admin, Moderation).
 
 Die ID muss vorkommen in: Issue-Titel, Spec (`### Requirement: ... (REQ-INS-01)`), Test und PR-Beschreibung.
 
