@@ -23,6 +23,9 @@
           <ui-badge>Verkauft</ui-badge>
         }
         <ui-price [value]="item.price" />
+        <div class="actions">
+          <app-favorite-button [listingId]="item.id" />
+        </div>
       </header>
 
       <div class="gallery" aria-label="Bilder des Inserats">
