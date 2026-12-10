@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -228,6 +228,7 @@ import {
 })
 export class Home implements OnInit {
   private readonly searchService = inject(ListingSearchService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   protected result: {
     items: ListingSearchItem[];
@@ -269,11 +270,13 @@ export class Home implements OnInit {
       next: response => {
         this.result = response;
         this.loading = false;
+        this.changeDetector.detectChanges();
       },
       error: () => {
         this.result = null;
         this.error = true;
         this.loading = false;
+        this.changeDetector.detectChanges();
       },
     });
   }
