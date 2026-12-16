@@ -5,6 +5,7 @@ using Kupido.Api.Repositories;
 using Kupido.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -43,6 +44,15 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserProfileService, UserProfileService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
+var imageStoragePath = builder.Configuration["ImageStorage:Path"];
+if (string.IsNullOrWhiteSpace(imageStoragePath))
+{
+    imageStoragePath = Path.Combine(builder.Environment.ContentRootPath, "uploads");
+}
+imageStoragePath = Path.GetFullPath(imageStoragePath);
+Directory.CreateDirectory(imageStoragePath);
+builder.Services.AddSingleton(new ImageStorageOptions { Path = imageStoragePath });
+builder.Services.AddSingleton<IImageStorage, LocalImageStorage>();
 builder.Services.AddScoped<IListingRepository, ListingRepository>();
 builder.Services.AddScoped<IListingService, ListingService>();
 builder.Services.AddScoped<IFavoriteRepository, FavoriteRepository>();
@@ -76,6 +86,12 @@ if (!app.Environment.IsEnvironment("Testing") && configuredConnectionString is n
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+// Hochgeladene Bilder über die feste URL /api/images/... ausliefern (REQ-INS-05).
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(imageStoragePath),
+    RequestPath = ListingImageUrls.BasePath
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapHealthChecks("/api/health");

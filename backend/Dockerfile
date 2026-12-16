@@ -8,6 +8,7 @@ RUN dotnet publish Kupido.Api/Kupido.Api.csproj --configuration Release --no-res
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.12-alpine3.23@sha256:23c1e50c547546cb1192b84369ecfc6fa227cb447b17fee57456bd178962c213
 WORKDIR /app
 COPY --from=build /app .
+RUN mkdir -p /app/uploads && chown app:app /app/uploads
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 USER app

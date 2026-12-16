@@ -30,10 +30,15 @@ public sealed class KupidoApiFactory : WebApplicationFactory<Program>, IAsyncLif
     public const string JwtTestKey = "kupido-integration-tests-signing-key-0123456789";
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder(PostgresImage).Build();
+    private readonly string _imageStoragePath = Path.Combine(
+        Path.GetTempPath(), "kupido-tests-images-" + Guid.NewGuid().ToString("N"));
     private readonly List<Type> _dbContextTypes = [];
     private Respawner? _respawner;
 
     public string ConnectionString => _database.GetConnectionString();
+
+    /// <summary>Eigener temporärer Bildspeicher je Testlauf (REQ-INS-05).</summary>
+    public string ImageStoragePath => _imageStoragePath;
 
     /// <summary>Alle DbContexts, die die App (inkl. Test-Registrierungen) kennt und migriert werden.</summary>
     public IReadOnlyList<Type> DbContextTypes => _dbContextTypes;
@@ -46,6 +51,7 @@ public sealed class KupidoApiFactory : WebApplicationFactory<Program>, IAsyncLif
         builder.UseSetting($"ConnectionStrings:{ConnectionStringName}", ConnectionString);
         // Fester Schlüssel, damit echte Logins (POST /api/auth/login) im Test Tokens ausstellen können.
         builder.UseSetting("Jwt:Key", JwtTestKey);
+        builder.UseSetting("ImageStorage:Path", _imageStoragePath);
 
         builder.ConfigureTestServices(services =>
         {
@@ -92,11 +98,22 @@ public sealed class KupidoApiFactory : WebApplicationFactory<Program>, IAsyncLif
             TablesToIgnore = [new Table("__EFMigrationsHistory"), new Table(TestProbeDbContext.MigrationsHistoryTable)],
         });
         await _respawner.ResetAsync(connection);
+        if (Directory.Exists(_imageStoragePath))
+        {
+            foreach (var file in Directory.EnumerateFiles(_imageStoragePath))
+            {
+                File.Delete(file);
+            }
+        }
     }
 
     async Task IAsyncLifetime.DisposeAsync()
     {
         await base.DisposeAsync();
         await _database.DisposeAsync();
+        if (Directory.Exists(_imageStoragePath))
+        {
+            Directory.Delete(_imageStoragePath, recursive: true);
+        }
     }
 }
