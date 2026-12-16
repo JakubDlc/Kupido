@@ -22,9 +22,9 @@
 
 ## 5. Doku und Abschluss
 
-- [ ] 5.1 REQ-MSG-03 und REQ-FAV-02 als Kann-Anforderungen in `docs/traceability.md` eintragen (Übersicht und Detailabschnitt mit Szenario → Test) und prüfen, dass die Testanzahlen mit `--filter "Req=…"` übereinstimmen
-- [ ] 5.2 Browser-Check mit `docker compose up` (JWT_KEY nur temporär in der Shell gesetzt): Badge erscheint bei ungelesener Nachricht und verschwindet nach dem Öffnen; Merk-Zähler ändert sich beim Merken/Entfernen; als Gast kein Badge
-- [ ] 5.3 `dotnet build backend`, `dotnet test backend` und `npm test -- --watch=false` laufen grün
+- [x] 5.1 REQ-MSG-03 und REQ-FAV-02 als Kann-Anforderungen in `docs/traceability.md` eintragen (Übersicht und Detailabschnitt mit Szenario → Test) und prüfen, dass die Testanzahlen mit `--filter "Req=…"` übereinstimmen
+- [x] 5.2 Browser-Check mit `docker compose up` (JWT_KEY nur temporär in der Shell gesetzt): Badge erscheint bei ungelesener Nachricht und verschwindet nach dem Öffnen; Merk-Zähler ändert sich beim Merken/Entfernen; als Gast kein Badge
+- [x] 5.3 `dotnet build backend`, `dotnet test backend` und `npm test -- --watch=false` laufen grün
 
 ## Workflow follow-up
 
