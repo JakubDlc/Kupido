@@ -12,8 +12,8 @@
 
 ## 3. Frontend: Ungelesen-Badge im Header (REQ-MSG-03)
 
-- [ ] 3.1 Tests zuerst: `unread-count.service.spec.ts` (Abfrage nur eingeloggt, Aktualisierung nach `conversation()`), `header.spec.ts` (Badge „3“, „9+“, kein Badge bei 0 und für Gäste) mit `it('REQ-MSG-03: …')`
-- [ ] 3.2 `UnreadCountService`, Token `NAVIGATION_UNREAD_COUNT`, Badge im Header samt Screenreader-Text und Aktualisierung in `MessagesService.conversation()` umsetzen und prüfen, dass `npm test -- --watch=false` grün ist
+- [x] 3.1 Tests zuerst: `unread-count.service.spec.ts` (Abfrage nur eingeloggt, Aktualisierung nach `conversation()`), `header.spec.ts` (Badge „3“, „9+“, kein Badge bei 0 und für Gäste) mit `it('REQ-MSG-03: …')`
+- [x] 3.2 `UnreadCountService`, Token `NAVIGATION_UNREAD_COUNT`, Badge im Header samt Screenreader-Text und Aktualisierung in `MessagesService.conversation()` umsetzen und prüfen, dass `npm test -- --watch=false` grün ist
 
 ## 4. Frontend: Merk-Zähler auf der Detailseite (REQ-FAV-02)
 

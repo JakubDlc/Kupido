@@ -20,7 +20,8 @@
       <a routerLink="/" routerLinkActive="current" ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu(true)">Entdecken</a>
       <a routerLink="/messages" routerLinkActive="current" ariaCurrentWhenActive="page"
-        (click)="closeMenu(true)">Nachrichten</a>
+        (click)="closeMenu(true)">Nachrichten@if (unreadBadge(); as badge) {<span class="nav-badge"
+          aria-hidden="true">{{ badge }}</span><span class="visually-hidden"> ({{ unreadCount() }} ungelesen)</span>}</a>
       <a routerLink="/favorites" routerLinkActive="current" ariaCurrentWhenActive="page"
         (click)="closeMenu(true)">Merkliste</a>
       @if (signedIn()) {

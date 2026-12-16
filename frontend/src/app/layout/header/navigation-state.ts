@@ -9,3 +9,9 @@ export const NAVIGATION_LOGOUT = new InjectionToken<() => void>('NAVIGATION_LOGO
   providedIn: 'root',
   factory: () => () => undefined,
 });
+
+/** Anzahl der Konversationen mit ungelesenen Nachrichten für das Badge (REQ-MSG-03). */
+export const NAVIGATION_UNREAD_COUNT = new InjectionToken<Signal<number>>('NAVIGATION_UNREAD_COUNT', {
+  providedIn: 'root',
+  factory: () => signal(0).asReadonly(),
+});
