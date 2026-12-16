@@ -6,7 +6,7 @@ Die Capability stellt eine sichere Identität für Benutzer bereit und ermöglic
 
 ## ADDED Requirements
 
-### Requirement: REQ-AUTH-001 Registrierung
+### Requirement: REQ-AUTH-01 Registrierung
 Das System SHALL die Registrierung mit einer eindeutigen E-Mail-Adresse und einem mindestens acht Zeichen langen Passwort ermöglichen und SHALL das Passwort ausschließlich als BCrypt-Hash speichern.
 
 #### Scenario: Erfolgreiche Registrierung
@@ -29,7 +29,7 @@ Das System SHALL die Registrierung mit einer eindeutigen E-Mail-Adresse und eine
 - **WHEN** der Benutzer aus der Persistenz gelesen wird
 - **THEN** ist der gespeicherte Wert ein verifizierbarer BCrypt-Hash und nicht das ursprüngliche Passwort
 
-### Requirement: REQ-AUTH-002 Login und Logout
+### Requirement: REQ-AUTH-02 Login und Logout
 Das System SHALL gültige Zugangsdaten gegen den gespeicherten BCrypt-Hash prüfen, bei Erfolg einen JWT ausgeben und eine Logout-Aktion ermöglichen, die den bisherigen JWT im Frontend verwirft.
 
 #### Scenario: Erfolgreicher Login
@@ -52,7 +52,7 @@ Das System SHALL gültige Zugangsdaten gegen den gespeicherten BCrypt-Hash prüf
 - **WHEN** der Benutzer die Logout-Funktion ausführt
 - **THEN** entfernt das Frontend den JWT aus seiner Tokenablage und verwendet ihn bei nachfolgenden API-Aufrufen nicht mehr
 
-### Requirement: REQ-NF-002 Sicherheit der Authentifizierung
+### Requirement: REQ-NF-02 Sicherheit der Authentifizierung
 Das System SHALL geschützte API-Endpunkte nur mit einem gültigen, nicht abgelaufenen JWT zugänglich machen und SHALL Geheimnisse sowie Passwortdaten niemals über die API offenlegen.
 
 #### Scenario: Zugriff auf geschützten Endpunkt mit gültigem JWT
