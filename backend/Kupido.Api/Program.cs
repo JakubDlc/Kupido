@@ -50,6 +50,8 @@ builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IConversationRepository, ConversationRepository>();
 builder.Services.AddScoped<IMessagingService, MessagingService>();
+builder.Services.Configure<DemoDataOptions>(builder.Configuration.GetSection("DemoData"));
+builder.Services.AddScoped<DemoDataSeeder>();
 
 var app = builder.Build();
 
@@ -67,6 +69,8 @@ if (!app.Environment.IsEnvironment("Testing") && configuredConnectionString is n
     if (db.Database.IsRelational())
     {
         await db.Database.MigrateAsync();
+        // Demo-Vorlage nur, wenn bewusst aktiviert und nie in Production (REQ-NF-04).
+        await scope.ServiceProvider.GetRequiredService<DemoDataSeeder>().SeedIfEnabledAsync();
     }
 }
 
