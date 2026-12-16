@@ -15,4 +15,11 @@ export class ListingService {
   create(listing: CreateListing) {
     return this.api.post<Listing>('listings', listing, { notifyOnError: false });
   }
+
+  /** Lädt ein Bild zu einem bestehenden Inserat hoch (REQ-INS-05); Fehler zeigt das Formular an. */
+  uploadImage(listingId: string, file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.api.post<Listing>(`listings/${listingId}/images`, formData, { notifyOnError: false });
+  }
 }

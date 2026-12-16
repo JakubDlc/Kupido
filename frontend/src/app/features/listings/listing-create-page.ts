@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnDestroy, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -15,12 +15,20 @@ import { CreateListing, Listing } from './listing.models';
 import { ListingService } from './listing.service';
 
 const maximumImages = 5;
+const maximumImageBytes = 5 * 1024 * 1024;
+const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const minimumPrice = 0.01;
 const maximumPrice = 1_000_000;
 const imageUrlPattern = /^https?:\/\/\S+$/;
 
 const fieldsWithErrors = ['title', 'description', 'price', 'category', 'location', 'condition'] as const;
 type FieldWithError = (typeof fieldsWithErrors)[number];
+
+interface SelectedImage {
+  file: File;
+  previewUrl: string;
+  uploaded: boolean;
+}
 
 /** Die API behandelt reine Leerzeichen wie ein fehlendes Pflichtfeld. */
 function notBlank(control: AbstractControl): ValidationErrors | null {
@@ -76,6 +84,63 @@ function notBlank(control: AbstractControl): ValidationErrors | null {
       padding-inline: var(--space-1, 0.25rem);
     }
 
+    .upload {
+      display: grid;
+      gap: var(--space-2, 0.5rem);
+    }
+
+    .upload label {
+      font-weight: var(--weight-medium, 550);
+    }
+
+    .upload input[type='file'] {
+      font: inherit;
+      max-width: 100%;
+    }
+
+    .previews {
+      display: grid;
+      gap: var(--space-3, 0.75rem);
+      grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .preview {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md, 0.625rem);
+      display: grid;
+      gap: var(--space-2, 0.5rem);
+      padding: var(--space-2, 0.5rem);
+    }
+
+    .preview img {
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-sm, 0.4rem);
+      display: block;
+      object-fit: cover;
+      width: 100%;
+    }
+
+    .preview .cover {
+      color: var(--color-accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .preview .ui-button {
+      justify-self: start;
+    }
+
+    .url-hint {
+      color: var(--color-muted);
+      margin: var(--space-2, 0.5rem) 0 0;
+    }
+
     .image-row {
       align-items: end;
       display: grid;
@@ -107,7 +172,7 @@ function notBlank(control: AbstractControl): ValidationErrors | null {
     }
   `,
 })
-export class ListingCreatePage {
+export class ListingCreatePage implements OnDestroy {
   private readonly listings = inject(ListingService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly router = inject(Router);
@@ -149,13 +214,25 @@ export class ListingCreatePage {
     imageUrls: this.imageUrls,
   });
   protected readonly saving = signal(false);
+  protected readonly uploading = signal(false);
   protected readonly errorMessage = signal('');
+  protected readonly imageError = signal('');
   protected readonly fieldErrors = signal<Partial<Record<FieldWithError, string>>>({});
+  protected readonly selectedImages = signal<SelectedImage[]>([]);
   protected submitted = false;
+  /** ID des bereits angelegten Inserats, falls erst ein Bild-Upload fehlgeschlagen ist. */
+  private createdListingId: string | null = null;
+
+  ngOnDestroy(): void {
+    for (const image of this.selectedImages()) {
+      URL.revokeObjectURL(image.previewUrl);
+    }
+  }
 
   protected submit(): void {
     this.submitted = true;
     this.errorMessage.set('');
+    this.imageError.set('');
     this.fieldErrors.set({});
 
     if (this.form.invalid) {
@@ -164,6 +241,12 @@ export class ListingCreatePage {
     }
 
     if (this.saving()) {
+      return;
+    }
+
+    const pending = this.selectedImages().filter(image => !image.uploaded);
+    if (this.imageUrls.length + this.selectedImages().length > maximumImages) {
+      this.imageError.set(`Ein Inserat darf höchstens ${maximumImages} Bilder haben.`);
       return;
     }
 
@@ -179,11 +262,16 @@ export class ListingCreatePage {
     };
 
     this.saving.set(true);
+
+    if (this.createdListingId) {
+      this.uploadImages(this.createdListingId, pending);
+      return;
+    }
+
     this.listings.create(payload).subscribe({
       next: (listing: Listing) => {
-        this.saving.set(false);
-        this.notifications.show('Inserat erstellt.', 'success');
-        void this.router.navigate(['/listings', listing.id]);
+        this.createdListingId = listing.id;
+        this.uploadImages(listing.id, pending);
       },
       error: (error: unknown) => {
         this.saving.set(false);
@@ -193,7 +281,7 @@ export class ListingCreatePage {
   }
 
   protected addImage(): void {
-    if (this.imageUrls.length >= maximumImages) {
+    if (this.imageUrls.length + this.selectedImages().length >= maximumImages) {
       return;
     }
     this.imageUrls.push(this.formBuilder.nonNullable.control('', [Validators.pattern(imageUrlPattern)]));
@@ -201,6 +289,52 @@ export class ListingCreatePage {
 
   protected removeImage(index: number): void {
     this.imageUrls.removeAt(index);
+  }
+
+  protected onFilesSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    // Leeren, damit dieselbe Datei nach dem Entfernen erneut gewählt werden kann.
+    input.value = '';
+    if (files.length === 0) {
+      return;
+    }
+
+    this.imageError.set('');
+    const accepted = [...this.selectedImages()];
+    let remaining = maximumImages - this.imageUrls.length - accepted.length;
+    let message = '';
+
+    for (const file of files) {
+      if (!allowedImageTypes.has(file.type)) {
+        message = 'Erlaubt sind nur JPG, PNG und WebP.';
+        continue;
+      }
+      if (file.size > maximumImageBytes) {
+        message = 'Ein Bild darf höchstens 5 MB groß sein.';
+        continue;
+      }
+      if (remaining <= 0) {
+        message = `Ein Inserat darf höchstens ${maximumImages} Bilder haben.`;
+        continue;
+      }
+      accepted.push({ file, previewUrl: URL.createObjectURL(file), uploaded: false });
+      remaining -= 1;
+    }
+
+    if (message) {
+      this.imageError.set(message);
+    }
+    this.selectedImages.set(accepted);
+  }
+
+  protected removeSelectedImage(index: number): void {
+    const images = [...this.selectedImages()];
+    const [removed] = images.splice(index, 1);
+    if (removed) {
+      URL.revokeObjectURL(removed.previewUrl);
+    }
+    this.selectedImages.set(images);
   }
 
   protected isInvalid(name: FieldWithError): boolean {
@@ -237,6 +371,53 @@ export class ListingCreatePage {
 
   protected imageMessage(index: number): string {
     return this.imageInvalid(index) ? 'Bitte gib eine vollständige URL an (http:// oder https://).' : '';
+  }
+
+  private uploadImages(listingId: string, pending: readonly SelectedImage[]): void {
+    if (pending.length === 0) {
+      this.completeCreate(listingId);
+      return;
+    }
+
+    const [next, ...rest] = pending;
+    this.uploading.set(true);
+    this.listings.uploadImage(listingId, next.file).subscribe({
+      next: () => {
+        next.uploaded = true;
+        this.selectedImages.update(images => [...images]);
+        this.uploadImages(listingId, rest);
+      },
+      error: (error: unknown) => {
+        this.saving.set(false);
+        this.uploading.set(false);
+        this.showUploadFailure(error);
+      },
+    });
+  }
+
+  private completeCreate(listingId: string): void {
+    this.saving.set(false);
+    this.uploading.set(false);
+    this.notifications.show('Inserat erstellt.', 'success');
+    void this.router.navigate(['/listings', listingId]);
+  }
+
+  private showUploadFailure(error: unknown): void {
+    if (error instanceof ApiError && error.status === 400) {
+      this.imageError.set(
+        'Das Bild konnte nicht hochgeladen werden. Erlaubt sind höchstens 5 Bilder mit je maximal 5 MB im Format JPG, PNG oder WebP.',
+      );
+      return;
+    }
+    if (error instanceof ApiError && error.status === 403) {
+      this.imageError.set('Du darfst nur Bilder zu deinen eigenen Inseraten hinzufügen.');
+      return;
+    }
+    this.imageError.set(
+      error instanceof ApiError
+        ? error.message
+        : 'Das Bild konnte nicht hochgeladen werden. Bitte versuche es erneut.',
+    );
   }
 
   private showFailure(error: unknown): void {

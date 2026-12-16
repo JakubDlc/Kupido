@@ -7,7 +7,7 @@ function uniqueEmail(): string {
   return `e2e-listing-${Date.now()}-${Math.random().toString(16).slice(2)}@example.invalid`;
 }
 
-test('REQ-INS-01: Inserat im Browser anlegen und auf der Detailseite anzeigen', async ({ page, request }) => {
+test('REQ-INS-01 REQ-INS-05: Inserat im Browser anlegen, Bild hochladen und auf der Detailseite anzeigen', async ({ page, request }) => {
   const email = uniqueEmail();
 
   const registration = await request.post('/api/auth/register', { data: { email, password } });
@@ -47,6 +47,18 @@ test('REQ-INS-01: Inserat im Browser anlegen und auf der Detailseite anzeigen', 
   await page.getByRole('button', { name: 'Bild-URL hinzufügen' }).click();
   await page.locator('#create-image-0').fill(imageUrl);
 
+  // Kleines gültiges PNG als Upload-Datei (REQ-INS-05).
+  const pngBytes = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  await page.locator('#create-image-files').setInputFiles({
+    name: 'foto.png',
+    mimeType: 'image/png',
+    buffer: pngBytes,
+  });
+  await expect(page.getByRole('img', { name: 'Vorschau Bild 1' })).toBeVisible();
+
   await page.getByRole('button', { name: 'Inserat veröffentlichen' }).click();
 
   await expect(page).toHaveURL(
@@ -59,6 +71,7 @@ test('REQ-INS-01: Inserat im Browser anlegen und auf der Detailseite anzeigen', 
   for (const expected of ['123,45', 'Sport', 'Wien', 'Gebraucht', 'Im Browser angelegtes Testinserat.']) {
     await expect(detail).toContainText(expected);
   }
+  await expect(detail.getByRole('img', { name: `${title} – Bild 2` })).toBeVisible();
 
   const listingId = new URL(page.url()).pathname.split('/').pop();
   const detailResponse = await request.get(`/api/listings/${listingId}`);
@@ -66,6 +79,7 @@ test('REQ-INS-01: Inserat im Browser anlegen und auf der Detailseite anzeigen', 
   const stored = await detailResponse.json();
   expect(stored.title).toBe(title);
   expect(stored.price).toBe(123.45);
+  expect(stored.imageUrls).toContainEqual(expect.stringMatching(/^\/api\/images\/[0-9a-f]{32}\.png$/));
 
   expect(browserProblems).toEqual([]);
 });

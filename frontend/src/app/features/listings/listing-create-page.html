@@ -48,7 +48,35 @@
       </section>
 
       <fieldset class="images surface-panel">
-        <legend>02 · Bilder (optional, höchstens {{ maxImages }} URLs)</legend>
+        <legend>02 · Bilder (optional, höchstens {{ maxImages }} insgesamt)</legend>
+
+        <div class="upload">
+          <label for="create-image-files">Bilder auswählen oder fotografieren</label>
+          <input id="create-image-files" type="file" accept="image/jpeg,image/png,image/webp" multiple
+            [disabled]="saving()" (change)="onFilesSelected($event)" />
+          <p>JPG, PNG oder WebP, höchstens 5 MB pro Bild. Das erste Bild ist das Titelbild.</p>
+        </div>
+
+        @if (imageError(); as message) {
+          <ui-alert kind="error">{{ message }}</ui-alert>
+        }
+
+        @if (selectedImages().length > 0) {
+          <ul class="previews">
+            @for (image of selectedImages(); track image.previewUrl; let i = $index) {
+              <li class="preview">
+                <img [src]="image.previewUrl" [alt]="'Vorschau Bild ' + (i + 1)" />
+                @if (i === 0) {
+                  <span class="cover">Titelbild</span>
+                }
+                <button uiButton type="button" variant="outline" [attr.aria-label]="'Bild ' + (i + 1) + ' entfernen'"
+                  (click)="removeSelectedImage(i)">Entfernen</button>
+              </li>
+            }
+          </ul>
+        }
+
+        <p class="url-hint">Oder Bilder als URL angeben:</p>
         @for (control of imageUrls.controls; track control; let i = $index) {
           <div class="image-row">
             <ui-field [fieldId]="'create-image-' + i" [label]="'Bild ' + (i + 1) + ' (URL)'"
@@ -59,14 +87,18 @@
             <button uiButton type="button" variant="outline" (click)="removeImage(i)">Entfernen</button>
           </div>
         }
-        @if (imageUrls.length < maxImages) {
+        @if (imageUrls.length + selectedImages().length < maxImages) {
           <button uiButton type="button" variant="secondary" (click)="addImage()">Bild-URL hinzufügen</button>
         }
       </fieldset>
 
       <div class="actions surface-panel">
         <button uiButton type="submit" [busy]="saving()">
-          {{ saving() ? 'Speichern …' : 'Inserat veröffentlichen' }}
+          @if (saving()) {
+            {{ uploading() ? 'Bilder werden hochgeladen …' : 'Speichern …' }}
+          } @else {
+            Inserat veröffentlichen
+          }
         </button>
         <a class="cancel" routerLink="/my-listings">Abbrechen</a>
       </div>
