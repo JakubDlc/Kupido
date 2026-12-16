@@ -3,12 +3,12 @@
 ## 1. Backend: Anzahl ungelesener Konversationen (REQ-MSG-03)
 
 - [x] 1.1 Tests zuerst in `backend/Kupido.Tests/Messaging/UnreadCountTests.cs` mit `[Trait("Req", "REQ-MSG-03")]` für alle vier API-Szenarien (mehrere Nachrichten in einer Konversation, eigene/fremde zählen nicht, Öffnen senkt die Anzahl, 401) schreiben und prüfen, dass sie rot sind
-- [x] 1.2 `GET /api/conversations/unread-count` umsetzen (`UnreadCountDto`, `IMessagingService.GetUnreadConversationCountAsync`, `IConversationRepository.CountUnreadConversationsAsync`) und prüfen, dass `dotnet test backend --filter "Req=REQ-MSG-03"` grün ist
+- [x] 1.2 `GET /api/conversations/unread-count` umsetzen (`UnreadCountDto`, `IMessagingService.GetUnreadCountAsync`, `IConversationRepository.CountUnreadConversationsAsync`) und prüfen, dass `dotnet test backend --filter "Req=REQ-MSG-03"` grün ist
 
 ## 2. Backend: Anzahl der Merkungen im Inserat (REQ-FAV-02)
 
-- [ ] 2.1 Tests zuerst in `backend/Kupido.Tests/Favorites/FavoriteCountTests.cs` mit `[Trait("Req", "REQ-FAV-02")]` für alle vier API-Szenarien (2 Merkungen ohne Namen, 0, Merken/Entfernen, andere Inserate) schreiben und prüfen, dass sie rot sind
-- [ ] 2.2 `FavoriteCount` in `ListingDetailDto` ergänzen (`IListingRepository.CountFavoritesAsync`, `ListingService.GetByIdAsync`) und prüfen, dass `dotnet test backend` komplett grün ist (auch `ListingsDetailTests`)
+- [x] 2.1 Tests zuerst in `backend/Kupido.Tests/Favorites/FavoriteCountTests.cs` mit `[Trait("Req", "REQ-FAV-02")]` für alle vier API-Szenarien (2 Merkungen ohne Namen, 0, Merken/Entfernen, andere Inserate) schreiben und prüfen, dass sie rot sind
+- [x] 2.2 `FavoriteCount` in `ListingDetailDto` ergänzen (`IListingRepository.CountFavoritesAsync`, `ListingService.GetByIdAsync`) und prüfen, dass `dotnet test backend` komplett grün ist (auch `ListingsDetailTests`)
 
 ## 3. Frontend: Ungelesen-Badge im Header (REQ-MSG-03)
 

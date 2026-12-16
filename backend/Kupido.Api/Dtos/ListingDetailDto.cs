@@ -1,6 +1,9 @@
 namespace Kupido.Api.Dtos;
 
-/// <summary>Ein einzelnes Inserat mit dem Namen des Verkäufers (REQ-INS-04).</summary>
+/// <summary>
+/// Ein einzelnes Inserat mit dem Namen des Verkäufers (REQ-INS-04) und der Anzahl der Benutzer,
+/// die es gemerkt haben (REQ-FAV-02, ohne Namen).
+/// </summary>
 public sealed record ListingDetailDto(
     Guid Id,
     string Title,
@@ -13,4 +16,5 @@ public sealed record ListingDetailDto(
     DateTimeOffset CreatedAt,
     Guid SellerId,
     string SellerName,
-    bool IsSold);
+    bool IsSold,
+    int FavoriteCount);
