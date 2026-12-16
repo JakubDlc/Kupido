@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Kupido.Api.Controllers;
 
-/// <summary>Posteingang und Konversationen des angemeldeten Benutzers (REQ-MSG-02).</summary>
+/// <summary>Posteingang und Konversationen des angemeldeten Benutzers (REQ-MSG-02, REQ-MSG-03).</summary>
 [ApiController]
 [Authorize]
 [Route("api/conversations")]
@@ -30,6 +30,20 @@ public sealed class ConversationsController(IMessagingService messaging) : Contr
         }
 
         return Ok(await messaging.GetInboxAsync(userId, page, pageSize, cancellationToken));
+    }
+
+    /// <summary>Anzahl der Konversationen mit ungelesenen Nachrichten, ohne den Posteingang zu laden (REQ-MSG-03).</summary>
+    [HttpGet("unread-count")]
+    [ProducesResponseType<UnreadCountDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<UnreadCountDto>> GetUnreadCount(CancellationToken cancellationToken)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        return Ok(await messaging.GetUnreadCountAsync(userId, cancellationToken));
     }
 
     [HttpGet("{conversationId:guid}")]

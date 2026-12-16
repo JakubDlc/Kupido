@@ -16,6 +16,9 @@ public interface IMessagingService
     Task<PagedResult<ConversationSummaryDto>> GetInboxAsync(
         Guid userId, int page, int pageSize, CancellationToken cancellationToken = default);
 
+    /// <summary>Anzahl der Konversationen mit ungelesenen Nachrichten (REQ-MSG-03).</summary>
+    Task<UnreadCountDto> GetUnreadCountAsync(Guid userId, CancellationToken cancellationToken = default);
+
     /// <summary>Öffnet eine Konversation und markiert die Nachrichten des Gegenübers als gelesen (REQ-MSG-02).</summary>
     Task<OpenConversationResult> OpenConversationAsync(
         Guid userId, Guid conversationId, CancellationToken cancellationToken = default);

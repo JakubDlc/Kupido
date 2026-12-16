@@ -15,6 +15,8 @@ Die Matrix wird bis Projektende gepflegt. Stand: 16. Dezember 2026, `main` nach 
    und die Anzahl mit `dotnet test backend --filter "Req=REQ-XXX-NN"`.
 4. Commit `docs(traceability): REQ-XXX-NN ergänzen (#28)`, PR nach `main` mit „Teil von #28“.
 
+**Kann-Anforderungen** (optionale Erweiterungen über das MVP hinaus) sind in der Spalte *Beschreibung* mit **Kann:** markiert.
+
 **Status-Werte:** `offen` (nur Issue) · `Spec` (Spec gemerged, nicht umgesetzt) · `in Arbeit` (Umsetzungs-PR offen) · `umgesetzt` (Code und Tests auf `main`) · `archiviert` (umgesetzt und Change archiviert, Spec liegt in `openspec/specs/`).
 
 Abkürzungen: `specs/…` steht für `openspec/specs/…`, `archive/…` für `openspec/changes/archive/…`. In der Spalte **Tests** steht **BE** für Backend-Tests (xUnit, Anzahl laut `dotnet test backend --filter "Req=…"`, Theories einzeln gezählt), **FE** für Angular-Unit-Tests (`npm test`, `it.each` einzeln gezählt) und **E2E** für Playwright-Tests in `frontend/e2e/` (laufen im Frontend-Job in CI, nicht in `npm test`; ein Test mit mehreren IDs zählt bei jeder ID).
@@ -24,11 +26,11 @@ Abkürzungen: `specs/…` steht für `openspec/specs/…`, `archive/…` für `o
 | Anforderung | Beschreibung | Issue | Spec + Szenario | Tests | PR | Status |
 |---|---|---|---|---|---|---|
 | **Auth & Profil** | | | | | | |
-| REQ-AUTH-01 | Registrierung | #12 | `specs/user-auth/spec.md`, Requirement `REQ-AUTH-01 Registrierung` (4 Szenarien) ([Details](#req-auth-01)) | BE 3 (`AuthTests`, Trait noch `REQ-AUTH-001`) | #44, #47; Spec-ID korrigiert in #88 | archiviert. Tests mit alter ID, siehe [Offene Punkte](#offene-punkte). |
-| REQ-AUTH-02 | Login und Logout (JWT) | #12 | dieselbe Spec, Requirement `REQ-AUTH-02 Login und Logout` (4 Szenarien) ([Details](#req-auth-02)) | BE 3 (`AuthTests`), FE 2 (`auth.service.spec.ts`), alle mit Trait/Titel `REQ-AUTH-002` | #44, #47; #88 | archiviert. Tests mit alter ID. |
-| REQ-NF-02 | Sicherheit der Authentifizierung (Passwort-Hash, Token, Guard) | #12 | dieselbe Spec, Requirement `REQ-NF-02 Sicherheit der Authentifizierung` (4 Szenarien) ([Details](#req-nf-02)) | BE 4 (`AuthTests` 3, `JwtTokenServiceTests` 1), FE 4 (`auth.guard.spec.ts`, `auth.interceptor.spec.ts`), alle mit `REQ-NF-002` | #44, #47; #88 | archiviert. Tests mit alter ID. |
-| REQ-USR-01 | Eigenes Profil anzeigen und bearbeiten | #48 | `specs/user/spec.md`, Requirement `REQ-USR-01 …` (4 Szenarien); Darstellung: `specs/ui/spec.md`, `Konsistente Kontoseiten (REQ-UI-01)` ([Details](#req-usr-01)) | BE 3 (`UserProfileApiTests`), FE 3 (`profile-page.spec.ts`, `profile.service.spec.ts`), E2E 1 (`account-redesign.spec.ts`) | #63, Fix #78, Darstellung #87 | archiviert |
-| REQ-USR-02 | Meine Inserate anzeigen | #48 | dieselbe Spec, Requirement `REQ-USR-02 Meine Inserate anzeigen` (2 Szenarien) ([Details](#req-usr-02)) | BE 1 (`UserProfileApiTests`), FE 3 (`my-listings-page.spec.ts`, `profile.service.spec.ts`), E2E 1 (`account-redesign.spec.ts`) | #63, Fix #78, Darstellung #87 | archiviert |
+| REQ-AUTH-01 | Registrierung | #12 | `changes/implement-authentication/specs/user-auth/spec.md`, Requirement `REQ-AUTH-001 Registrierung` | BE 3 (`AuthTests`, ID `REQ-AUTH-001`) | #44, #47 | umgesetzt (Change nicht archiviert). Tests und Spec nutzen abweichende ID, siehe [Offene Punkte](#offene-punkte). |
+| REQ-AUTH-02 | Login und Logout (JWT) | #12, #93 | dieselbe Spec, Requirement `REQ-AUTH-002 Login und Logout` | BE 3 (`AuthTests`), FE 2 (`auth.service.spec.ts`), alle mit ID `REQ-AUTH-002`; dazu BE 1 (`JwtKeyConfigurationTests`, ID `REQ-AUTH-02`, #93: Login ohne Schlüssel in Development) | #44, #47 | umgesetzt (Change nicht archiviert). Abweichende ID. |
+| REQ-NF-02 | Sicherheit der Authentifizierung (Passwort-Hash, Token, Guard) | #12, #93 | dieselbe Spec, Requirement `REQ-NF-002 Sicherheit der Authentifizierung`; die drei Requirements haben zusammen 12 Szenarien | BE 4 (`AuthTests` 3, `JwtTokenServiceTests` 1), FE 4 (`auth.guard.spec.ts`, `auth.interceptor.spec.ts`), alle mit ID `REQ-NF-002`; dazu BE 2 (`JwtKeyConfigurationTests`, ID `REQ-NF-02`, #93: gleicher Ersatzschlüssel, kein Start in Production ohne Schlüssel) | #44, #47 | umgesetzt (Change nicht archiviert). Abweichende ID. |
+| REQ-USR-01 | Eigenes Profil anzeigen und bearbeiten | #48 | `changes/implement-user-profile/specs/user/spec.md` (2 Requirements, 6 Szenarien) | BE 3 (`UserProfileApiTests`), FE 3 (`profile-page.spec.ts`, `profile.service.spec.ts`) | #63, Fix #78 | umgesetzt (Change nicht archiviert, 16/17 Tasks erledigt) |
+| REQ-USR-02 | Meine Inserate anzeigen | #48 | dieselbe Spec | BE 1 (`UserProfileApiTests`), FE 3 (`my-listings-page.spec.ts`, `profile.service.spec.ts`) | #63, Fix #78 | umgesetzt (Change nicht archiviert) |
 | **Inserate** | | | | | | |
 | REQ-INS-01 | Inserat erstellen (Pflichtfelder, bis zu 5 Bilder, Verkäufer = eingeloggter Benutzer), Formular und Browser-Test | #38, #55, #73, #77 | `specs/listings/spec.md`: 6 Requirements mit REQ-INS-01, 18 Szenarien (API 6, Verkäufer/Anmeldung 3, Formular 6, Browser 3) ([Details](#req-ins-01)) | BE 14 (`ListingsCreateTests`), FE 6 (`listing-create-page.spec.ts`), E2E 1 (`listing-create.spec.ts`) | #45, #57, #74, #79 | archiviert |
 | REQ-INS-02 | Inserat bearbeiten (nur Besitzer) | #39 | `specs/listings/spec.md`, Requirement `REQ-INS-02 Inserat bearbeiten` (6 Szenarien) ([Details](#req-ins-02)) | BE 9 (`ListingsUpdateTests`) | #56 | archiviert |
@@ -46,18 +48,20 @@ Abkürzungen: `specs/…` steht für `openspec/specs/…`, `archive/…` für `o
 | REQ-SRCH-09 | Startseite mit Liste, Filterleiste, Suchfeld, Sortierung, Pagination | #36 | `specs/search/spec.md` (1 Requirement, 6 Szenarien) ([Details](#req-srch-09)) | FE 6 (`home.spec.ts`) | #71 | archiviert |
 | REQ-SRCH-10 | Meldung bei leerem Ergebnis | #37 | `specs/search/spec.md` (1 Requirement, 1 Szenario) ([Details](#req-srch-10)) | FE 1 (`home.spec.ts`) | #72 | archiviert |
 | **Nachrichten** | | | | | | |
-| REQ-MSG-01 | Verkäufer kontaktieren, antworten, nicht sich selbst schreiben, max. 2000 Zeichen; Kontaktformular auf der Detailseite | #21, #61 (API), #25 (UI) | `specs/messaging/spec.md`: 5 Requirements, 17 Szenarien (API 11, UI 6) ([Details](#req-msg-01)) | BE 27 (`Messaging/SendMessageTests`, `Messaging/MessagingServiceTests`), FE 16, E2E 1 (`main-integration.spec.ts`) | Spec: #22, #27; Code: #59, #62, #82 | archiviert |
-| REQ-MSG-02 | Posteingang, ungelesen markieren, Konversation öffnen (403 für Fremde); Posteingang-Seite und Konversationsansicht | #23 (API), #25 (UI) | `specs/messaging/spec.md`: 5 Requirements, 19 Szenarien (API 10, UI 9) ([Details](#req-msg-02)) | BE 22 (`Messaging/InboxTests`, `Messaging/MessagingServiceTests`), FE 16, E2E 1 (`main-integration.spec.ts`) | Spec: #24, #27; Code: #68, #82 | archiviert |
+| REQ-MSG-01 | Verkäufer kontaktieren, antworten, nicht sich selbst schreiben, max. 2000 Zeichen; Kontaktformular auf der Detailseite | #21, #61 (API), #25 (UI) | `openspec/specs/messaging/spec.md`: 5 Requirements, 17 Szenarien (API 11, UI 6) ([Details](#req-msg-01)) | BE 27 (`Messaging/SendMessageTests`, `Messaging/MessagingServiceTests`), FE 16 | Spec: #22, #27; Code: #59, #62, #82 | archiviert |
+| REQ-MSG-02 | Posteingang, ungelesen markieren, Konversation öffnen (403 für Fremde); Posteingang-Seite und Konversationsansicht | #23 (API), #25 (UI) | `openspec/specs/messaging/spec.md`: 5 Requirements, 19 Szenarien (API 10, UI 9) ([Details](#req-msg-02)) | BE 22 (`Messaging/InboxTests`, `Messaging/MessagingServiceTests`), FE 16 | Spec: #24, #27; Code: #68, #82 | archiviert |
+| REQ-MSG-03 | **Kann:** Ungelesen-Badge im Header (Anzahl Konversationen mit Ungelesenem, ab 10 „9+“); `GET /api/conversations/unread-count` | #91 | `openspec/specs/messaging/spec.md` (archiviert aus `changes/archive/2026-12-16-91-unread-badge-fav-count/`): 2 Requirements, 9 Szenarien (API 4, UI 5) ([Details](#req-msg-03)) | BE 4 (`Messaging/UnreadCountTests`), FE 10 (`unread-count.service.spec.ts` 5, `header.spec.ts` 5) | PR zu #91 | in Arbeit (Change im PR archiviert) |
 | **Favoriten** | | | | | | |
-| REQ-FAV-01 | Inserat merken, entfernen, eigene Merkliste; Merken-Button (Detailseite und Karte der Startseite) und Seite „Merkliste“ | #17 (API), #19, #75, #81 (UI) | `specs/favorites/spec.md`: 6 Requirements, 22 Szenarien (API 9, UI 13) ([Details](#req-fav-01)) | BE 22 (`Favorites/FavoritesApiTests`, `Favorites/FavoriteServiceTests`), FE 30, E2E 1 (`main-integration.spec.ts`) | API: Spec #18, Code #49; UI: Spec #20, Code #76, #80, #83 | archiviert |
+| REQ-FAV-01 | Inserat merken, entfernen, eigene Merkliste; Merken-Button (Detailseite und Karte der Startseite) und Seite „Merkliste“ | #17 (API), #19, #75, #81 (UI) | `openspec/specs/favorites/spec.md`: 6 Requirements, 22 Szenarien (API 9, UI 13) ([Details](#req-fav-01)) | BE 22 (`Favorites/FavoritesApiTests`, `Favorites/FavoriteServiceTests`), FE 30 | API: Spec #18, Code #49; UI: Spec #20, Code #76, #80, #83 | archiviert |
+| REQ-FAV-02 | **Kann:** Merk-Zähler auf der Detailseite („3 Personen haben das gemerkt“, öffentlich, ohne Namen); `favoriteCount` in `GET /api/listings/{id}` | #91 | `openspec/specs/favorites/spec.md` (archiviert aus `changes/archive/2026-12-16-91-unread-badge-fav-count/`): 2 Requirements, 9 Szenarien (API 4, UI 5) ([Details](#req-fav-02)) | BE 4 (`Favorites/FavoriteCountTests`), FE 6 (`listing-detail-page.spec.ts`) | PR zu #91 | in Arbeit (Change im PR archiviert) |
 | **Oberfläche** | | | | | | |
 | REQ-UI-01 | Responsiver App-Rahmen; gemeinsame Komponenten; Redesign mit Hell/Dunkel-Theme; Kontoseiten | #3, #4, #48, #81 | `specs/responsive-shell/spec.md` (1 Requirement, 4 Szenarien); `specs/ui/spec.md`: 3 Requirements mit REQ-UI-01, 8 Szenarien; busy-Button aus #81 in `specs/favorites/spec.md` ([Details](#req-ui-01)) | FE 13 (`shared/ui.spec.ts` 8, `core/theme.service.spec.ts` 2, `header.spec.ts` 1, `home.spec.ts` 1, `listing-create-page.spec.ts` 1), E2E 17 | #10, #54, #83, #84, #87 | archiviert |
 | REQ-UI-02 | Verständliche Fehlermeldungen der API | #5 | `specs/ui/spec.md`, Requirement `Verständliche API-Fehler (REQ-UI-02)` (2 Szenarien) ([Details](#req-ui-02)) | FE 12 (`core/api.spec.ts` 10, `auth.service.spec.ts` 1, `favorites-page.spec.ts` 1), E2E 1 (`api-client.spec.ts`) | #58 | archiviert |
 | **Nichtfunktional** | | | | | | |
-| REQ-NF-01 | Frontend greift nur über die REST-API zu | #5 | `specs/ui/spec.md`, Requirement `REST als Datenzugriff (REQ-NF-01)` (2 Szenarien) ([Details](#req-nf-01)) | FE 3 (`core/api.spec.ts` 2, `auth.interceptor.spec.ts` 1) | #58 | archiviert |
-| REQ-NF-03 | Automatisierte Tests: Testinfrastruktur (AP 8.1a), Coverage in CI (AP 8.1b), Browser-Tests gegen echte API | #13, #7, #15, #77 | `specs/test-infrastructure/spec.md`: 6 Requirements, 13 Szenarien; `specs/devops/spec.md`, Requirement `Mindestabdeckung der fachlichen Services (REQ-NF-03)` (2 Szenarien) ([Details](#req-nf-03)) | BE 13 (`Infrastructure/*Tests`); 5 Python-Selbsttests (`scripts/test_service_coverage.py`); CI-Läufe aus PR #52 und #79 | Spec: #14, Code: #43, #49; CI: #51; CI-Spec: #16, Code: #52; E2E: #79 | archiviert |
-| REQ-NF-04 | Start mit Docker Compose; Demo-Datenvorlage | #6, #8 | `specs/devops/spec.md`, Requirement `REQ-NF-04 Gemeinsamer Start mit Docker Compose` (3 Szenarien); `specs/demo-fixtures/spec.md` (1 Requirement, 2 Szenarien) ([Details](#req-nf-04)) | BE 2 (`HealthTests`), `demo/kupido-demo.test.mjs` (2), `scripts/smoke-compose.sh` | #11, #42, #9 | archiviert (Task 2.2 in `8-demo-data` offen) |
-| REQ-NF-05 | CI und geschützter Hauptbranch | #7 | `specs/devops/spec.md`, Requirement `CI und geschützter Hauptbranch (REQ-NF-05)` (2 Szenarien) ([Details](#req-nf-05)) | Nachweis über CI-Läufe (Workflow `.github/workflows/ci.yml`) | #51 | archiviert (Tasks 1.6/1.7 offen: Abnahme des Rulesets durch den Owner) |
+| REQ-NF-01 | Frontend greift nur über die REST-API zu | #5 | `changes/5-api-client/specs/ui/spec.md`, Requirement `REST als Datenzugriff`; beide Requirements zusammen 4 Szenarien | FE 3 (`core/api.spec.ts` 2, `auth.interceptor.spec.ts` 1) | #58 | umgesetzt (Change nicht archiviert) |
+| REQ-NF-03 | Automatisierte Tests: Testinfrastruktur (AP 8.1a), Coverage in CI (AP 8.1b), Browser-Tests gegen echte API | #13, #7, #15, #77 | `openspec/specs/test-infrastructure/spec.md`: 5 Requirements, 11 Szenarien; CI aus #7: `changes/7-ci-and-rules/specs/devops/spec.md` (1 Requirement für REQ-NF-03, 3 Szenarien); Browser-Tests: `changes/77-e2e-inserat-erstellen/specs/test-infrastructure/spec.md` (1 Requirement, 2 Szenarien) ([Details](#req-nf-03)) | BE 13 (`Infrastructure/*Tests`); 5 Python-Selbsttests (`scripts/test_service_coverage.py`); CI-Läufe aus PR #52 und #79 | Spec: #14, Code: #43, #49; CI: #51; CI-Spec: #16, Code: #52; E2E: #79 | AP 8.1a und AP 8.1b (#15) archiviert; #7 und #77 umgesetzt (Changes nicht archiviert) |
+| REQ-NF-04 | Start mit Docker Compose; Demo-Datenvorlage; automatischer Import der Demo-Daten | #6, #8, #90 | `changes/6-compose/specs/devops/spec.md` (1 Requirement, 3 Szenarien), `changes/8-demo-data/specs/demo-fixtures/spec.md` (1 Requirement, 2 Szenarien), `specs/demo-fixtures/spec.md` Requirement „Automatischer Import der Demo-Daten“ (8 Szenarien, #90) | BE 2 (`HealthTests`), BE 8 (`DemoDataSeederTests`, #90), FE 1 (`home.spec.ts`, Platzhalter, #90), `demo/kupido-demo.test.mjs` (2), `scripts/smoke-compose.sh` | #11, #42, #9 | umgesetzt (Changes nicht archiviert; `8-demo-data` 3/4 Tasks) |
+| REQ-NF-05 | CI und geschützter Hauptbranch | #7 | `changes/7-ci-and-rules/specs/devops/spec.md`, Requirement `CI und geschützter Hauptbranch` (2 Szenarien) | Nachweis über CI-Läufe (Workflow `.github/workflows/ci.yml`) | #51 | umgesetzt (Change nicht archiviert, 5/7 Tasks; Abnahme des Branch-Schutzes durch den Owner offen) |
 | **Doku** | | | | | | |
 | – (keine REQ-ID) | Traceability-Matrix (AP 8.2) | #28 | – | – | #46, #50, #53, #85, #86, #88, dieser PR | in Arbeit |
 
@@ -311,6 +315,25 @@ Spec: `specs/search/spec.md` (aus `archive/2026-12-16-37-empty-result-message/`)
 |---|---|
 | Keine Treffer gefunden | `home.spec.ts`: *renders the shared empty state for a successful empty response* |
 
+### REQ-FAV-02
+
+Kann-Anforderung · Issue #91 · Spec `openspec/specs/favorites/spec.md` (archiviert aus `changes/archive/2026-12-16-91-unread-badge-fav-count/`)
+Tests: `dotnet test backend --filter "Req=REQ-FAV-02"` → **4 bestanden** (`Favorites/FavoriteCountTests`). Frontend: **6 Tests** mit `REQ-FAV-02` in `features/listings/listing-detail-page.spec.ts`.
+
+| Requirement | Szenario | Test(s) |
+|---|---|---|
+| Anzahl der Merkungen im Inserat | Gemerktes Inserat | `FavoriteCountTests.GetListing_FavoritedByTwo_ReturnsCount2ToGuestWithoutNames` |
+| | Nicht gemerktes Inserat | `FavoriteCountTests.GetListing_NotFavorited_ReturnsCount0` |
+| | Merken und Entfernen ändern die Anzahl | `FavoriteCountTests.GetListing_AfterAddAndRemove_CountFollows` |
+| | Merkungen anderer Inserate zählen nicht | `FavoriteCountTests.GetListing_FavoritesOfOtherListings_DoNotCount` |
+| Merk-Zähler auf der Detailseite | Mehrere Personen | `listing-detail-page.spec.ts`: *shows how many people saved the listing* |
+| | Eine Person | *uses the singular for one person* |
+| | Niemand | *shows nothing when nobody saved the listing* |
+| | Eigenes Merken | *counts up after saving the listing yourself* |
+| | Eigenes Entfernen | *hides the hint after removing your own only favorite* |
+
+Zusätzlich ohne eigenes Szenario: *keeps the count when saving fails* (Rücknahme bei API-Fehler).
+
 ### REQ-MSG-01
 
 Spec: `openspec/specs/messaging/spec.md` (archiviert aus `changes/archive/2026-12-09-21-send-message/`, `…/2026-12-09-61-message-max-length/`, `…/2026-12-10-25-messaging-ui/`) · Issues #21, #61, #25 · PRs #59, #62, #82 (Code), #22, #27 (Spec)
@@ -515,6 +538,24 @@ Spec: `specs/devops/spec.md` (aus `archive/2026-12-16-7-ci-and-rules/`) · Issue
 |---|---|
 | Automatischer CI-Lauf | Workflow `.github/workflows/ci.yml` (Jobs *Frontend build and tests*, *Backend build and tests*, *Compose smoke test*) läuft bei jedem PR gegen `main` und bei Pushes auf `main`, z. B. in den Läufen von PR #52 oben |
 | Merge-Sperre und Branch-Schutz | **offen**: Das Ruleset für `main` muss der Owner aktivieren und abnehmen (Tasks 1.6/1.7 in `archive/2026-12-16-7-ci-and-rules/tasks.md`) |
+### REQ-MSG-03
+
+Kann-Anforderung · Issue #91 · Spec `openspec/specs/messaging/spec.md` (archiviert aus `changes/archive/2026-12-16-91-unread-badge-fav-count/`)
+Tests: `dotnet test backend --filter "Req=REQ-MSG-03"` → **4 bestanden** (`Messaging/UnreadCountTests`). Frontend: **10 Tests** mit `REQ-MSG-03` in `features/messages/unread-count.service.spec.ts` (5) und `layout/header/header.spec.ts` (5).
+
+| Requirement | Szenario | Test(s) |
+|---|---|---|
+| Anzahl ungelesener Konversationen abrufen | Mehrere ungelesene Nachrichten in einer Konversation | `UnreadCountTests.UnreadCount_CountsConversationsNotMessages` |
+| | Eigene Nachrichten und fremde Konversationen zählen nicht | `UnreadCountTests.UnreadCount_IgnoresOwnMessagesAndForeignConversations` |
+| | Öffnen senkt die Anzahl | `UnreadCountTests.UnreadCount_DropsAfterOpeningConversation` |
+| | Nicht eingeloggt | `UnreadCountTests.UnreadCount_WithoutLogin_Returns401` |
+| Ungelesen-Badge im Header | Ungelesene Konversationen | `header.spec.ts`: *shows the number of unread conversations next to "Nachrichten"*; `unread-count.service.spec.ts`: *loads the number of unread conversations when started for a signed-in user* |
+| | Zehn oder mehr | `header.spec.ts`: *shows "9+" from 10 unread conversations* |
+| | Nichts ungelesen | `header.spec.ts`: *shows no badge when nothing is unread* |
+| | Aktualisierung nach dem Öffnen | `unread-count.service.spec.ts`: *refreshes after a conversation was opened*; `header.spec.ts`: *hides the badge as soon as the count drops to 0* |
+| | Gast | `header.spec.ts`: *shows no badge for guests*; `unread-count.service.spec.ts`: *never asks the API for guests and reports 0* |
+
+Zusätzlich ohne eigenes Szenario: `unread-count.service.spec.ts`: *refreshes after navigating and drops to 0 after logout*, *keeps the last value silently when the API fails*. Browser-Check mit `docker compose` (Badge erscheint, verschwindet nach dem Öffnen, mobil im Menü) siehe PR.
 
 ## Offene Punkte
 

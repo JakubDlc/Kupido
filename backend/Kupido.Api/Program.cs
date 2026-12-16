@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text;
 using Kupido.Api.Data;
 using Kupido.Api.Options;
@@ -21,9 +20,9 @@ builder.Services.AddDbContext<KupidoDbContext>(options => options.UseNpgsql(conn
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 
 var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
-var signingKey = string.IsNullOrWhiteSpace(jwtOptions.Key)
-    ? Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
-    : jwtOptions.Key;
+// Ein Schlüssel für Ausstellen (JwtTokenService) und Prüfen (JwtBearer); in Production ohne Key kein Start.
+var signingKey = JwtSigningKey.Resolve(jwtOptions.Key, builder.Environment, out var usesFallbackJwtKey);
+builder.Services.PostConfigure<JwtOptions>(options => options.Key = signingKey);
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -51,8 +50,17 @@ builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IConversationRepository, ConversationRepository>();
 builder.Services.AddScoped<IMessagingService, MessagingService>();
+builder.Services.Configure<DemoDataOptions>(builder.Configuration.GetSection("DemoData"));
+builder.Services.AddScoped<DemoDataSeeder>();
 
 var app = builder.Build();
+
+if (usesFallbackJwtKey)
+{
+    app.Logger.LogWarning(
+        "Kein Jwt:Key gesetzt: zufälliger Entwicklungsschlüssel ({Environment}). Tokens gelten nur bis zum Neustart; für stabile Tokens JWT_KEY in .env setzen.",
+        app.Environment.EnvironmentName);
+}
 
 if (!app.Environment.IsEnvironment("Testing") && configuredConnectionString is not null)
 {
@@ -61,6 +69,8 @@ if (!app.Environment.IsEnvironment("Testing") && configuredConnectionString is n
     if (db.Database.IsRelational())
     {
         await db.Database.MigrateAsync();
+        // Demo-Vorlage nur, wenn bewusst aktiviert und nie in Production (REQ-NF-04).
+        await scope.ServiceProvider.GetRequiredService<DemoDataSeeder>().SeedIfEnabledAsync();
     }
 }
 

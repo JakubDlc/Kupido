@@ -65,6 +65,14 @@ describe('Home', () => {
     expect(fixture.nativeElement.textContent).toContain('Seite 1 von 2');
   });
 
+  it('REQ-NF-04: shows the photo placeholder for a listing without images (demo data)', () => {
+    fixture.detectChanges();
+
+    const card: HTMLElement = fixture.nativeElement.querySelector('ui-listing-card');
+    expect(card.querySelector('ui-image img')).toBeNull();
+    expect(card.querySelector('ui-image')?.textContent).toContain('Kein Foto verfügbar');
+  });
+
   it('REQ-UI-01: separates search, filters and listing results', () => {
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;

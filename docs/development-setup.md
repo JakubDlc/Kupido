@@ -26,6 +26,14 @@ NGINX liefert die Produktionsdateien aus und verarbeitet Angular-Deep-Links. Com
 
 Für einen anderen Host-Port kann `.env.example` nach `.env` kopiert und `KUPIDO_PORT` geändert werden. Git ignoriert `.env`. Die PostgreSQL-Werte sind Entwicklungsdefaults. Verwende für ein neues lokales Volume bei Bedarf eigene Werte. PostgreSQL wendet die Initialisierungsvariablen nur bei einem leeren Datenverzeichnis an. Bei einer bestehenden Datenbank erfordert ein Wechsel dieser Werte eine separate PostgreSQL-Änderung.
 
+### JWT-Schlüssel (`JWT_KEY`)
+
+Compose reicht `JWT_KEY` als `Jwt__Key` an das Backend weiter (Issue #93, REQ-NF-02).
+
+- **Ohne `JWT_KEY` in Development** (Standard ohne `.env`): Das Backend erzeugt beim Start einen zufälligen Ersatzschlüssel und nutzt ihn zum Ausstellen und Prüfen. Registrierung und Login funktionieren. Im Log steht eine Warnung. Nach einem Neustart des Backends sind alte Tokens ungültig, man muss sich neu anmelden.
+- **Mit `JWT_KEY`** (mindestens 32 Zeichen, siehe `.env.example`): Dieser Schlüssel gilt, Tokens überleben Neustarts.
+- **Production** (`KUPIDO_ENVIRONMENT=Production`) **ohne `JWT_KEY`**: Das Backend startet nicht und meldet `Jwt:Key ist nicht gesetzt …`. Es gibt dort nie einen Ersatzschlüssel.
+
 `ConnectionStrings__DefaultConnection` stellt dem Backend die Verbindungsdaten bereit. Person B kann die Verbindungszeichenkette mit EF Core verbinden und die Migrationsstrategie ergänzen, sobald das fachliche Datenmodell verfügbar ist. Die API hat aktuell einen technischen Health-Endpunkt für die Anwendung. Der Smoke-Test überprüft PostgreSQL unabhängig davon.
 
 ## Prüfung und Live-Demo

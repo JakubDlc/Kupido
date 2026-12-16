@@ -89,6 +89,14 @@ public sealed class ConversationRepository(KupidoDbContext context) : IConversat
             .ToList(), totalCount);
     }
 
+    public Task<int> CountUnreadConversationsAsync(Guid userId, CancellationToken cancellationToken) =>
+        // Gleiche Bedingung wie HasUnread im Posteingang (REQ-MSG-02), damit Badge und Hervorhebung übereinstimmen.
+        context.Conversations
+            .Where(conversation => conversation.BuyerId == userId || conversation.SellerId == userId)
+            .CountAsync(
+                conversation => conversation.Messages.Any(message => message.SenderId != userId && message.ReadAt == null),
+                cancellationToken);
+
     public Task<Conversation?> GetWithMessagesAsync(Guid conversationId, CancellationToken cancellationToken) =>
         context.Conversations
             .AsNoTracking()
