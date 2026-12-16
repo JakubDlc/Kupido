@@ -1,3 +1,7 @@
+## Purpose
+
+Der gemeinsame App-Rahmen von Kupido stellt Kopfbereich, Navigation, Hauptinhalt, Fußbereich und Routen für alle Fachmodule ab 375 px Bildschirmbreite bereit.
+
 ## ADDED Requirements
 
 ### Requirement: REQ-UI-01 Einheitlicher responsiver App-Rahmen
