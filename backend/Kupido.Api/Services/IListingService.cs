@@ -30,4 +30,19 @@ public interface IListingService
 
     /// <summary>Ein einzelnes Inserat mit Verkäufername, oder null wenn es nicht existiert (REQ-INS-04).</summary>
     Task<ListingDetailDto?> GetByIdAsync(Guid listingId, CancellationToken cancellationToken = default);
+
+    /// <summary>Lädt ein Bild zum eigenen Inserat hoch (REQ-INS-05).</summary>
+    Task<ListingImageUploadResult> UploadImageAsync(
+        Guid sellerId,
+        Guid listingId,
+        long length,
+        Stream content,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Entfernt ein hochgeladenes Bild vom eigenen Inserat (REQ-INS-05).</summary>
+    Task<ListingImageDeleteResult> DeleteImageAsync(
+        Guid sellerId,
+        Guid listingId,
+        Guid imageId,
+        CancellationToken cancellationToken = default);
 }

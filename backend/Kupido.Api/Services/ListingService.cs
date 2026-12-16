@@ -4,8 +4,11 @@ using Kupido.Api.Repositories;
 
 namespace Kupido.Api.Services;
 
-public sealed class ListingService(IListingRepository repository, IUserRepository users) : IListingService
+public sealed class ListingService(IListingRepository repository, IUserRepository users, IImageStorage images) : IListingService
 {
+    public const int MaxImages = 5;
+    public const long MaxImageBytes = 5 * 1024 * 1024;
+
     public async Task<ListingSearchResponse> SearchAsync(
         SearchListingsRequest request,
         CancellationToken cancellationToken = default)
@@ -111,10 +114,125 @@ public sealed class ListingService(IListingRepository repository, IUserRepositor
             return new ListingDeleteResult(ListingDeleteStatus.HasConversations);
         }
 
+        var imageUrls = listing.ImageUrls.ToList();
         repository.Remove(listing);
         await repository.SaveChangesAsync(cancellationToken);
+        // Erst nach erfolgreichem Löschen des Inserats die verwalteten Bilddateien entfernen (REQ-INS-05).
+        foreach (var imageUrl in imageUrls)
+        {
+            images.DeleteByUrl(imageUrl);
+        }
 
         return new ListingDeleteResult(ListingDeleteStatus.Success);
+    }
+
+    public async Task<ListingImageUploadResult> UploadImageAsync(
+        Guid sellerId,
+        Guid listingId,
+        long length,
+        Stream content,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await repository.GetByIdAsync(listingId, cancellationToken);
+        if (listing is null)
+        {
+            return new ListingImageUploadResult(ListingImageUploadStatus.NotFound, null);
+        }
+
+        if (listing.SellerId != sellerId)
+        {
+            return new ListingImageUploadResult(ListingImageUploadStatus.Forbidden, null);
+        }
+
+        if (listing.ImageUrls.Count >= MaxImages)
+        {
+            return new ListingImageUploadResult(
+                ListingImageUploadStatus.TooManyImages,
+                null,
+                $"Ein Inserat darf höchstens {MaxImages} Bilder haben.");
+        }
+
+        if (length <= 0)
+        {
+            return new ListingImageUploadResult(
+                ListingImageUploadStatus.InvalidType,
+                null,
+                "Die Datei ist leer.");
+        }
+
+        if (length > MaxImageBytes)
+        {
+            return new ListingImageUploadResult(
+                ListingImageUploadStatus.TooLarge,
+                null,
+                "Ein Bild darf höchstens 5 MB groß sein.");
+        }
+
+        using var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer, cancellationToken);
+        if (buffer.Length > MaxImageBytes)
+        {
+            return new ListingImageUploadResult(
+                ListingImageUploadStatus.TooLarge,
+                null,
+                "Ein Bild darf höchstens 5 MB groß sein.");
+        }
+
+        var bytes = buffer.ToArray();
+        var imageType = ImageContentInspector.Detect(bytes);
+        if (imageType is null)
+        {
+            return new ListingImageUploadResult(
+                ListingImageUploadStatus.InvalidType,
+                null,
+                "Erlaubt sind nur JPG, PNG und WebP.");
+        }
+
+        var imageUrl = await images.SaveAsync(Guid.NewGuid(), imageType.Value, bytes, cancellationToken);
+        listing.ImageUrls = [.. listing.ImageUrls, imageUrl];
+        try
+        {
+            await repository.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            images.DeleteByUrl(imageUrl);
+            throw;
+        }
+
+        return new ListingImageUploadResult(ListingImageUploadStatus.Success, ToDto(listing));
+    }
+
+    public async Task<ListingImageDeleteResult> DeleteImageAsync(
+        Guid sellerId,
+        Guid listingId,
+        Guid imageId,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await repository.GetByIdAsync(listingId, cancellationToken);
+        if (listing is null)
+        {
+            return new ListingImageDeleteResult(ListingImageDeleteStatus.NotFound);
+        }
+
+        if (listing.SellerId != sellerId)
+        {
+            return new ListingImageDeleteResult(ListingImageDeleteStatus.Forbidden);
+        }
+
+        var urlPrefix = $"{ListingImageUrls.BasePath}/{imageId:N}.";
+        var imageUrl = listing.ImageUrls.FirstOrDefault(
+            url => url.StartsWith(urlPrefix, StringComparison.Ordinal));
+        if (imageUrl is null)
+        {
+            return new ListingImageDeleteResult(ListingImageDeleteStatus.ImageNotFound);
+        }
+
+        listing.ImageUrls = listing.ImageUrls.Where(url => url != imageUrl).ToList();
+        await repository.SaveChangesAsync(cancellationToken);
+        images.DeleteByUrl(imageUrl);
+
+        return new ListingImageDeleteResult(ListingImageDeleteStatus.Success);
     }
 
     public async Task<ListingUpdateResult> MarkAsSoldAsync(

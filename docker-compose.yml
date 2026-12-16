@@ -27,8 +27,10 @@ services:
       DemoData__Enabled: "${KUPIDO_SEED_DEMO:-false}"
       DemoData__Password: "${KUPIDO_DEMO_PASSWORD:-}"
       DemoData__Path: "/app/demo/kupido-demo.json"
+      ImageStorage__Path: "/app/uploads"
     volumes:
       - ./demo/kupido-demo.json:/app/demo/kupido-demo.json:ro
+      - kupido-images:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -55,4 +57,5 @@ services:
       start_period: 10s
 
 volumes:
+  kupido-images:
   postgres-data:

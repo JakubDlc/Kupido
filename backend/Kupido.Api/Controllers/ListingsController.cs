@@ -124,6 +124,64 @@ public sealed class ListingsController(IListingService listingService) : Control
         };
     }
 
+    /// <summary>Lädt ein Bild zum eigenen Inserat hoch (REQ-INS-05).</summary>
+    [HttpPost("{id:guid}/images")]
+    [Authorize]
+    [ProducesResponseType<ListingDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ListingDto>> UploadListingImage(
+        Guid id,
+        [FromForm] IFormFile file,
+        CancellationToken cancellationToken)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        await using var stream = file.OpenReadStream();
+        var result = await listingService.UploadImageAsync(userId, id, file.Length, stream, cancellationToken);
+
+        return result.Status switch
+        {
+            ListingImageUploadStatus.Success => Created($"/api/listings/{id}", result.Listing),
+            ListingImageUploadStatus.Forbidden => ForbiddenProblem(id),
+            ListingImageUploadStatus.NotFound => NotFoundProblem(id),
+            _ => Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Ungültiges Bild.",
+                detail: result.Detail)
+        };
+    }
+
+    /// <summary>Entfernt ein hochgeladenes Bild vom eigenen Inserat (REQ-INS-05).</summary>
+    [HttpDelete("{id:guid}/images/{imageId:guid}")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteListingImage(Guid id, Guid imageId, CancellationToken cancellationToken)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await listingService.DeleteImageAsync(userId, id, imageId, cancellationToken);
+
+        return result.Status switch
+        {
+            ListingImageDeleteStatus.Success => NoContent(),
+            ListingImageDeleteStatus.Forbidden => ForbiddenProblem(id),
+            ListingImageDeleteStatus.NotFound => NotFoundProblem(id),
+            _ => ImageNotFoundProblem(id, imageId)
+        };
+    }
+
     /// <summary>Markiert ein eigenes Inserat als verkauft (REQ-INS-03).</summary>
     [HttpPost("{id:guid}/sold")]
     [Authorize]
@@ -165,4 +223,10 @@ public sealed class ListingsController(IListingService listingService) : Control
             statusCode: StatusCodes.Status404NotFound,
             title: "Inserat nicht gefunden.",
             detail: $"Das Inserat {listingId} existiert nicht.");
+
+    private ObjectResult ImageNotFoundProblem(Guid listingId, Guid imageId) =>
+        Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "Bild nicht gefunden.",
+            detail: $"Das Bild {imageId} am Inserat {listingId} existiert nicht.");
 }
