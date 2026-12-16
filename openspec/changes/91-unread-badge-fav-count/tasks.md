@@ -17,8 +17,8 @@
 
 ## 4. Frontend: Merk-Zähler auf der Detailseite (REQ-FAV-02)
 
-- [ ] 4.1 Tests zuerst in `listing-detail-page.spec.ts` mit `it('REQ-FAV-02: …')` für alle fünf UI-Szenarien (3 Personen, 1 Person, 0, eigenes Merken, eigenes Entfernen)
-- [ ] 4.2 `favoriteCount` in `ListingDetail` ergänzen, Zähler auf der Detailseite umsetzen und prüfen, dass `npm test -- --watch=false` grün ist
+- [x] 4.1 Tests zuerst in `listing-detail-page.spec.ts` mit `it('REQ-FAV-02: …')` für alle fünf UI-Szenarien (3 Personen, 1 Person, 0, eigenes Merken, eigenes Entfernen)
+- [x] 4.2 `favoriteCount` in `ListingDetail` ergänzen, Zähler auf der Detailseite umsetzen und prüfen, dass `npm test -- --watch=false` grün ist
 
 ## 5. Doku und Abschluss
 

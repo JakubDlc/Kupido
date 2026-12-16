@@ -11,6 +11,8 @@ export interface ListingDetail {
   sellerId: string;
   sellerName: string;
   isSold: boolean;
+  /** Anzahl der Benutzer, die das Inserat gemerkt haben (REQ-FAV-02). */
+  favoriteCount: number;
 }
 
 /** Antwort von `POST /api/listings` (REQ-INS-01). */
