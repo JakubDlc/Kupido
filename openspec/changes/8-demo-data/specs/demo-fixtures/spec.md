@@ -1,3 +1,7 @@
+## Purpose
+
+Kupido stellt für die Entwicklungs- und Demo-Umgebung eine versionierte, reproduzierbare Datenvorlage mit fiktiven Konten, Kategorien und Inseraten bereit (Teilaspekt von REQ-NF-04).
+
 ## ADDED Requirements
 
 ### Requirement: REQ-NF-04 Reproduzierbare Datenvorlage für die Demo
