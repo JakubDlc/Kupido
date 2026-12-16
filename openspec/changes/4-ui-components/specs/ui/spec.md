@@ -1,3 +1,7 @@
+## Purpose
+
+Gemeinsame Bausteine der Angular-Oberfläche von Kupido, die alle Features verwenden, damit Bedienung und Darstellung einheitlich bleiben.
+
 ## ADDED Requirements
 
 ### Requirement: Gemeinsame UI-Komponenten (REQ-UI-01)
