@@ -50,10 +50,10 @@ Abkürzungen: `changes/…` steht für `openspec/changes/…`. In der Spalte **T
 | **Nachrichten** | | | | | | |
 | REQ-MSG-01 | Verkäufer kontaktieren, antworten, nicht sich selbst schreiben, max. 2000 Zeichen; Kontaktformular auf der Detailseite | #21, #61 (API), #25 (UI) | `openspec/specs/messaging/spec.md`: 5 Requirements, 17 Szenarien (API 11, UI 6) ([Details](#req-msg-01)) | BE 27 (`Messaging/SendMessageTests`, `Messaging/MessagingServiceTests`), FE 16 | Spec: #22, #27; Code: #59, #62, #82 | archiviert |
 | REQ-MSG-02 | Posteingang, ungelesen markieren, Konversation öffnen (403 für Fremde); Posteingang-Seite und Konversationsansicht | #23 (API), #25 (UI) | `openspec/specs/messaging/spec.md`: 5 Requirements, 19 Szenarien (API 10, UI 9) ([Details](#req-msg-02)) | BE 22 (`Messaging/InboxTests`, `Messaging/MessagingServiceTests`), FE 16 | Spec: #24, #27; Code: #68, #82 | archiviert |
-| REQ-MSG-03 | **Kann:** Ungelesen-Badge im Header (Anzahl Konversationen mit Ungelesenem, ab 10 „9+“); `GET /api/conversations/unread-count` | #91 | `changes/91-unread-badge-fav-count/specs/messaging/spec.md` (im selben PR archiviert → `openspec/specs/messaging/spec.md`): 2 Requirements, 9 Szenarien (API 4, UI 5) ([Details](#req-msg-03)) | BE 4 (`Messaging/UnreadCountTests`), FE 10 (`unread-count.service.spec.ts` 5, `header.spec.ts` 5) | PR zu #91 | in Arbeit |
+| REQ-MSG-03 | **Kann:** Ungelesen-Badge im Header (Anzahl Konversationen mit Ungelesenem, ab 10 „9+“); `GET /api/conversations/unread-count` | #91 | `openspec/specs/messaging/spec.md` (archiviert aus `changes/archive/2026-12-16-91-unread-badge-fav-count/`): 2 Requirements, 9 Szenarien (API 4, UI 5) ([Details](#req-msg-03)) | BE 4 (`Messaging/UnreadCountTests`), FE 10 (`unread-count.service.spec.ts` 5, `header.spec.ts` 5) | PR zu #91 | in Arbeit (Change im PR archiviert) |
 | **Favoriten** | | | | | | |
 | REQ-FAV-01 | Inserat merken, entfernen, eigene Merkliste; Merken-Button (Detailseite und Karte der Startseite) und Seite „Merkliste“ | #17 (API), #19, #75, #81 (UI) | `openspec/specs/favorites/spec.md`: 6 Requirements, 22 Szenarien (API 9, UI 13) ([Details](#req-fav-01)) | BE 22 (`Favorites/FavoritesApiTests`, `Favorites/FavoriteServiceTests`), FE 30 | API: Spec #18, Code #49; UI: Spec #20, Code #76, #80, #83 | archiviert |
-| REQ-FAV-02 | **Kann:** Merk-Zähler auf der Detailseite („3 Personen haben das gemerkt“, öffentlich, ohne Namen); `favoriteCount` in `GET /api/listings/{id}` | #91 | `changes/91-unread-badge-fav-count/specs/favorites/spec.md` (im selben PR archiviert → `openspec/specs/favorites/spec.md`): 2 Requirements, 9 Szenarien (API 4, UI 5) ([Details](#req-fav-02)) | BE 4 (`Favorites/FavoriteCountTests`), FE 6 (`listing-detail-page.spec.ts`) | PR zu #91 | in Arbeit |
+| REQ-FAV-02 | **Kann:** Merk-Zähler auf der Detailseite („3 Personen haben das gemerkt“, öffentlich, ohne Namen); `favoriteCount` in `GET /api/listings/{id}` | #91 | `openspec/specs/favorites/spec.md` (archiviert aus `changes/archive/2026-12-16-91-unread-badge-fav-count/`): 2 Requirements, 9 Szenarien (API 4, UI 5) ([Details](#req-fav-02)) | BE 4 (`Favorites/FavoriteCountTests`), FE 6 (`listing-detail-page.spec.ts`) | PR zu #91 | in Arbeit (Change im PR archiviert) |
 | **Oberfläche** | | | | | | |
 | REQ-UI-01 | Responsiver App-Rahmen; Design-System und gemeinsame Komponenten | #3, #4, #81 | `changes/3-frontend-shell/specs/responsive-shell/spec.md` (1 Requirement, 4 Szenarien); `changes/4-ui-components/specs/ui/spec.md` (1 Requirement, 3 Szenarien); busy-Button aus #81 in `openspec/specs/favorites/spec.md` | FE 9 (`shared/ui.spec.ts` 8, `layout/header/header.spec.ts` 1), E2E 5 (`shell.spec.ts`, `ui-components.spec.ts`) | #10, #54, #83; Redesign #84 (offen) | umgesetzt (Changes `3-…` und `4-…` nicht archiviert); Redesign in Arbeit |
 | REQ-UI-02 | Verständliche Fehlermeldungen der API | #5 | `changes/5-api-client/specs/ui/spec.md`, Requirement `Verständliche API-Fehler` | FE 12 (`core/api.spec.ts` 10, `auth.service.spec.ts` 1, `favorites-page.spec.ts` 1), E2E 1 (`api-client.spec.ts`) | #58 | umgesetzt (Change nicht archiviert) |
@@ -168,7 +168,7 @@ Zusätzlich ohne eigenes Szenario: `listing-detail-page.spec.ts`: *shows the fav
 
 ### REQ-FAV-02
 
-Kann-Anforderung · Issue #91 · Spec `changes/91-unread-badge-fav-count/specs/favorites/spec.md` (im selben PR nach `openspec/specs/favorites/spec.md` archiviert)
+Kann-Anforderung · Issue #91 · Spec `openspec/specs/favorites/spec.md` (archiviert aus `changes/archive/2026-12-16-91-unread-badge-fav-count/`)
 Tests: `dotnet test backend --filter "Req=REQ-FAV-02"` → **4 bestanden** (`Favorites/FavoriteCountTests`). Frontend: **6 Tests** mit `REQ-FAV-02` in `features/listings/listing-detail-page.spec.ts`.
 
 | Requirement | Szenario | Test(s) |
@@ -243,7 +243,7 @@ Zusätzlich ohne eigenes Szenario: `InboxTests.Inbox_Page2WithPageSize2_ReturnsO
 
 ### REQ-MSG-03
 
-Kann-Anforderung · Issue #91 · Spec `changes/91-unread-badge-fav-count/specs/messaging/spec.md` (im selben PR nach `openspec/specs/messaging/spec.md` archiviert)
+Kann-Anforderung · Issue #91 · Spec `openspec/specs/messaging/spec.md` (archiviert aus `changes/archive/2026-12-16-91-unread-badge-fav-count/`)
 Tests: `dotnet test backend --filter "Req=REQ-MSG-03"` → **4 bestanden** (`Messaging/UnreadCountTests`). Frontend: **10 Tests** mit `REQ-MSG-03` in `features/messages/unread-count.service.spec.ts` (5) und `layout/header/header.spec.ts` (5).
 
 | Requirement | Szenario | Test(s) |
