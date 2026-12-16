@@ -20,3 +20,6 @@ public sealed record ConversationDetailDto(
     string ListingTitle,
     ParticipantDto OtherParticipant,
     IReadOnlyList<MessageDto> Messages);
+
+/// <summary>Anzahl der Konversationen mit ungelesenen Nachrichten des Benutzers (REQ-MSG-03).</summary>
+public sealed record UnreadCountDto(int Count);

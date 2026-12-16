@@ -23,6 +23,9 @@ public interface IConversationRepository
     Task<(IReadOnlyList<InboxEntry> Items, int TotalCount)> GetInboxPageAsync(
         Guid userId, int page, int pageSize, CancellationToken cancellationToken);
 
+    /// <summary>Anzahl der Konversationen des Benutzers mit ungelesenen Nachrichten des Gegenübers (REQ-MSG-03).</summary>
+    Task<int> CountUnreadConversationsAsync(Guid userId, CancellationToken cancellationToken);
+
     /// <summary>Konversation mit Inserat, beiden Beteiligten und allen Nachrichten (nur lesend).</summary>
     Task<Conversation?> GetWithMessagesAsync(Guid conversationId, CancellationToken cancellationToken);
 

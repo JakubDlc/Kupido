@@ -2,8 +2,8 @@
 
 ## 1. Backend: Anzahl ungelesener Konversationen (REQ-MSG-03)
 
-- [ ] 1.1 Tests zuerst in `backend/Kupido.Tests/Messaging/UnreadCountTests.cs` mit `[Trait("Req", "REQ-MSG-03")]` für alle vier API-Szenarien (mehrere Nachrichten in einer Konversation, eigene/fremde zählen nicht, Öffnen senkt die Anzahl, 401) schreiben und prüfen, dass sie rot sind
-- [ ] 1.2 `GET /api/conversations/unread-count` umsetzen (`UnreadCountDto`, `IMessagingService.GetUnreadConversationCountAsync`, `IConversationRepository.CountUnreadConversationsAsync`) und prüfen, dass `dotnet test backend --filter "Req=REQ-MSG-03"` grün ist
+- [x] 1.1 Tests zuerst in `backend/Kupido.Tests/Messaging/UnreadCountTests.cs` mit `[Trait("Req", "REQ-MSG-03")]` für alle vier API-Szenarien (mehrere Nachrichten in einer Konversation, eigene/fremde zählen nicht, Öffnen senkt die Anzahl, 401) schreiben und prüfen, dass sie rot sind
+- [x] 1.2 `GET /api/conversations/unread-count` umsetzen (`UnreadCountDto`, `IMessagingService.GetUnreadConversationCountAsync`, `IConversationRepository.CountUnreadConversationsAsync`) und prüfen, dass `dotnet test backend --filter "Req=REQ-MSG-03"` grün ist
 
 ## 2. Backend: Anzahl der Merkungen im Inserat (REQ-FAV-02)
 
