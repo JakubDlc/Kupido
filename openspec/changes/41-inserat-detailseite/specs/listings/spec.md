@@ -4,7 +4,7 @@
 
 ### Requirement: REQ-INS-04 Detailseite eines Inserats
 
-Das System SHALL ein einzelnes Inserat über `GET /api/listings/{id}` öffentlich, also ohne Anmeldung, bereitstellen. Die Antwort MUST die Bilder und die Daten des Inserats (Titel, Beschreibung, Preis, Kategorie, Ort, Zustand, Einstellungsdatum, Verkauft-Status) sowie den Namen des Verkäufers als `sellerName` enthalten. Ein unbekanntes Inserat MUST mit 404 als ProblemDetails beantwortet werden. Die Angular-Detailseite unter `/listings/:id` MUST diese Angaben anzeigen und ohne Login aufrufbar sein.
+Das System SHALL ein einzelnes Inserat über `GET /api/listings/{id}` ohne Anmeldung bereitstellen. Die Antwort MUST die Daten und Bilder des Inserats sowie den Namen des Verkäufers als `sellerName` enthalten. Ein unbekanntes Inserat MUST mit 404 als ProblemDetails beantwortet werden. Die Angular-Detailseite unter `/listings/:id` MUST diese Angaben ohne Login anzeigen.
 
 #### Scenario: Detailseite ohne Login aufrufbar
 
@@ -17,7 +17,8 @@ Das System SHALL ein einzelnes Inserat über `GET /api/listings/{id}` öffentlic
 
 - **GIVEN** ein Inserat existiert
 - **WHEN** ein Besucher die Detailseite öffnet
-- **THEN** zeigt sie Titel, Beschreibung, Preis, Kategorie, Ort, Zustand und Einstellungsdatum des Inserats
+- **THEN** zeigt sie Titel, Beschreibung, Preis, Kategorie, Ort, Zustand, Einstellungsdatum und Verkauft-Status des Inserats
+- **AND** die Antwort von `GET /api/listings/{id}` enthält diese Daten
 
 #### Scenario: Detailseite zeigt die Bilder des Inserats
 
