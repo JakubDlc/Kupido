@@ -2,6 +2,8 @@
 
 ### Requirement: Konsistentes Redesign (REQ-UI-01)
 
+Kupido SHALL Navigation, Suche, Inseratdetails und Inseraterstellung in einem einheitlichen, responsiven Design mit wählbarem Erscheinungsbild (Hell, Dunkel, System) darstellen. API, Authentifizierung, Datenmodell und Fachlogik MUST dabei unverändert bleiben.
+
 #### Scenario: Erscheinungsbild auswählen
 - **WHEN** der Benutzer Hell, Dunkel oder System wählt
 - **THEN** die Auswahl wird auf die Oberfläche angewendet und lokal gespeichert.
