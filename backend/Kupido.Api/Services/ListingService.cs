@@ -152,10 +152,16 @@ public sealed class ListingService(IListingRepository repository, IUserRepositor
     public async Task<ListingDetailDto?> GetByIdAsync(Guid listingId, CancellationToken cancellationToken = default)
     {
         var listing = await repository.GetByIdWithSellerAsync(listingId, cancellationToken);
-        return listing is null ? null : ToDetailDto(listing);
+        if (listing is null)
+        {
+            return null;
+        }
+
+        var favoriteCount = await repository.CountFavoritesAsync(listingId, cancellationToken);
+        return ToDetailDto(listing, favoriteCount);
     }
 
-    private static ListingDetailDto ToDetailDto(Listing listing) =>
+    private static ListingDetailDto ToDetailDto(Listing listing, int favoriteCount) =>
         new(
             listing.Id,
             listing.Title,
@@ -168,7 +174,8 @@ public sealed class ListingService(IListingRepository repository, IUserRepositor
             listing.CreatedAt,
             listing.SellerId,
             listing.Seller?.Name ?? string.Empty,
-            listing.IsSold);
+            listing.IsSold,
+            favoriteCount);
 
     private static ListingDto ToDto(Listing listing) =>
         new(

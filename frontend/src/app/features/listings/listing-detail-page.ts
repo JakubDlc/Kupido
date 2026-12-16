@@ -1,8 +1,10 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiError } from '../../core/api';
+import { AuthService } from '../auth/auth.service';
 import { FavoriteButton } from '../favorites/favorite-button';
+import { FavoritesService } from '../favorites/favorites.service';
 import { ContactSellerForm } from '../messages/contact-seller-form';
 import { UiAlert, UiBadge, UiImage, UiPrice, UiSpinner } from '../../shared/ui';
 import { ListingDetail } from './listing.models';
@@ -22,6 +24,12 @@ import { ListingService } from './listing.service';
 
     .actions {
       margin-top: var(--space-3, 1rem);
+    }
+
+    .favorite-count {
+      color: var(--color-muted);
+      font-size: var(--font-sm);
+      margin: var(--space-2, 0.5rem) 0 0;
     }
 
     .meta {
@@ -75,6 +83,41 @@ export class ListingDetailPage implements OnInit {
   protected readonly listing = signal<ListingDetail | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
+
+  private readonly auth = inject(AuthService);
+  private readonly favorites = inject(FavoritesService);
+  /** Ob der Benutzer das Inserat beim Laden selbst gemerkt hatte; `null`, solange das nicht bekannt ist. */
+  private readonly ownFavoriteAtLoad = signal<boolean | null>(null);
+
+  /**
+   * Anzahl der Merkungen (REQ-FAV-02). Die API-Zahl enthält den eigenen Favoriten vom Zeitpunkt des Ladens;
+   * der aktuelle eigene Zustand kommt aus dem FavoritesService, damit Merken/Entfernen sofort sichtbar sind.
+   */
+  protected readonly favoriteCount = computed(() => {
+    const item = this.listing();
+    if (!item) return 0;
+    const ownAtLoad = this.ownFavoriteAtLoad();
+    if (ownAtLoad === null) return item.favoriteCount;
+    const ownNow = this.favorites.ids().has(item.id);
+    return Math.max(0, item.favoriteCount - Number(ownAtLoad) + Number(ownNow));
+  });
+
+  protected readonly favoriteCountText = computed(() => {
+    const count = this.favoriteCount();
+    if (count <= 0) return '';
+    return count === 1 ? '1 Person hat das gemerkt' : `${count} Personen haben das gemerkt`;
+  });
+
+  constructor() {
+    // Eigenen Merk-Zustand einmal festhalten, sobald Inserat und eigene Favoriten bekannt sind.
+    effect(() => {
+      const item = this.listing();
+      if (!item || !this.auth.signedIn() || !this.favorites.loaded()) return;
+      untracked(() => {
+        if (this.ownFavoriteAtLoad() === null) this.ownFavoriteAtLoad.set(this.favorites.ids().has(item.id));
+      });
+    });
+  }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');

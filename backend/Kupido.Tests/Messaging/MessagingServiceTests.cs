@@ -263,5 +263,9 @@ public sealed class MessagingServiceTests
         public Task<(IReadOnlyList<InboxEntry> Items, int TotalCount)> GetInboxPageAsync(
             Guid userId, int page, int pageSize, CancellationToken cancellationToken) =>
             Task.FromResult<(IReadOnlyList<InboxEntry>, int)>((InboxEntries, InboxEntries.Count));
+
+        /// <summary>Die Zählabfrage selbst testen die Integrationstests (REQ-MSG-03).</summary>
+        public Task<int> CountUnreadConversationsAsync(Guid userId, CancellationToken cancellationToken) =>
+            Task.FromResult(0);
     }
 }

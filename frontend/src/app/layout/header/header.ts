@@ -1,7 +1,7 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ThemePreference, ThemeService } from '../../core/theme.service';
-import { NAVIGATION_LOGOUT, NAVIGATION_SIGNED_IN } from './navigation-state';
+import { NAVIGATION_LOGOUT, NAVIGATION_SIGNED_IN, NAVIGATION_UNREAD_COUNT } from './navigation-state';
 
 @Component({
   selector: 'app-header',
@@ -16,6 +16,14 @@ export class Header {
   }
   protected readonly signedIn = inject(NAVIGATION_SIGNED_IN);
   private readonly logoutAction = inject(NAVIGATION_LOGOUT);
+  private readonly unread = inject(NAVIGATION_UNREAD_COUNT);
+  /** Ungelesene Konversationen; nur eingeloggt relevant (REQ-MSG-03). */
+  protected readonly unreadCount = computed(() => (this.signedIn() ? this.unread() : 0));
+  /** Text im Badge: leer ohne Ungelesenes, ab 10 „9+“. */
+  protected readonly unreadBadge = computed(() => {
+    const count = this.unreadCount();
+    return count <= 0 ? '' : count > 9 ? '9+' : String(count);
+  });
   protected readonly menuOpen = signal(false);
   private readonly menuToggle = viewChild.required<ElementRef<HTMLButtonElement>>('menuToggle');
 

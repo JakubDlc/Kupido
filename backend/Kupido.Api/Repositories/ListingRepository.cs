@@ -98,6 +98,9 @@ public sealed class ListingRepository(KupidoDbContext context) : IListingReposit
             .Include(listing => listing.Seller)
             .FirstOrDefaultAsync(listing => listing.Id == id, cancellationToken);
 
+    public Task<int> CountFavoritesAsync(Guid listingId, CancellationToken cancellationToken = default) =>
+        context.Favorites.CountAsync(favorite => favorite.ListingId == listingId, cancellationToken);
+
     public async Task<(IReadOnlyList<Listing> Items, int TotalCount)> GetBySellerIdAsync(
         Guid sellerId, int page, int pageSize, CancellationToken cancellationToken = default)
     {

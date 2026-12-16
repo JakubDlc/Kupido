@@ -75,6 +75,9 @@ public sealed class MessagingService(IConversationRepository repository, TimePro
         return new PagedResult<ConversationSummaryDto>(items, page, pageSize, totalCount);
     }
 
+    public async Task<UnreadCountDto> GetUnreadCountAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        new(await repository.CountUnreadConversationsAsync(userId, cancellationToken));
+
     public async Task<OpenConversationResult> OpenConversationAsync(
         Guid userId, Guid conversationId, CancellationToken cancellationToken = default)
     {

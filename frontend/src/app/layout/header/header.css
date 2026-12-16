@@ -129,3 +129,31 @@
  .header .create { font-size: .75rem; }
  .brand { font-size: 1.15rem; }
 }
+
+/* Ungelesen-Badge bei „Nachrichten“ (REQ-MSG-03) */
+.nav-badge {
+  background: var(--color-primary);
+  border-radius: 999px;
+  color: white;
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: var(--weight-bold);
+  line-height: 1.25rem;
+  margin-inline-start: 0.375rem;
+  min-width: 1.25rem;
+  padding-inline: 0.375rem;
+  text-align: center;
+  vertical-align: 0.1em;
+}
+
+.visually-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

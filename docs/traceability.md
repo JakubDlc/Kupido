@@ -15,6 +15,8 @@ Die Matrix wird bis Projektende gepflegt. Stand: 10. Dezember 2026, `main` nach 
    und die Anzahl mit `dotnet test backend --filter "Req=REQ-XXX-NN"`.
 4. Commit `docs(traceability): REQ-XXX-NN ergänzen (#28)`, PR nach `main` mit „Teil von #28“.
 
+**Kann-Anforderungen** (optionale Erweiterungen über das MVP hinaus) sind in der Spalte *Beschreibung* mit **Kann:** markiert.
+
 **Status-Werte:** `offen` (nur Issue) · `Spec` (Spec gemerged, nicht umgesetzt) · `in Arbeit` (Umsetzungs-PR offen) · `umgesetzt` (Code und Tests auf `main`) · `archiviert` (umgesetzt und Change archiviert, Spec liegt in `openspec/specs/`).
 
 Abkürzungen: `changes/…` steht für `openspec/changes/…`. In der Spalte **Tests** steht **BE** für Backend-Tests (xUnit, Anzahl laut `dotnet test backend --filter "Req=…"`, Theories einzeln gezählt), **FE** für Angular-Unit-Tests (`it('REQ-…')`, `it.each` einzeln gezählt) und **E2E** für Playwright-Tests in `frontend/e2e/` (laufen in CI, nicht in `npm test`).
@@ -48,8 +50,10 @@ Abkürzungen: `changes/…` steht für `openspec/changes/…`. In der Spalte **T
 | **Nachrichten** | | | | | | |
 | REQ-MSG-01 | Verkäufer kontaktieren, antworten, nicht sich selbst schreiben, max. 2000 Zeichen; Kontaktformular auf der Detailseite | #21, #61 (API), #25 (UI) | `openspec/specs/messaging/spec.md`: 5 Requirements, 17 Szenarien (API 11, UI 6) ([Details](#req-msg-01)) | BE 27 (`Messaging/SendMessageTests`, `Messaging/MessagingServiceTests`), FE 16 | Spec: #22, #27; Code: #59, #62, #82 | archiviert |
 | REQ-MSG-02 | Posteingang, ungelesen markieren, Konversation öffnen (403 für Fremde); Posteingang-Seite und Konversationsansicht | #23 (API), #25 (UI) | `openspec/specs/messaging/spec.md`: 5 Requirements, 19 Szenarien (API 10, UI 9) ([Details](#req-msg-02)) | BE 22 (`Messaging/InboxTests`, `Messaging/MessagingServiceTests`), FE 16 | Spec: #24, #27; Code: #68, #82 | archiviert |
+| REQ-MSG-03 | **Kann:** Ungelesen-Badge im Header (Anzahl Konversationen mit Ungelesenem, ab 10 „9+“); `GET /api/conversations/unread-count` | #91 | `openspec/specs/messaging/spec.md` (archiviert aus `changes/archive/2026-12-16-91-unread-badge-fav-count/`): 2 Requirements, 9 Szenarien (API 4, UI 5) ([Details](#req-msg-03)) | BE 4 (`Messaging/UnreadCountTests`), FE 10 (`unread-count.service.spec.ts` 5, `header.spec.ts` 5) | PR zu #91 | in Arbeit (Change im PR archiviert) |
 | **Favoriten** | | | | | | |
 | REQ-FAV-01 | Inserat merken, entfernen, eigene Merkliste; Merken-Button (Detailseite und Karte der Startseite) und Seite „Merkliste“ | #17 (API), #19, #75, #81 (UI) | `openspec/specs/favorites/spec.md`: 6 Requirements, 22 Szenarien (API 9, UI 13) ([Details](#req-fav-01)) | BE 22 (`Favorites/FavoritesApiTests`, `Favorites/FavoriteServiceTests`), FE 30 | API: Spec #18, Code #49; UI: Spec #20, Code #76, #80, #83 | archiviert |
+| REQ-FAV-02 | **Kann:** Merk-Zähler auf der Detailseite („3 Personen haben das gemerkt“, öffentlich, ohne Namen); `favoriteCount` in `GET /api/listings/{id}` | #91 | `openspec/specs/favorites/spec.md` (archiviert aus `changes/archive/2026-12-16-91-unread-badge-fav-count/`): 2 Requirements, 9 Szenarien (API 4, UI 5) ([Details](#req-fav-02)) | BE 4 (`Favorites/FavoriteCountTests`), FE 6 (`listing-detail-page.spec.ts`) | PR zu #91 | in Arbeit (Change im PR archiviert) |
 | **Oberfläche** | | | | | | |
 | REQ-UI-01 | Responsiver App-Rahmen; Design-System und gemeinsame Komponenten | #3, #4, #81 | `changes/3-frontend-shell/specs/responsive-shell/spec.md` (1 Requirement, 4 Szenarien); `changes/4-ui-components/specs/ui/spec.md` (1 Requirement, 3 Szenarien); busy-Button aus #81 in `openspec/specs/favorites/spec.md` | FE 9 (`shared/ui.spec.ts` 8, `layout/header/header.spec.ts` 1), E2E 5 (`shell.spec.ts`, `ui-components.spec.ts`) | #10, #54, #83; Redesign #84 (offen) | umgesetzt (Changes `3-…` und `4-…` nicht archiviert); Redesign in Arbeit |
 | REQ-UI-02 | Verständliche Fehlermeldungen der API | #5 | `changes/5-api-client/specs/ui/spec.md`, Requirement `Verständliche API-Fehler` | FE 12 (`core/api.spec.ts` 10, `auth.service.spec.ts` 1, `favorites-page.spec.ts` 1), E2E 1 (`api-client.spec.ts`) | #58 | umgesetzt (Change nicht archiviert) |
@@ -162,6 +166,25 @@ Testtitel ohne das Präfix `REQ-FAV-01:`. Dateien unter `frontend/src/app/`.
 
 Zusätzlich ohne eigenes Szenario: `listing-detail-page.spec.ts`: *shows the favorite button for the listing*, *shows no favorite button when the listing does not exist*; `favorites.service.spec.ts`: *loads the ids of all favorites page by page (pageSize 100)*, *forgets the favorites after logout and reloads for the next login*.
 
+### REQ-FAV-02
+
+Kann-Anforderung · Issue #91 · Spec `openspec/specs/favorites/spec.md` (archiviert aus `changes/archive/2026-12-16-91-unread-badge-fav-count/`)
+Tests: `dotnet test backend --filter "Req=REQ-FAV-02"` → **4 bestanden** (`Favorites/FavoriteCountTests`). Frontend: **6 Tests** mit `REQ-FAV-02` in `features/listings/listing-detail-page.spec.ts`.
+
+| Requirement | Szenario | Test(s) |
+|---|---|---|
+| Anzahl der Merkungen im Inserat | Gemerktes Inserat | `FavoriteCountTests.GetListing_FavoritedByTwo_ReturnsCount2ToGuestWithoutNames` |
+| | Nicht gemerktes Inserat | `FavoriteCountTests.GetListing_NotFavorited_ReturnsCount0` |
+| | Merken und Entfernen ändern die Anzahl | `FavoriteCountTests.GetListing_AfterAddAndRemove_CountFollows` |
+| | Merkungen anderer Inserate zählen nicht | `FavoriteCountTests.GetListing_FavoritesOfOtherListings_DoNotCount` |
+| Merk-Zähler auf der Detailseite | Mehrere Personen | `listing-detail-page.spec.ts`: *shows how many people saved the listing* |
+| | Eine Person | *uses the singular for one person* |
+| | Niemand | *shows nothing when nobody saved the listing* |
+| | Eigenes Merken | *counts up after saving the listing yourself* |
+| | Eigenes Entfernen | *hides the hint after removing your own only favorite* |
+
+Zusätzlich ohne eigenes Szenario: *keeps the count when saving fails* (Rücknahme bei API-Fehler).
+
 ### REQ-MSG-01
 
 Spec: `openspec/specs/messaging/spec.md` (archiviert aus `changes/archive/2026-12-09-21-send-message/`, `…/2026-12-09-61-message-max-length/`, `…/2026-12-10-25-messaging-ui/`) · Issues #21, #61, #25 · PRs #59, #62, #82 (Code), #22, #27 (Spec)
@@ -217,6 +240,25 @@ Tests: `backend/Kupido.Tests/Messaging/`. `dotnet test backend --filter "Req=REQ
 | | Fremde oder unbekannte Konversation | `conversation-page.spec.ts`: *shows an understandable message for a conversation of other people (403)*, *… for an unknown conversation (404)* |
 
 Zusätzlich ohne eigenes Szenario: `InboxTests.Inbox_Page2WithPageSize2_ReturnsOldestOfThree`, `InboxTests.Inbox_InvalidPaging_Returns400` (Theory: `page=0`, `pageSize=0`, `pageSize=101`) (Paging), `InboxTests.Inbox_OtherParticipantWithoutName_HasNullDisplayName`, `InboxTests.Open_WithoutLogin_Returns401AndKeepsReadStatus`; `inbox-page.spec.ts`: *shows an understandable message when the inbox cannot be loaded*; `conversation-page.spec.ts` › Route `/messages/:id`: *sends guests to the login page*.
+
+### REQ-MSG-03
+
+Kann-Anforderung · Issue #91 · Spec `openspec/specs/messaging/spec.md` (archiviert aus `changes/archive/2026-12-16-91-unread-badge-fav-count/`)
+Tests: `dotnet test backend --filter "Req=REQ-MSG-03"` → **4 bestanden** (`Messaging/UnreadCountTests`). Frontend: **10 Tests** mit `REQ-MSG-03` in `features/messages/unread-count.service.spec.ts` (5) und `layout/header/header.spec.ts` (5).
+
+| Requirement | Szenario | Test(s) |
+|---|---|---|
+| Anzahl ungelesener Konversationen abrufen | Mehrere ungelesene Nachrichten in einer Konversation | `UnreadCountTests.UnreadCount_CountsConversationsNotMessages` |
+| | Eigene Nachrichten und fremde Konversationen zählen nicht | `UnreadCountTests.UnreadCount_IgnoresOwnMessagesAndForeignConversations` |
+| | Öffnen senkt die Anzahl | `UnreadCountTests.UnreadCount_DropsAfterOpeningConversation` |
+| | Nicht eingeloggt | `UnreadCountTests.UnreadCount_WithoutLogin_Returns401` |
+| Ungelesen-Badge im Header | Ungelesene Konversationen | `header.spec.ts`: *shows the number of unread conversations next to "Nachrichten"*; `unread-count.service.spec.ts`: *loads the number of unread conversations when started for a signed-in user* |
+| | Zehn oder mehr | `header.spec.ts`: *shows "9+" from 10 unread conversations* |
+| | Nichts ungelesen | `header.spec.ts`: *shows no badge when nothing is unread* |
+| | Aktualisierung nach dem Öffnen | `unread-count.service.spec.ts`: *refreshes after a conversation was opened*; `header.spec.ts`: *hides the badge as soon as the count drops to 0* |
+| | Gast | `header.spec.ts`: *shows no badge for guests*; `unread-count.service.spec.ts`: *never asks the API for guests and reports 0* |
+
+Zusätzlich ohne eigenes Szenario: `unread-count.service.spec.ts`: *refreshes after navigating and drops to 0 after logout*, *keeps the last value silently when the API fails*. Browser-Check mit `docker compose` (Badge erscheint, verschwindet nach dem Öffnen, mobil im Menü) siehe PR.
 
 ## Offene Punkte
 

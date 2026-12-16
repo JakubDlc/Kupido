@@ -36,6 +36,11 @@
         <ui-price [value]="item.price" />
         <div class="actions">
           <app-favorite-button [listingId]="item.id" />
+          <div aria-live="polite">
+            @if (favoriteCountText(); as text) {
+              <p class="favorite-count">{{ text }}</p>
+            }
+          </div>
         </div>
       </header>
 
