@@ -1,0 +1,90 @@
+<div class="edit-page">
+  <section class="edit-panel" aria-labelledby="edit-heading">
+    <header>
+      <p class="eyebrow">MEINE INSERATE</p>
+      <h1 id="edit-heading">Inserat bearbeiten</h1>
+      <p>Mit * markierte Angaben sind Pflichtfelder.</p>
+    </header>
+
+    @if (loading()) {
+      <section class="surface-panel">
+        <ui-spinner label="Lade Inserat …" />
+      </section>
+    } @else if (errorMessage() && form.pristine && !submitted) {
+      <section class="surface-panel" role="alert">
+        <ui-alert kind="error">{{ errorMessage() }}</ui-alert>
+        <p><a routerLink="/my-listings">Zurück zu meinen Inseraten</a></p>
+      </section>
+    } @else {
+      @if (errorMessage(); as message) {
+        <ui-alert kind="error">{{ message }}</ui-alert>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <section class="surface-panel form-section" aria-labelledby="edit-basic-heading">
+          <h2 id="edit-basic-heading">01 · Angaben zum Artikel</h2>
+          <div class="grid">
+            <ui-field fieldId="edit-title" label="Titel" required [error]="messageFor('title')">
+              <input id="edit-title" uiInput formControlName="title" maxlength="100" placeholder="z. B. Fahrrad"
+                [attr.aria-invalid]="isInvalid('title')" />
+            </ui-field>
+
+            <ui-field fieldId="edit-price" label="Preis in Euro" required [error]="messageFor('price')">
+              <input id="edit-price" uiInput type="number" inputmode="decimal" step="0.01" min="0.01" max="1000000"
+                formControlName="price" [attr.aria-invalid]="isInvalid('price')" />
+            </ui-field>
+
+            <ui-field fieldId="edit-category" label="Kategorie" required [error]="messageFor('category')">
+              <input id="edit-category" uiInput formControlName="category" maxlength="50" placeholder="z. B. Sport"
+                [attr.aria-invalid]="isInvalid('category')" />
+            </ui-field>
+
+            <ui-field fieldId="edit-condition" label="Zustand" required [error]="messageFor('condition')">
+              <input id="edit-condition" uiInput formControlName="condition" maxlength="50" placeholder="z. B. Gebraucht"
+                [attr.aria-invalid]="isInvalid('condition')" />
+            </ui-field>
+
+            <ui-field fieldId="edit-location" label="Ort" required [error]="messageFor('location')">
+              <input id="edit-location" uiInput formControlName="location" maxlength="100" placeholder="z. B. Wien"
+                [attr.aria-invalid]="isInvalid('location')" />
+            </ui-field>
+          </div>
+
+          <ui-field fieldId="edit-description" label="Beschreibung" required [error]="messageFor('description')">
+            <textarea id="edit-description" uiTextarea formControlName="description" rows="6" maxlength="4000"
+              placeholder="Zustand, Alter, Abholung ..." [attr.aria-invalid]="isInvalid('description')"></textarea>
+          </ui-field>
+        </section>
+
+        <fieldset class="images surface-panel">
+          <legend>02 · Bilder (optional, höchstens {{ maxImages }} insgesamt)</legend>
+
+          @for (control of imageUrls.controls; track control; let i = $index) {
+            <div class="image-row">
+              <ui-field [fieldId]="'edit-image-' + i" [label]="'Bild ' + (i + 1) + ' (URL)'"
+                [error]="imageMessage(i)">
+                <input [id]="'edit-image-' + i" uiInput type="url" [formControl]="control" placeholder="https://"
+                  [attr.aria-invalid]="imageInvalid(i)" />
+              </ui-field>
+              <button uiButton type="button" variant="outline" (click)="removeImage(i)">Entfernen</button>
+            </div>
+          }
+          @if (imageUrls.length < maxImages) {
+            <button uiButton type="button" variant="secondary" (click)="addImage()">Bild-URL hinzufügen</button>
+          }
+        </fieldset>
+
+        <div class="actions surface-panel">
+          <button uiButton type="submit" [busy]="saving()">
+            @if (saving()) {
+              Speichern …
+            } @else {
+              Änderungen speichern
+            }
+          </button>
+          <a class="cancel" routerLink="/my-listings">Abbrechen</a>
+        </div>
+      </form>
+    }
+  </section>
+</div>

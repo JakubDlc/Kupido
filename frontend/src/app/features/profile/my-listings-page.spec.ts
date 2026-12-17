@@ -25,4 +25,11 @@ describe('MyListingsPage', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Verkauft');
   });
+
+  it('REQ-INS-02: links each own listing to the edit page', () => {
+    (fixture.componentInstance as any).loading = false;
+    (fixture.componentInstance as any).listings = [{ id: '1', title: 'Rad', price: 10, imageUrls: [], isSold: false }];
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[href="/listings/1/edit"]')).not.toBeNull();
+  });
 });

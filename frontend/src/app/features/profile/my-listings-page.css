@@ -30,7 +30,8 @@
 .meta svg { flex-shrink: 0; }
 .card-footer { border-top: 1px solid var(--color-border); padding-top: .75rem; margin-top: auto; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
 .card-footer time { color: var(--color-muted); font-size: .75rem; }
-.card-footer a { color: var(--color-accent); text-decoration: none; font-weight: 650; font-size: .875rem; margin-inline-start: auto; padding: .45rem; border-radius: var(--radius-md); }
+.card-footer a { color: var(--color-accent); text-decoration: none; font-weight: 650; font-size: .875rem; padding: .45rem; border-radius: var(--radius-md); }
+.card-footer .view-link { margin-inline-start: auto; }
 .card-footer a:hover { background: var(--color-secondary); }
 .empty-state { text-align: center; display: grid; justify-items: center; gap: .9rem; padding: clamp(1.5rem, 5vw, 4rem); box-shadow: var(--shadow-sm); }
 .empty-icon { width: 4.5rem; height: 4.5rem; border-radius: var(--radius-lg); }
