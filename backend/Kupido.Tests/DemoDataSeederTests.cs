@@ -39,8 +39,22 @@ public sealed class DemoDataSeederTests(KupidoApiFactory factory) : IntegrationT
         Assert.Equal(32.00m, speaker.Price);
         Assert.Equal("Elektronik", speaker.Category);
         Assert.Equal("Salzburg", speaker.Location);
-        Assert.Empty(speaker.ImageUrls);
-        Assert.All(await db.Listings.ToListAsync(), listing => Assert.Empty(listing.ImageUrls));
+        using var client = Factory.CreateAnonymousClient();
+        using var template = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(TemplatePath()));
+        foreach (var item in template.RootElement.GetProperty("listings").EnumerateArray())
+        {
+            var id = DemoDataSeeder.IdFromKey(item.GetProperty("key").GetString()!);
+            var listing = await db.Listings.SingleAsync(l => l.Id == id);
+            var files = item.GetProperty("images");
+            Assert.Equal(files.GetArrayLength(), listing.ImageUrls.Count);
+            for (var index = 0; index < listing.ImageUrls.Count; index++)
+            {
+                var response = await client.GetAsync(listing.ImageUrls[index]);
+                Assert.Equal("image/webp", response.Content.Headers.ContentType?.MediaType);
+                var path = Path.Combine(Path.GetDirectoryName(TemplatePath())!, "images", files[index].GetString()!);
+                Assert.Equal(await File.ReadAllBytesAsync(path), await response.Content.ReadAsByteArrayAsync());
+            }
+        }
     }
 
     [Fact, Trait("Req", "REQ-NF-04")]
@@ -138,7 +152,8 @@ public sealed class DemoDataSeederTests(KupidoApiFactory factory) : IntegrationT
             }),
             new FakeHostEnvironment(environment),
             logger ?? new ListLogger<DemoDataSeeder>(),
-            TimeProvider.System);
+            TimeProvider.System,
+            scope.ServiceProvider.GetRequiredService<IImageStorage>());
         return await seeder.SeedIfEnabledAsync();
     }
 

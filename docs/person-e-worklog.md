@@ -95,3 +95,7 @@ Der Client verwendet den bestehenden JWT-Interceptor und die gemeinsame Toast-Ko
 | `docker compose down --volumes --remove-orphans` | Die beiden isolierten Compose-Testprojekte samt Netzwerken und Volumes aufgeräumt. |
 
 Die Zuordnung für die Präsentation steht im [REST-Client-Leitfaden](api-client.md). [PR #58](https://github.com/JakubDlc/Kupido/pull/58) geht direkt gegen `main` und enthält den Implementierungscommit `f404dfe`. Die PR-Beschreibung hält den verifizierten CI-Lauf fest.
+
+## 17.12.2026 · #102 · REQ-NF-04 und REQ-INS-05
+
+42 Inserate geprüft und 42 Commons-Fotos für 35 Angebote eingebunden. Sieben Lücken stehen in [Demo-Daten](demo-data.md). Codex hat Recherche, Umsetzung, Tests und Sichtprüfung unterstützt. Angular-Build, 143 Unit-Tests, 19 Browser-Tests mit eigener Test-API, Release-Build, 211 Backend-Tests, 95,18 % Service-Zeilen, drei Vorlagentests und Compose-Smoke bestanden. Nach Backend-Neustart blieben die Zuordnungen stabil. Chromium prüfte alle Details bei 375 und 1440 Pixeln. OpenSpec validiert demo-product-photos strikt. Zwei ältere Changes scheitern in der Gesamtprüfung.

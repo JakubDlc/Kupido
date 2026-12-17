@@ -20,11 +20,11 @@ test('REQ-NF-04: Austrian listings ready for a demo', () => {
   assert.equal(new Set(data.listings.map(({ title }) => title)).size, data.listings.length);
   assert.equal(new Set(data.listings.map(({ categoryKey }) => categoryKey)).size, data.categories.length);
   assert.equal(new Set(data.listings.map(({ sellerKey }) => sellerKey)).size, data.accounts.length);
-  for (const { title, description, priceCents, image } of data.listings) {
+  for (const { title, description, priceCents, images } of data.listings) {
     assert.ok(title.trim().length > 0);
     assert.ok(description.trim().length > 0);
     assert.ok(Number.isSafeInteger(priceCents) && priceCents >= 0);
-    assert.equal(image, null);
+    assert.ok(Array.isArray(images) && images.length <= 5);
   }
   assert.ok(new Set(data.listings.map(({ priceCents }) => priceCents)).size > 10);
 });
@@ -53,4 +53,25 @@ test('REQ-NF-04: unique integration keys, valid references and fictional account
     assert.ok(accountKeys.has(listing.sellerKey), listing.key);
     assert.ok(categoryKeys.has(listing.categoryKey), listing.key);
   }
+});
+
+test('REQ-NF-04 REQ-INS-05: offline photos have unique content and attribution', () => {
+  const credits = readFileSync(new URL('../frontend/public/demo-image-credits.html', import.meta.url), 'utf8');
+  const seen = new Set();
+  for (const { key, images } of data.listings) {
+    for (const file of images) {
+      assert.ok(file.startsWith(key.slice('demo-listing-'.length) + '-'));
+      assert.match(file, /^[a-z0-9-]+\.webp$/);
+      const bytes = readFileSync(new URL('./images/' + file, import.meta.url));
+      assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+      assert.equal(bytes.readUInt32LE(4), bytes.length - 8);
+      assert.ok(bytes.length <= 5242880);
+      seen.add(bytes.toString('base64'));
+      const row = credits.split('\n').find(line => line.includes('id="' + file + '"'));
+      assert.match(row, /https:\/\/commons\.wikimedia\.org\/wiki\/File:.+<\/a> · [^<]+ · <a href="https:\/\/creativecommons.org\/.+">(CC|Public domain)/);
+    }
+  }
+  assert.ok(seen.size > 0);
+  assert.equal(seen.size, data.listings.flatMap(item => item.images).length);
 });

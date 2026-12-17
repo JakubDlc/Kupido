@@ -8,6 +8,7 @@ import { RouterLink } from '@angular/router';
     <footer>
       <div class="page-container footer-content">
         <a routerLink="/">Kupido</a>
+        <a href="/demo-image-credits.html">Demo-Fotos und Lizenzen</a>
         <span>Ein Schulprojekt der 4AHINF</span>
       </div>
     </footer>

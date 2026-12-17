@@ -24,7 +24,8 @@ public sealed class DemoDataSeeder(
     IOptions<DemoDataOptions> options,
     IHostEnvironment environment,
     ILogger<DemoDataSeeder> logger,
-    TimeProvider time)
+    TimeProvider time,
+    IImageStorage imageStorage)
 {
     private const int MinimumPasswordLength = 8;
 
@@ -81,7 +82,7 @@ public sealed class DemoDataSeeder(
                 ?? throw new InvalidOperationException($"Demo-Vorlage {path} ist leer.");
         }
 
-        var result = await ImportAsync(template, settings.Password, cancellationToken);
+        var result = await ImportAsync(template, Path.GetDirectoryName(path)!, settings.Password, cancellationToken);
         logger.LogInformation(
             "Demo-Daten importiert: {Accounts} Konten und {Listings} Inserate neu angelegt.",
             result.AccountsCreated,
@@ -89,7 +90,7 @@ public sealed class DemoDataSeeder(
         return result;
     }
 
-    private async Task<DemoSeedResult> ImportAsync(DemoTemplate template, string password, CancellationToken cancellationToken)
+    private async Task<DemoSeedResult> ImportAsync(DemoTemplate template, string directory, string password, CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
         var sellerIds = new Dictionary<string, Guid>();
@@ -131,8 +132,16 @@ public sealed class DemoDataSeeder(
         {
             var item = template.Listings[index];
             var id = IdFromKey(item.Key);
-            if (await listings.GetByIdAsync(id, cancellationToken) is not null)
+            var existing = await listings.GetByIdAsync(id, cancellationToken);
+            if (existing is not null)
             {
+                // Nur unveränderte, bildlose Demo-Produkte aus der alten Vorlage nachrüsten.
+                if (existing.SellerId == IdFromKey(item.SellerKey) && existing.ImageUrls.Count == 0
+                    && existing.Title == item.Title && existing.Description == item.Description)
+                {
+                    existing.ImageUrls = await ImportImagesAsync(item, directory, cancellationToken);
+                }
+
                 continue;
             }
 
@@ -145,7 +154,7 @@ public sealed class DemoDataSeeder(
                 Category = categories[item.CategoryKey],
                 Location = item.Location,
                 Condition = Conditions.TryGetValue(item.Condition, out var label) ? label : item.Condition,
-                ImageUrls = [],
+                ImageUrls = await ImportImagesAsync(item, directory, cancellationToken),
                 // Neueste zuerst entspricht der Reihenfolge der Vorlage.
                 CreatedAt = now.AddHours(-index),
                 SellerId = sellerIds[item.SellerKey],
@@ -156,6 +165,37 @@ public sealed class DemoDataSeeder(
         // Beide Repositories teilen sich den DbContext des Scopes: ein SaveChanges speichert Konten und Inserate gemeinsam.
         await users.SaveChangesAsync(cancellationToken);
         return new DemoSeedResult(true, accountsCreated, listingsCreated);
+    }
+
+    private async Task<List<string>> ImportImagesAsync(
+        DemoListing item, string directory, CancellationToken cancellationToken)
+    {
+        var urls = new List<string>();
+        foreach (var file in (item.Images ?? []).Distinct().Take(ListingService.MaxImages))
+        {
+            if (Path.GetFileName(file) != file || !file.EndsWith(".webp", StringComparison.Ordinal))
+            {
+                throw new InvalidDataException($"Ungültiger Demo-Bildname für {item.Key}.");
+            }
+
+            var path = Path.Combine(directory, "images", file);
+            if (!File.Exists(path) || new FileInfo(path).Length > ListingService.MaxImageBytes)
+            {
+                logger.LogWarning("Demo-Bild {File} fehlt oder ist zu groß.", file);
+                continue;
+            }
+
+            var bytes = await File.ReadAllBytesAsync(path, cancellationToken);
+            if (ImageContentInspector.Detect(bytes) != ImageFileType.WebP)
+            {
+                throw new InvalidDataException($"Kein WebP-Bild: {file}");
+            }
+
+            var imageId = IdFromKey($"{item.Key}/{file}");
+            urls.Add(await imageStorage.SaveAsync(imageId, ImageFileType.WebP, bytes, cancellationToken));
+        }
+
+        return urls;
     }
 
     /// <summary>Stabile Id aus dem Vorlagen-Key: gleicher Key → gleiche Id auf jedem Rechner.</summary>
@@ -186,5 +226,5 @@ public sealed class DemoDataSeeder(
         long PriceCents,
         string Location,
         string Condition,
-        string? Image);
+        string[]? Images);
 }
