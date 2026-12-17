@@ -94,7 +94,9 @@
       "priceCents": 3200,
       "location": "Salzburg",
       "condition": "good",
-      "image": null
+      "images": [
+        "bluetooth-lautsprecher-1.webp"
+      ]
     },
     {
       "key": "demo-listing-plattenspieler",
@@ -105,7 +107,9 @@
       "priceCents": 7500,
       "location": "Wien",
       "condition": "good",
-      "image": null
+      "images": [
+        "plattenspieler-1.webp"
+      ]
     },
     {
       "key": "demo-listing-kamera-stativ",
@@ -116,7 +120,9 @@
       "priceCents": 2400,
       "location": "Graz",
       "condition": "very-good",
-      "image": null
+      "images": [
+        "kamera-stativ-1.webp"
+      ]
     },
     {
       "key": "demo-listing-taschenradio",
@@ -127,7 +133,9 @@
       "priceCents": 900,
       "location": "Linz",
       "condition": "fair",
-      "image": null
+      "images": [
+        "taschenradio-1.webp"
+      ]
     },
     {
       "key": "demo-listing-streaming-box",
@@ -138,7 +146,9 @@
       "priceCents": 2900,
       "location": "Innsbruck",
       "condition": "very-good",
-      "image": null
+      "images": [
+        "streaming-box-1.webp"
+      ]
     },
     {
       "key": "demo-listing-kopfhoerer",
@@ -149,7 +159,9 @@
       "priceCents": 4400,
       "location": "St. Johann im Pongau",
       "condition": "good",
-      "image": null
+      "images": [
+        "kopfhoerer-1.webp"
+      ]
     },
     {
       "key": "demo-listing-monitor",
@@ -160,7 +172,9 @@
       "priceCents": 6500,
       "location": "Schladming",
       "condition": "good",
-      "image": null
+      "images": [
+        "monitor-1.webp"
+      ]
     },
     {
       "key": "demo-listing-tastatur",
@@ -171,7 +185,10 @@
       "priceCents": 5400,
       "location": "Salzburg",
       "condition": "very-good",
-      "image": null
+      "images": [
+        "tastatur-1.webp",
+        "tastatur-2.webp"
+      ]
     },
     {
       "key": "demo-listing-dockingstation",
@@ -182,7 +199,9 @@
       "priceCents": 4100,
       "location": "Wien",
       "condition": "very-good",
-      "image": null
+      "images": [
+        "dockingstation-1.webp"
+      ]
     },
     {
       "key": "demo-listing-maus",
@@ -193,7 +212,9 @@
       "priceCents": 1500,
       "location": "Graz",
       "condition": "good",
-      "image": null
+      "images": [
+        "maus-1.webp"
+      ]
     },
     {
       "key": "demo-listing-notebook-staender",
@@ -204,7 +225,9 @@
       "priceCents": 1200,
       "location": "Linz",
       "condition": "like-new",
-      "image": null
+      "images": [
+        "notebook-staender-1.webp"
+      ]
     },
     {
       "key": "demo-listing-webcam",
@@ -215,7 +238,9 @@
       "priceCents": 1800,
       "location": "Innsbruck",
       "condition": "good",
-      "image": null
+      "images": [
+        "webcam-1.webp"
+      ]
     },
     {
       "key": "demo-listing-esstisch",
@@ -226,7 +251,9 @@
       "priceCents": 11500,
       "location": "St. Johann im Pongau",
       "condition": "good",
-      "image": null
+      "images": [
+        "esstisch-1.webp"
+      ]
     },
     {
       "key": "demo-listing-buecherregal",
@@ -237,7 +264,9 @@
       "priceCents": 2000,
       "location": "Schladming",
       "condition": "fair",
-      "image": null
+      "images": [
+        "buecherregal-1.webp"
+      ]
     },
     {
       "key": "demo-listing-sessel",
@@ -248,7 +277,10 @@
       "priceCents": 8200,
       "location": "Salzburg",
       "condition": "good",
-      "image": null
+      "images": [
+        "sessel-1.webp",
+        "sessel-2.webp"
+      ]
     },
     {
       "key": "demo-listing-kommode",
@@ -259,7 +291,9 @@
       "priceCents": 4600,
       "location": "Wien",
       "condition": "good",
-      "image": null
+      "images": [
+        "kommode-1.webp"
+      ]
     },
     {
       "key": "demo-listing-balkontisch",
@@ -270,7 +304,9 @@
       "priceCents": 1900,
       "location": "Graz",
       "condition": "fair",
-      "image": null
+      "images": [
+        "balkontisch-1.webp"
+      ]
     },
     {
       "key": "demo-listing-nachtkaestchen",
@@ -281,7 +317,7 @@
       "priceCents": 3800,
       "location": "Linz",
       "condition": "very-good",
-      "image": null
+      "images": []
     },
     {
       "key": "demo-listing-cityrad",
@@ -292,7 +328,9 @@
       "priceCents": 15800,
       "location": "Innsbruck",
       "condition": "good",
-      "image": null
+      "images": [
+        "cityrad-1.webp"
+      ]
     },
     {
       "key": "demo-listing-kinderfahrrad",
@@ -303,7 +341,9 @@
       "priceCents": 6000,
       "location": "St. Johann im Pongau",
       "condition": "fair",
-      "image": null
+      "images": [
+        "kinderfahrrad-1.webp"
+      ]
     },
     {
       "key": "demo-listing-fahrradkorb",
@@ -314,7 +354,9 @@
       "priceCents": 1600,
       "location": "Schladming",
       "condition": "very-good",
-      "image": null
+      "images": [
+        "fahrradkorb-1.webp"
+      ]
     },
     {
       "key": "demo-listing-standpumpe",
@@ -325,7 +367,9 @@
       "priceCents": 1350,
       "location": "Salzburg",
       "condition": "good",
-      "image": null
+      "images": [
+        "standpumpe-1.webp"
+      ]
     },
     {
       "key": "demo-listing-seitentaschen",
@@ -336,7 +380,7 @@
       "priceCents": 4800,
       "location": "Wien",
       "condition": "very-good",
-      "image": null
+      "images": []
     },
     {
       "key": "demo-listing-klappfahrrad",
@@ -347,7 +391,11 @@
       "priceCents": 19500,
       "location": "Graz",
       "condition": "good",
-      "image": null
+      "images": [
+        "klappfahrrad-1.webp",
+        "klappfahrrad-2.webp",
+        "klappfahrrad-3.webp"
+      ]
     },
     {
       "key": "demo-listing-regenjacke",
@@ -358,7 +406,9 @@
       "priceCents": 3600,
       "location": "Linz",
       "condition": "very-good",
-      "image": null
+      "images": [
+        "regenjacke-1.webp"
+      ]
     },
     {
       "key": "demo-listing-wintermantel",
@@ -369,7 +419,10 @@
       "priceCents": 5600,
       "location": "Innsbruck",
       "condition": "good",
-      "image": null
+      "images": [
+        "wintermantel-1.webp",
+        "wintermantel-2.webp"
+      ]
     },
     {
       "key": "demo-listing-jeans",
@@ -380,7 +433,9 @@
       "priceCents": 1700,
       "location": "St. Johann im Pongau",
       "condition": "very-good",
-      "image": null
+      "images": [
+        "jeans-1.webp"
+      ]
     },
     {
       "key": "demo-listing-wanderschuhe",
@@ -391,7 +446,9 @@
       "priceCents": 6200,
       "location": "Schladming",
       "condition": "good",
-      "image": null
+      "images": [
+        "wanderschuhe-1.webp"
+      ]
     },
     {
       "key": "demo-listing-strickpullover",
@@ -402,7 +459,9 @@
       "priceCents": 1300,
       "location": "Salzburg",
       "condition": "good",
-      "image": null
+      "images": [
+        "strickpullover-1.webp"
+      ]
     },
     {
       "key": "demo-listing-leinenhemd",
@@ -413,7 +472,7 @@
       "priceCents": 2200,
       "location": "Wien",
       "condition": "like-new",
-      "image": null
+      "images": []
     },
     {
       "key": "demo-listing-tourenrucksack",
@@ -424,7 +483,9 @@
       "priceCents": 4200,
       "location": "Graz",
       "condition": "good",
-      "image": null
+      "images": [
+        "tourenrucksack-1.webp"
+      ]
     },
     {
       "key": "demo-listing-yogamatte",
@@ -435,7 +496,10 @@
       "priceCents": 1800,
       "location": "Linz",
       "condition": "very-good",
-      "image": null
+      "images": [
+        "yogamatte-1.webp",
+        "yogamatte-2.webp"
+      ]
     },
     {
       "key": "demo-listing-tennisschlaeger",
@@ -446,7 +510,9 @@
       "priceCents": 2650,
       "location": "Innsbruck",
       "condition": "good",
-      "image": null
+      "images": [
+        "tennisschlaeger-1.webp"
+      ]
     },
     {
       "key": "demo-listing-schneeschuhe",
@@ -457,7 +523,9 @@
       "priceCents": 8400,
       "location": "St. Johann im Pongau",
       "condition": "very-good",
-      "image": null
+      "images": [
+        "schneeschuhe-1.webp"
+      ]
     },
     {
       "key": "demo-listing-skistoecke",
@@ -468,7 +536,9 @@
       "priceCents": 3100,
       "location": "Schladming",
       "condition": "good",
-      "image": null
+      "images": [
+        "skistoecke-1.webp"
+      ]
     },
     {
       "key": "demo-listing-hanteln",
@@ -479,7 +549,7 @@
       "priceCents": 2500,
       "location": "Salzburg",
       "condition": "good",
-      "image": null
+      "images": []
     },
     {
       "key": "demo-listing-waffeleisen",
@@ -490,7 +560,9 @@
       "priceCents": 2000,
       "location": "Wien",
       "condition": "very-good",
-      "image": null
+      "images": [
+        "waffeleisen-1.webp"
+      ]
     },
     {
       "key": "demo-listing-wasserkaraffe",
@@ -501,7 +573,7 @@
       "priceCents": 1000,
       "location": "Graz",
       "condition": "like-new",
-      "image": null
+      "images": []
     },
     {
       "key": "demo-listing-kaffeemuehle",
@@ -512,7 +584,7 @@
       "priceCents": 2300,
       "location": "Linz",
       "condition": "good",
-      "image": null
+      "images": []
     },
     {
       "key": "demo-listing-kochtopf",
@@ -523,7 +595,7 @@
       "priceCents": 1600,
       "location": "Innsbruck",
       "condition": "fair",
-      "image": null
+      "images": []
     },
     {
       "key": "demo-listing-handmixer",
@@ -534,7 +606,9 @@
       "priceCents": 1400,
       "location": "St. Johann im Pongau",
       "condition": "good",
-      "image": null
+      "images": [
+        "handmixer-1.webp"
+      ]
     },
     {
       "key": "demo-listing-aufbewahrungsglaeser",
@@ -545,7 +619,9 @@
       "priceCents": 0,
       "location": "Schladming",
       "condition": "good",
-      "image": null
+      "images": [
+        "aufbewahrungsglaeser-1.webp"
+      ]
     }
   ]
 }

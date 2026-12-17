@@ -38,6 +38,7 @@ import { ListingService } from './listing.service';
     }
 
     .gallery {
+      --image-fit: contain;
       display: grid;
       gap: var(--space-3, 1rem);
       grid-template-columns: repeat(2, minmax(0, 1fr));

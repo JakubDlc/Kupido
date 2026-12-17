@@ -113,7 +113,7 @@ textarea.ui-control { resize: vertical; }
   background: var(--color-background);
   color: var(--color-muted);
 }
-.ui-image img { width: 100%; height: 100%; object-fit: cover; }
+.ui-image img { width: 100%; height: 100%; object-fit: var(--image-fit, cover); }
 .ui-listing-card { display: block; }
 .ui-listing-card h2 { font-size: 1.25rem; }
 .ui-listing-card-link { color: inherit; text-decoration: none; }

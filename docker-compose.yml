@@ -30,6 +30,7 @@ services:
       ImageStorage__Path: "/app/uploads"
     volumes:
       - ./demo/kupido-demo.json:/app/demo/kupido-demo.json:ro
+      - ./demo/images:/app/demo/images:ro
       - kupido-images:/app/uploads
     depends_on:
       db:
