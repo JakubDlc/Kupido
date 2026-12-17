@@ -59,7 +59,8 @@
                 }
                 <div class="card-footer">
                   @if (listing.createdAt) { <time [attr.datetime]="listing.createdAt">Seit {{ listing.createdAt | date:'dd.MM.yyyy' }}</time> }
-                  <a [routerLink]="['/listings', listing.id]" [attr.aria-label]="listing.title + ' ansehen'">Ansehen <span aria-hidden="true">›</span></a>
+                  <a [routerLink]="['/listings', listing.id, 'edit']" [attr.aria-label]="listing.title + ' bearbeiten'">Bearbeiten</a>
+                  <a class="view-link" [routerLink]="['/listings', listing.id]" [attr.aria-label]="listing.title + ' ansehen'">Ansehen <span aria-hidden="true">›</span></a>
                 </div>
               </div>
             </article>

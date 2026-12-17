@@ -40,3 +40,6 @@ export interface CreateListing {
   condition: string;
   imageUrls: string[];
 }
+
+/** Request-Body von `PUT /api/listings/{id}` (REQ-INS-02); gleiche Felder wie beim Anlegen. */
+export type UpdateListing = CreateListing;

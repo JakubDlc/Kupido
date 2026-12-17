@@ -2,15 +2,6 @@ import { Route, Routes } from '@angular/router';
 import { authGuard } from './features/auth/auth.guard';
 import { developmentRoutes } from './dev.routes';
 
-function placeholder(path: string, heading: string): Route {
-  return {
-    path,
-    title: `${heading} | Kupido`,
-    data: { heading },
-    loadComponent: () => import('./features/placeholder/placeholder').then(m => m.Placeholder),
-  };
-}
-
 export const routes: Routes = [
   {
     path: '',
@@ -36,7 +27,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/listings/listing-create-page').then(m => m.ListingCreatePage),
     canActivate: [authGuard],
   },
-  { ...placeholder('listings/:id/edit', 'Inserat bearbeiten'), canActivate: [authGuard] },
+  {
+    path: 'listings/:id/edit',
+    title: 'Inserat bearbeiten | Kupido',
+    loadComponent: () => import('./features/listings/listing-edit-page').then(m => m.ListingEditPage),
+    canActivate: [authGuard],
+  },
   {
     path: 'listings/:id',
     title: 'Inserat | Kupido',
