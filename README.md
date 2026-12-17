@@ -19,26 +19,98 @@ Schulprojekt im Fach SYP (4AHINF), umgesetzt von einem 5er-Team mit einem agenti
 
 ## Starten
 
-Voraussetzung: Docker mit Compose-Plugin.
+Diese Anleitung ist für alle, die das Projekt zum ersten Mal öffnen.
+
+**Voraussetzung:** Docker mit Compose-Plugin (`docker compose version` muss funktionieren). Alle Befehle im Repository-Stamm ausführen.
+
+Frontend, Backend und PostgreSQL starten gemeinsam. Danach ist Kupido erreichbar unter:
+
+| Was | Adresse |
+|---|---|
+| Kupido (Frontend und API) | **http://127.0.0.1:8080** |
+| Technischer Status der API | **http://127.0.0.1:8080/api/health** (antwortet mit `Healthy`) |
+
+### Variante A: Mit Demo-Daten (empfohlen für die Präsentation)
+
+1. Konfiguration anlegen:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. In der `.env` bei `KUPIDO_DEMO_PASSWORD` ein eigenes Passwort mit mindestens 8 Zeichen eintragen. `KUPIDO_SEED_DEMO=true` steht schon drin.
+
+   ```bash
+   KUPIDO_SEED_DEMO=true
+   KUPIDO_DEMO_PASSWORD=<eigenes-Passwort-mindestens-8-Zeichen>
+   ```
+
+   Die `.env` ist von Git ignoriert, das Passwort landet nie im Repository. Ist das Passwort leer oder kürzer als 8 Zeichen, importiert das Backend nichts und schreibt eine Warnung ins Log.
+
+3. Starten:
+
+   ```bash
+   docker compose up --build
+   ```
+
+Was man danach sieht: Das Backend spielt die Vorlage [`demo/kupido-demo.json`](demo/kupido-demo.json) ein, also **10 Demo-Konten, 7 Kategorien und 42 Inserate**. Im Backend-Log steht `Demo-Daten importiert: 10 Konten und 42 Inserate neu angelegt.` Bei jedem weiteren Start wird nichts doppelt angelegt. Die Inserate haben keine Fotos, das Frontend zeigt einen Platzhalter.
+
+Login unter **http://127.0.0.1:8080/login** mit einem der Konten
+
+- `kupido-demo-01@example.invalid`
+- …
+- `kupido-demo-10@example.invalid`
+
+und dem Passwort aus `KUPIDO_DEMO_PASSWORD` in der `.env` (gleich für alle zehn Konten). Mit zwei Konten in zwei Browserfenstern lassen sich Merkliste und Nachrichten zeigen. Details: [docs/demo-data.md](docs/demo-data.md).
+
+### Variante B: Ohne Demo-Daten
+
+Entweder in der `.env` setzen:
 
 ```bash
-docker compose up
+KUPIDO_SEED_DEMO=false
 ```
 
-Damit starten Frontend, Backend und PostgreSQL gemeinsam. Jede Änderung muss so lauffähig bleiben.
+oder ganz ohne `.env` starten (dann ist der Import standardmäßig aus):
 
-Frontend und API teilen sich die Adresse **http://127.0.0.1:8080**. Die API liefert unter **http://127.0.0.1:8080/api/health** den technischen Status. Die [Entwicklungsanleitung](docs/development-setup.md) erklärt Konfiguration, Smoke-Test und PostgreSQL-Volume.
+```bash
+docker compose up --build
+```
+
+Auch ohne `.env` funktionieren Registrierung und Login (seit #93/#94). Das Backend erzeugt dann einen zufälligen JWT-Schlüssel, nach einem Neustart muss man sich neu anmelden. Unter **http://127.0.0.1:8080** ein eigenes Konto registrieren und loslegen.
+
+### Neu anfangen / Daten löschen
+
+```bash
+docker compose down -v
+```
+
+Das löscht Container **und** die Volumes `postgres-data` (Datenbank) und `kupido-images` (hochgeladene Bilder).
+
+> **Wichtig:** Einmal importierte Demo-Daten bleiben in der Datenbank, auch wenn man danach `KUPIDO_SEED_DEMO=false` setzt. Wer von Variante A auf B wechseln will, muss vorher `docker compose down -v` ausführen.
+
+Auch Bild-Uploads liegen im Volume `kupido-images`. Sie überleben `docker compose down` und Neustarts, werden aber mit `docker compose down -v` ebenfalls gelöscht.
+
+### Stoppen
+
+- Im Terminal mit `docker compose up`: **Strg+C**. Die Container halten an, die Daten bleiben.
+- `docker compose down` entfernt Container und Netzwerk. Datenbank und Bilder bleiben erhalten.
+
+Konfiguration, Smoke-Test und Arbeiten ohne Docker: [docs/development-setup.md](docs/development-setup.md).
 
 ## Module
 
-| Kürzel    | Inhalt                                                   |
-|-----------|----------------------------------------------------------|
-| `AUTH`    | Registrierung, Login, Session                            |
-| `USER`    | Profil, Konto                                            |
-| `LISTING` | Anzeigen erstellen, bearbeiten, löschen; Bilder, Kategorien |
-| `SEARCH`  | Suche, Filter, Sortierung                                |
-| `CONTACT` | Kontakt und Nachrichten an den Verkäufer                 |
-| `ADMIN`   | Moderation                                               |
+| Kürzel | Inhalt                                                       |
+|--------|--------------------------------------------------------------|
+| `AUTH` | Registrierung, Login, Session                                |
+| `USR`  | Profil, Konto                                                |
+| `INS`  | Inserate erstellen, bearbeiten, löschen; Bilder, Kategorien  |
+| `SRCH` | Suche, Filter, Sortierung                                    |
+| `MSG`  | Nachrichten an den Verkäufer                                 |
+| `FAV`  | Favoriten, Merkliste                                         |
+| `UI`   | Oberfläche, gemeinsame Komponenten, Fehlermeldungen          |
+| `NF`   | Nichtfunktionale Anforderungen                               |
+| `ADM`  | Admin, Moderation                                            |
 
 ## Spec-getriebener Workflow
 
@@ -52,7 +124,7 @@ Ablauf pro Feature:
 3. **Change vorschlagen:** `/openspec-propose`. Es entstehen proposal, design, specs und tasks unter `openspec/changes/<name>/`. Der Change-Name entspricht dem Branch-Namen ohne Präfix.
 4. **Umsetzen:** `/openspec-apply-change` arbeitet die Tasks ab.
 5. **PR gegen `main`** mit `Closes #<Issue>` und den betroffenen REQ-IDs.
-6. **Archivieren** nach dem Merge: `/openspec-archive-change`. Die Delta-Specs werden in `openspec/specs/` übernommen.
+6. **Archivieren** im selben PR, vor dem Merge: `/openspec-archive-change`. Die Delta-Specs werden in `openspec/specs/` übernommen und der Change landet unter `openspec/changes/archive/`. So machen wir es seit #19.
 
 Grundregel: **1 Issue = 1 Branch = 1 PR = 1 OpenSpec-Change.**
 
